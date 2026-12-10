@@ -1,0 +1,10 @@
+{
+  "title": "Python",
+  "shortTitle": "PY",
+  "category": "General",
+  "tag": "PY",
+  "color": "from-emerald-500 to-teal-800",
+  "cover": "/covers/python.jpg",
+  "description": "Learn Python syntax, data structures, functions, modules, files and practical automation.",
+  "order": 1
+}

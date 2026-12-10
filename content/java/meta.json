@@ -1,0 +1,10 @@
+{
+  "title": "Java",
+  "shortTitle": "JAVA",
+  "category": "General",
+  "tag": "JAVA",
+  "color": "from-rose-500 to-red-800",
+  "cover": "/covers/java.jpg",
+  "description": "Study Java fundamentals, classes, collections, exceptions, streams and application structure.",
+  "order": 6
+}

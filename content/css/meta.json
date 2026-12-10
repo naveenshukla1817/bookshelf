@@ -1,0 +1,10 @@
+{
+  "title": "CSS3: Complete Guide",
+  "shortTitle": "CSS3",
+  "category": "Web Dev",
+  "tag": "CSS",
+  "color": "from-blue-500 to-indigo-700",
+  "cover": "/covers/css.jpg",
+  "description": "Style interfaces with selectors, layout, responsive design, animation and modern CSS.",
+  "order": 3
+}

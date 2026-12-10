@@ -1,0 +1,126 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, BookOpen, Check, ChevronDown } from "lucide-react";
+import { useProgress } from "./useProgress";
+
+type Ch = { slug: string; title: string };
+
+function pct(done: string[], chapters: Ch[]) {
+  if (!chapters.length) return 0;
+  const n = chapters.filter((c) => done.includes(c.slug)).length;
+  return Math.round((n / chapters.length) * 100);
+}
+
+export function ReaderTopBar({ bookSlug, tag, title, chapters }: { bookSlug: string; tag: string; title: string; chapters: Ch[] }) {
+  const done = useProgress(bookSlug);
+  return (
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-zinc-800 bg-[#0b0b0d]/95 px-5 backdrop-blur">
+      <div className="flex min-w-0 items-center gap-4">
+        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-100 hover:bg-zinc-800">
+          <ArrowLeft size={16} /> Back to Shelf
+        </Link>
+        <span className="shrink-0 rounded bg-blue-500 px-2 py-0.5 text-xs font-bold text-white">{tag}</span>
+        <span className="truncate font-bold">{title}</span>
+      </div>
+      <span className="hidden shrink-0 font-mono text-sm text-zinc-400 sm:block">{pct(done, chapters)}% Complete</span>
+    </header>
+  );
+}
+
+export function ReaderSidebar({
+  bookSlug,
+  tag,
+  title,
+  category,
+  color,
+  chapters,
+  current,
+}: {
+  bookSlug: string;
+  tag: string;
+  title: string;
+  category: string;
+  color: string;
+  chapters: Ch[];
+  current: string;
+}) {
+  const done = useProgress(bookSlug);
+  const p = pct(done, chapters);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const currentIndex = Math.max(0, chapters.findIndex((c) => c.slug === current));
+  const currentTitle = chapters[currentIndex]?.title || "Chapters";
+
+  return (
+    <aside className="border-b border-zinc-800 bg-[#0b0b0d] lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+      <div className={`bg-gradient-to-br ${color} p-5 text-white lg:p-6`}>
+        <div className="mb-3 flex items-center justify-between lg:mb-4">
+          <span className="rounded bg-black/25 px-2 py-0.5 text-xs font-bold">{tag}</span>
+          <span className="text-xs font-medium text-white/80">{category}</span>
+        </div>
+        <h2 className="text-lg font-extrabold leading-tight lg:text-xl">{title}</h2>
+        <div className="mt-4 flex items-center justify-between text-xs text-white/85 lg:mt-5">
+          <span>Course Progress</span>
+          <span className="font-semibold">{p}%</span>
+        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/30">
+          <div className="h-full rounded-full bg-white/90 transition-all" style={{ width: `${p}%` }} />
+        </div>
+      </div>
+
+      {/* Collapsible toggle on mobile/tablet; always hidden on desktop */}
+      <button
+        type="button"
+        onClick={() => setMobileOpen((v) => !v)}
+        aria-expanded={mobileOpen}
+        aria-controls="reader-chapter-list"
+        className="flex w-full items-center justify-between gap-3 border-t border-zinc-800/80 bg-zinc-950/70 px-5 py-3.5 text-left text-sm font-semibold text-zinc-200 transition hover:bg-zinc-900 lg:hidden"
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <BookOpen size={16} className="shrink-0 text-blue-400" />
+          <span className="truncate">
+            Ch. {currentIndex + 1}/{chapters.length}: {currentTitle}
+          </span>
+        </span>
+        <ChevronDown
+          size={17}
+          className={`shrink-0 text-zinc-400 transition-transform duration-200 ${mobileOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      <nav
+        id="reader-chapter-list"
+        className={`${mobileOpen ? "block max-h-72 overflow-y-auto border-t border-zinc-800/80" : "hidden"} space-y-1 p-4 lg:block lg:max-h-none`}
+      >
+        {chapters.map((c, i) => {
+          const isDone = done.includes(c.slug);
+          const active = c.slug === current;
+          return (
+            <Link
+              key={c.slug}
+              href={`/book/${bookSlug}/${c.slug}`}
+              prefetch={true}
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm transition duration-150 ${
+                active
+                  ? "border-zinc-700 bg-zinc-800/80 font-semibold text-white"
+                  : "border-transparent text-zinc-400 hover:bg-zinc-900 hover:text-white"
+              }`}
+            >
+              <span
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
+                  isDone ? "border-emerald-500 bg-emerald-500 text-black" : "border-zinc-600"
+                }`}
+              >
+                {isDone && <Check size={14} strokeWidth={3} />}
+              </span>
+              <span>
+                {i + 1}. {c.title}
+              </span>
+            </Link>
+          );
+        })}
+      </nav>
+    </aside>
+  );
+}

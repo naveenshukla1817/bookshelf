@@ -1,0 +1,10 @@
+{
+  "title": "C Programming",
+  "shortTitle": "C",
+  "category": "Systems",
+  "tag": "C",
+  "color": "from-slate-500 to-zinc-800",
+  "cover": "/covers/c.jpg",
+  "description": "Understand procedural programming, memory, pointers, data structures and compilation in C.",
+  "order": 5
+}

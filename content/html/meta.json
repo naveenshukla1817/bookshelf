@@ -1,0 +1,10 @@
+{
+  "title": "HTML5: Complete Guide",
+  "shortTitle": "HTML5",
+  "category": "Web Dev",
+  "tag": "HTML",
+  "color": "from-orange-500 to-red-700",
+  "cover": "/covers/html.jpg",
+  "description": "Build the structure of modern web pages with elements, forms, semantic markup and accessibility.",
+  "order": 2
+}
