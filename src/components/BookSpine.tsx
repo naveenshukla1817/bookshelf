@@ -6,6 +6,18 @@ import type { Book } from "@/lib/books";
 import { BookLink } from "./BookLink";
 
 const HEIGHTS = ["h-72", "h-80", "h-[21rem]", "h-72", "h-[17rem]", "h-[19.5rem]", "h-80"];
+const preloadedCovers = new Map<string, HTMLImageElement>();
+
+export function preloadCover(src?: string) {
+  if (!src || typeof window === "undefined" || preloadedCovers.has(src)) return;
+  const img = new window.Image();
+  img.decoding = "async";
+  img.src = src;
+  preloadedCovers.set(src, img);
+  if (typeof img.decode === "function") {
+    img.decode().catch(() => {});
+  }
+}
 
 export function BookSpine({
   book,
@@ -28,6 +40,7 @@ export function BookSpine({
 
   const prefetchBook = () => {
     router.prefetch(targetHref);
+    preloadCover(book.cover);
   };
 
   useEffect(() => {
@@ -40,14 +53,16 @@ export function BookSpine({
   return (
     <div
       ref={itemRef}
-      className={`relative shrink-0 transition-all duration-300 ease-out ${
+      className={`relative shrink-0 transition-[width,height,margin,transform] duration-300 ease-out ${
         expanded
           ? "w-[216px] h-[324px] mx-2"
           : `w-16 ${HEIGHTS[index % HEIGHTS.length]} ${lean ? "ml-14 mr-2 origin-bottom-left -rotate-[9deg]" : ""}`
       }`}
     >
       {expanded && book.cover ? (
-        <div className="group relative h-full w-full overflow-hidden rounded-md bg-zinc-900 shadow-[0_18px_40px_rgba(0,0,0,0.75)] ring-1 ring-white/20 transition-transform duration-300">
+        <div
+          className={`group relative h-full w-full overflow-hidden rounded-md bg-gradient-to-b ${book.color} shadow-[0_18px_40px_rgba(0,0,0,0.75)] ring-1 ring-white/20 transition-transform duration-300`}
+        >
           <BookLink
             href={targetHref}
             aria-label={`Open ${book.title}`}
@@ -58,6 +73,8 @@ export function BookSpine({
               alt={`${book.title} cover`}
               width={440}
               height={660}
+              loading="eager"
+              decoding="sync"
               className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
             />
             {/* Realistic book spine crease on the left edge */}

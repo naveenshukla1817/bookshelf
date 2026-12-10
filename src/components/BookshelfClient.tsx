@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowUpRight, BookOpen, Code2, LayoutGrid, Library, Search, X } from "lucide-react";
 import type { Book } from "@/lib/books";
 import { BookLink } from "./BookLink";
-import { BookSpine } from "./BookSpine";
+import { BookSpine, preloadCover } from "./BookSpine";
 import { CodeShelfLogo } from "./CodeShelfLogo";
 import { LanguageLogo } from "./LanguageLogo";
 
@@ -49,6 +49,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
   }, []);
 
   useEffect(() => {
+    books.forEach((book) => preloadCover(book.cover));
     const urls = books
       .map((book) => (book.chapters[0]?.slug ? `/book/${book.slug}/${book.chapters[0].slug}` : null))
       .filter((u): u is string => Boolean(u));
