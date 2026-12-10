@@ -102,9 +102,9 @@ export function BookshelfClient({ books }: { books: Book[] }) {
       <nav className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#09090b]/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link href="/" className="flex items-center gap-2 text-lg font-black tracking-tight">
-            <Code2 className="text-blue-400" />
+            <Code2 className="text-[#FF9500]" />
             <span>
-              Code<span className="text-blue-400">Shelf</span>
+              Code<span className="bg-gradient-to-r from-[#FF9500] to-[#fb7185] bg-clip-text text-transparent">Shelf</span>
             </span>
           </Link>
           <button
@@ -122,11 +122,13 @@ export function BookshelfClient({ books }: { books: Book[] }) {
         <CodeShelfLogo className="mb-12" />
 
         <div className="mx-auto mb-12 max-w-3xl text-center">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[.25em] text-blue-400">Your developer bookshelf</p>
+          <p className="mb-4 text-xs font-bold uppercase tracking-[.25em] text-[#FF9500]/90">Your developer bookshelf</p>
           <h1 className="text-4xl font-black tracking-tight sm:text-6xl">
             Pick a book.
             <br />
-            <span className="text-blue-400">Master the language.</span>
+            <span className="bg-gradient-to-r from-[#eab308] via-[#FF9500] to-[#c084fc] bg-clip-text text-transparent">
+              Master the language.
+            </span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-zinc-400">
             A structured programming library, from first principles to advanced mastery. Click any book on the shelf to
