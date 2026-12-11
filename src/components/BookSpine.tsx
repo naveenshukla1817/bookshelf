@@ -8,6 +8,110 @@ import { BookLink } from "./BookLink";
 const HEIGHTS = ["h-72", "h-80", "h-[21rem]", "h-72", "h-[17rem]", "h-[19.5rem]", "h-80"];
 const preloadedCovers = new Map<string, HTMLImageElement>();
 
+type SpineStyle = {
+  shortTitle: string;
+  tagline: string;
+  gradient: string;
+  darkInk?: boolean;
+  motif: "cross" | "dome" | "blocks" | "burst" | "quarter" | "grid";
+};
+
+const SPINE_STYLES: Record<string, SpineStyle> = {
+  python: {
+    shortTitle: "Python",
+    tagline: "Fundamentals to Advanced",
+    gradient: "from-[#f05626] via-[#d94318] to-[#9a2a0b]",
+    motif: "cross",
+  },
+  html: {
+    shortTitle: "HTML5",
+    tagline: "Structure the Web",
+    gradient: "from-[#218777] via-[#17685b] to-[#0f453d]",
+    darkInk: true,
+    motif: "dome",
+  },
+  css: {
+    shortTitle: "CSS3",
+    tagline: "Styling the Web",
+    gradient: "from-[#2563eb] via-[#1d4ed8] to-[#173680]",
+    motif: "blocks",
+  },
+  javascript: {
+    shortTitle: "JavaScript",
+    tagline: "Make It Interactive",
+    gradient: "from-[#d4d422] via-[#b3b415] to-[#7c7d0b]",
+    darkInk: true,
+    motif: "burst",
+  },
+  c: {
+    shortTitle: "C Programming",
+    tagline: "Build. Compile. Run.",
+    gradient: "from-[#9b8cb3] via-[#7c6d94] to-[#56496b]",
+    darkInk: true,
+    motif: "cross",
+  },
+  java: {
+    shortTitle: "Java",
+    tagline: "Write Once, Run Anywhere.",
+    gradient: "from-[#ce2034] via-[#a61526] to-[#6f0b17]",
+    darkInk: true,
+    motif: "quarter",
+  },
+  cpp: {
+    shortTitle: "C++",
+    tagline: "Zero-Cost Power.",
+    gradient: "from-[#06b6d4] via-[#0284c7] to-[#075985]",
+    motif: "grid",
+  },
+};
+
+function SpineArtwork({ motif, darkInk }: { motif: SpineStyle["motif"]; darkInk?: boolean }) {
+  const strokeTone = darkInk ? "text-zinc-950/45" : "text-white/35";
+  const fillTone = darkInk ? "text-zinc-950/65" : "text-white/25";
+
+  switch (motif) {
+    case "burst":
+      return (
+        <svg viewBox="0 0 64 64" className="pointer-events-none absolute -right-2 bottom-10 h-14 w-14 text-zinc-950/85" fill="currentColor" aria-hidden="true">
+          <path d="M32 2l5.6 18.2L55 10l-10.2 17.2L62 32l-17.2 4.8L55 54l-17.4-10.2L32 62l-5.6-18.2L9 54l10.2-17.2L2 32l17.2-4.8L9 10l17.4 10.2z" />
+        </svg>
+      );
+    case "cross":
+      return (
+        <svg viewBox="0 0 40 40" className={`pointer-events-none absolute bottom-11 right-2 h-8 w-8 ${strokeTone}`} stroke="currentColor" strokeWidth="2" strokeDasharray="3 3" fill="none" aria-hidden="true">
+          <line x1="20" y1="3" x2="20" y2="37" />
+          <line x1="3" y1="20" x2="37" y2="20" />
+        </svg>
+      );
+    case "dome":
+      return (
+        <svg viewBox="0 0 64 64" className="pointer-events-none absolute -right-3 bottom-8 h-14 w-14 text-zinc-950/50" fill="currentColor" aria-hidden="true">
+          <path d="M10 58a22 22 0 0 1 44 0H10z" />
+        </svg>
+      );
+    case "blocks":
+      return (
+        <svg viewBox="0 0 64 64" className={`pointer-events-none absolute -right-1 bottom-9 h-14 w-14 ${fillTone}`} fill="currentColor" aria-hidden="true">
+          <circle cx="24" cy="40" r="18" />
+          <path d="M40 12l20 18H40z" />
+        </svg>
+      );
+    case "quarter":
+      return (
+        <svg viewBox="0 0 64 64" className="pointer-events-none absolute -bottom-2 -right-2 h-14 w-14 text-zinc-950/55" fill="currentColor" aria-hidden="true">
+          <circle cx="48" cy="48" r="32" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 48 48" className={`pointer-events-none absolute bottom-10 right-2 h-10 w-10 ${fillTone}`} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <rect x="6" y="6" width="14" height="14" rx="2" />
+          <rect x="24" y="24" width="14" height="14" rx="2" />
+        </svg>
+      );
+  }
+}
+
 export function preloadCover(src?: string) {
   if (!src || typeof window === "undefined" || preloadedCovers.has(src)) return;
   const img = new window.Image();
@@ -37,6 +141,12 @@ export function BookSpine({
   const router = useRouter();
   const itemRef = useRef<HTMLDivElement | null>(null);
   const targetHref = `/book/${book.slug}/${resumeSlug}`;
+  const style = SPINE_STYLES[book.slug] ?? {
+    shortTitle: book.title,
+    tagline: book.category,
+    gradient: book.color,
+    motif: "grid" as const,
+  };
 
   const prefetchBook = () => {
     router.prefetch(targetHref);
@@ -61,7 +171,7 @@ export function BookSpine({
     >
       {expanded && book.cover ? (
         <div
-          className={`group relative h-full w-full overflow-hidden rounded-md bg-gradient-to-b ${book.color} shadow-[0_18px_40px_rgba(0,0,0,0.75)] ring-1 ring-white/20 transition-transform duration-300`}
+          className={`group relative h-full w-full overflow-hidden rounded-md bg-gradient-to-b ${style.gradient} shadow-[0_18px_40px_rgba(0,0,0,0.75)] ring-1 ring-white/20 transition-transform duration-300`}
         >
           <BookLink
             href={targetHref}
@@ -77,7 +187,6 @@ export function BookSpine({
               decoding="sync"
               className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
             />
-            {/* Realistic book spine crease on the left edge */}
             <span className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-[linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.18)_45%,transparent)]" />
             <span className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center opacity-0 transition duration-200 group-hover:opacity-100">
               <span className="inline-flex items-center gap-1 rounded-full bg-zinc-950/90 px-3 py-1 text-xs font-semibold text-white shadow-lg ring-1 ring-white/15 backdrop-blur">
@@ -108,17 +217,32 @@ export function BookSpine({
           aria-expanded={expanded}
           aria-label={`Preview ${book.title}`}
           title={`${book.title}: ${book.chapters.length} chapters`}
-          className={`relative flex h-full w-full flex-col items-center rounded-md bg-gradient-to-b ${book.color} px-1 pb-3 pt-4 text-white transition duration-200 hover:brightness-110 active:scale-[0.98] [text-shadow:0_1px_2px_rgb(0_0_0/.45)] ${
-            lean ? "hover:-translate-y-1" : "hover:-translate-y-3"
-          }`}
+          className={`relative flex h-full w-full flex-col items-center overflow-hidden rounded-md bg-gradient-to-b ${style.gradient} px-1 pb-2.5 pt-3.5 transition duration-200 hover:brightness-110 active:scale-[0.98] ${
+            style.darkInk ? "text-zinc-950" : "text-white [text-shadow:0_1px_2px_rgb(0_0_0/.4)]"
+          } ${lean ? "hover:-translate-y-1" : "hover:-translate-y-3"}`}
         >
-          <span className="pointer-events-none absolute inset-0 rounded-md bg-[linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.22)_20%,transparent_45%,rgba(0,0,0,.18))]" />
-          <span className="relative flex min-h-0 flex-1 items-center justify-center">
-            <span className="max-h-full text-center text-[15px] font-bold leading-[1.15] [writing-mode:vertical-rl]">
-              {book.title}
+          {/* Hardcover spine cylindrical highlight & edge crease */}
+          <span className="pointer-events-none absolute inset-0 rounded-md bg-[linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.26)_18%,rgba(255,255,255,.06)_42%,rgba(0,0,0,.22))]" />
+          {/* Subtle top/bottom hardcover groove lines */}
+          <span className="pointer-events-none absolute inset-x-0 top-2 h-px bg-black/20" />
+          <span className="pointer-events-none absolute inset-x-0 bottom-8 h-px bg-black/20" />
+
+          {/* Designer geometric cover motif on spine */}
+          <SpineArtwork motif={style.motif} darkInk={style.darkInk} />
+
+          {/* Vertical title + subtitle matching editorial spine typography */}
+          <span className="relative flex min-h-0 flex-1 items-center justify-center gap-1 py-2">
+            <span className="max-h-full text-[15px] font-black leading-none tracking-tight [writing-mode:vertical-rl]">
+              {style.shortTitle}
+            </span>
+            <span className="max-h-full text-[9.5px] font-semibold leading-none tracking-tight opacity-75 [writing-mode:vertical-rl]">
+              {style.tagline}
             </span>
           </span>
-          <span className="relative mt-2 text-[11px] font-bold opacity-85">{book.tag}</span>
+
+          <span className="relative mt-1.5 text-[10px] font-extrabold tracking-wider opacity-85">
+            {book.tag}
+          </span>
           <span className="relative mt-1 flex gap-1 opacity-75" aria-hidden="true">
             <span className="h-1 w-1 rounded-full bg-current" />
             <span className="h-1 w-1 rounded-full bg-current" />

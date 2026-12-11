@@ -122,11 +122,11 @@ export function BookshelfClient({ books }: { books: Book[] }) {
         <CodeShelfLogo className="mb-12" />
 
         <div className="mx-auto mb-12 max-w-3xl text-center">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[.25em] text-blue-400">Your developer bookshelf</p>
-          <h1 className="text-4xl font-black tracking-tight sm:text-6xl">
+          <p className="mb-4 text-xs font-bold uppercase tracking-[.25em] text-[#e84623]">Your developer bookshelf</p>
+          <h1 className="text-4xl font-black leading-[1.04] tracking-[-0.035em] text-[#dcd9d1] sm:text-6xl">
             Pick a book.
             <br />
-            <span className="text-blue-400">Master the language.</span>
+            <span className="italic text-[#e84623]">Master the language.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-zinc-400">
             A structured programming library, from first principles to advanced mastery. Click any book on the shelf to
