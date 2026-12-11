@@ -1,6 +1,6 @@
 ---
-title: "06. Asynchronous JS & Promises"
-order: 6
+title: "13. Asynchronous JS & Promises"
+order: 13
 readTime: "10 min"
 level: "Intermediate"
 ---

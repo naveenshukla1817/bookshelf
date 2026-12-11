@@ -1,6 +1,6 @@
 ---
-title: "04. Colors & Typography"
-order: 4
+title: "06. Colors & Typography"
+order: 6
 readTime: "9 min"
 level: "Beginner"
 ---

@@ -1,8 +1,8 @@
 ---
-title: "12. Transitions & Animation"
-order: 12
+title: "21. Transitions & Animation"
+order: 21
 readTime: "9 min"
-level: "Intermediate"
+level: "Advanced"
 ---
 
 # Transitions & Animation

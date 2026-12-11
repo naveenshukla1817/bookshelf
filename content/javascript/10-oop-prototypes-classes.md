@@ -1,6 +1,6 @@
 ---
-title: "10. Prototypes, Classes & this"
-order: 10
+title: "21. Prototypes, Classes & this"
+order: 21
 readTime: "11 min"
 level: "Advanced"
 ---

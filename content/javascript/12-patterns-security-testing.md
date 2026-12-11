@@ -1,6 +1,6 @@
 ---
-title: "12. Performance, Security & Testing"
-order: 12
+title: "24. Performance, Security & Testing"
+order: 24
 readTime: "11 min"
 level: "Advanced"
 ---

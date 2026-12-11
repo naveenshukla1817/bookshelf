@@ -1,8 +1,8 @@
 ---
-title: "04. DOM & Events"
-order: 4
+title: "10. DOM & Events"
+order: 10
 readTime: "11 min"
-level: "Beginner"
+level: "Intermediate"
 ---
 
 # DOM & Events

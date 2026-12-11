@@ -1,6 +1,6 @@
 ---
-title: "09. Browser Storage & Web APIs"
-order: 9
+title: "19. Browser Storage & Web APIs"
+order: 19
 readTime: "10 min"
 level: "Intermediate"
 ---

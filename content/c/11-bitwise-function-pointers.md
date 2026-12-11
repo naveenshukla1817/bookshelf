@@ -1,6 +1,6 @@
 ---
-title: "11. Bitwise Operations & Function Pointers"
-order: 11
+title: "20. Bitwise Operations & Function Pointers"
+order: 20
 readTime: "11 min"
 level: "Advanced"
 ---

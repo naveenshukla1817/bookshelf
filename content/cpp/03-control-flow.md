@@ -1,6 +1,6 @@
 ---
-title: "03. Control Flow & Range-Based Loops"
-order: 3
+title: "05. Control Flow & Range-Based Loops"
+order: 5
 readTime: "9 min"
 level: "Beginner"
 ---

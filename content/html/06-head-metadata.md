@@ -1,6 +1,6 @@
 ---
-title: "10. Head, Metadata & SEO"
-order: 10
+title: "15. Head, Metadata & SEO"
+order: 15
 readTime: "8 min"
 level: "Intermediate"
 ---

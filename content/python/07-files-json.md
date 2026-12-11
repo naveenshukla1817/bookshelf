@@ -1,6 +1,6 @@
 ---
-title: "07. File I/O, pathlib & JSON"
-order: 7
+title: "11. File I/O, pathlib & JSON"
+order: 11
 readTime: "11 min"
 level: "Intermediate"
 ---

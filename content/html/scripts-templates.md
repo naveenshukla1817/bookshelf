@@ -1,6 +1,6 @@
 ---
-title: "15. Scripts, Templates & Web Components"
-order: 15
+title: "24. Scripts, Templates & Web Components"
+order: 24
 readTime: "10 min"
 level: "Advanced"
 ---

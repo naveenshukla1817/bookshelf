@@ -1,6 +1,6 @@
 ---
-title: "14. Canvas & SVG"
-order: 14
+title: "22. Canvas & SVG"
+order: 22
 readTime: "9 min"
 level: "Advanced"
 ---

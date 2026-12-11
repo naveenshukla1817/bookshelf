@@ -1,6 +1,6 @@
 ---
-title: "08. Exceptions, Modules & Virtual Environments"
-order: 8
+title: "12. Exceptions, Modules & Virtual Environments"
+order: 12
 readTime: "11 min"
 level: "Intermediate"
 ---

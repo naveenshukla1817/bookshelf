@@ -1,6 +1,6 @@
 ---
-title: "02. Functions & Arrow Functions"
-order: 2
+title: "05. Functions & Arrow Functions"
+order: 5
 readTime: "10 min"
 level: "Beginner"
 ---

@@ -1,6 +1,6 @@
 ---
-title: "09. Responsive Design"
-order: 9
+title: "16. Responsive Design"
+order: 16
 readTime: "9 min"
 level: "Intermediate"
 ---

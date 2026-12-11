@@ -1,6 +1,6 @@
 ---
-title: "09. Smart Pointers & RAII"
-order: 9
+title: "17. Smart Pointers & RAII"
+order: 17
 readTime: "11 min"
 level: "Advanced"
 ---

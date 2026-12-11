@@ -1,6 +1,6 @@
 ---
-title: "12. Linked Lists, Debugging & Build Tools"
-order: 12
+title: "21. Linked Lists, Debugging & Build Tools"
+order: 21
 readTime: "12 min"
 level: "Advanced"
 ---

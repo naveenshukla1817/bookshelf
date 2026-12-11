@@ -1,6 +1,6 @@
 ---
-title: "09. Classes, Inheritance & Dataclasses"
-order: 9
+title: "16. Classes, Inheritance & Dataclasses"
+order: 16
 readTime: "12 min"
 level: "Intermediate"
 ---

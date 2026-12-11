@@ -6,12 +6,17 @@ import remarkGfm from "remark-gfm";
 import hljs from "highlight.js/lib/core";
 import bash from "highlight.js/lib/languages/bash";
 import c from "highlight.js/lib/languages/c";
+import cmake from "highlight.js/lib/languages/cmake";
 import cpp from "highlight.js/lib/languages/cpp";
 import css from "highlight.js/lib/languages/css";
+import http from "highlight.js/lib/languages/http";
+import ini from "highlight.js/lib/languages/ini";
 import java from "highlight.js/lib/languages/java";
 import javascript from "highlight.js/lib/languages/javascript";
 import json from "highlight.js/lib/languages/json";
 import makefile from "highlight.js/lib/languages/makefile";
+import plaintext from "highlight.js/lib/languages/plaintext";
+import properties from "highlight.js/lib/languages/properties";
 import python from "highlight.js/lib/languages/python";
 import typescript from "highlight.js/lib/languages/typescript";
 import xml from "highlight.js/lib/languages/xml";
@@ -24,12 +29,17 @@ import { ChapterKeyboardNav } from "@/components/ChapterKeyboardNav";
 
 hljs.registerLanguage("bash", bash);
 hljs.registerLanguage("c", c);
+hljs.registerLanguage("cmake", cmake);
 hljs.registerLanguage("cpp", cpp);
 hljs.registerLanguage("css", css);
+hljs.registerLanguage("http", http);
+hljs.registerLanguage("ini", ini);
 hljs.registerLanguage("java", java);
 hljs.registerLanguage("javascript", javascript);
 hljs.registerLanguage("json", json);
 hljs.registerLanguage("makefile", makefile);
+hljs.registerLanguage("plaintext", plaintext);
+hljs.registerLanguage("properties", properties);
 hljs.registerLanguage("python", python);
 hljs.registerLanguage("typescript", typescript);
 hljs.registerLanguage("xml", xml);
@@ -38,8 +48,8 @@ export function generateStaticParams() {
   return getAllBooks().flatMap((book) => book.chapters.map((chapter) => ({ slug: book.slug, chapter: chapter.slug })));
 }
 
-const EXT: Record<string, string> = { js: "js", javascript: "js", ts: "ts", typescript: "ts", html: "html", xml: "html", css: "css", python: "py", py: "py", c: "c", cpp: "cpp", "c++": "cpp", java: "java", bash: "sh", sh: "sh", json: "json", makefile: "mk" };
-const ALIAS: Record<string, string> = { js: "javascript", ts: "typescript", py: "python", "c++": "cpp", sh: "bash", html: "xml" };
+const EXT: Record<string, string> = { js: "js", javascript: "js", ts: "ts", typescript: "ts", html: "html", xml: "xml", css: "css", python: "py", py: "py", c: "c", cpp: "cpp", "c++": "cpp", java: "java", bash: "sh", sh: "sh", json: "json", makefile: "mk", cmake: "cmake", toml: "toml", properties: "properties", http: "http", text: "txt" };
+const ALIAS: Record<string, string> = { js: "javascript", ts: "typescript", py: "python", "c++": "cpp", sh: "bash", html: "xml", toml: "ini", text: "plaintext" };
 
 function highlight(code: string, lang: string) {
   const l = ALIAS[lang] || lang;

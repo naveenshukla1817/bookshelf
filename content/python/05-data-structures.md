@@ -1,6 +1,6 @@
 ---
-title: "05. Lists, Tuples, Sets & Dictionaries"
-order: 5
+title: "07. Lists, Tuples, Sets & Dictionaries"
+order: 7
 readTime: "11 min"
 level: "Beginner"
 ---

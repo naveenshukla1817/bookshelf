@@ -1,6 +1,6 @@
 ---
-title: "02. Variables, Types & References"
-order: 2
+title: "03. Variables, Types & References"
+order: 3
 readTime: "10 min"
 level: "Beginner"
 ---

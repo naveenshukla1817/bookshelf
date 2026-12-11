@@ -1,6 +1,6 @@
 ---
-title: "02. Variables, Types & Operators"
-order: 2
+title: "03. Variables, Types & Operators"
+order: 3
 readTime: "9 min"
 level: "Beginner"
 ---

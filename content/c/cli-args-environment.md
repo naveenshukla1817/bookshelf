@@ -1,0 +1,79 @@
+---
+title: "07. Command-Line Args & Program Environment"
+order: 7
+readTime: "9 min"
+level: "Beginner"
+---
+
+# Command-Line Args & Program Environment
+
+How does a tool like `gcc -Wall main.c -o app` read flags from the terminal—and how does your OS know whether a command succeeded or failed before chaining the next script step?
+
+## The Mental Model: Talking to the Operating System
+
+`main` isn't isolated from the world. The OS launches your program with an argument count (`argc`) and an array of argument strings (`argv`), listens for your exit status (`0` for success, non-zero for failure), and exposes system error codes via `errno`.
+
+## Reading `argc` and `argv[]`
+
+`argv[0]` is the program name itself, `argv[1]` through `argv[argc - 1]` are the user's arguments, and `argv[argc]` is always `NULL`.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(int argc, char *argv[]) {
+    if (argc < 2) {
+        fprintf(stderr, "Usage: %s <name>\n", argv[0]);
+        return EXIT_FAILURE;  // portable non-zero failure code
+    }
+    for (int i = 1; i < argc; i++) {
+        printf("Arg %d: %s\n", i, argv[i]);
+    }
+    return EXIT_SUCCESS;      // equivalent to 0
+}
+```
+
+## `exit()`, `errno`, and `perror()`
+
+Calling `exit(EXIT_FAILURE)` from *any* function flushes open files and terminates the program cleanly. When a standard library or OS call fails (like opening a missing file), it sets the global variable `errno` from `<errno.h>`. Call `perror("context")` to print your message plus the human-readable OS error!
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
+
+int main(void) {
+    FILE *fp = fopen("missing.txt", "r");
+    if (!fp) {
+        perror("Failed to open missing.txt");  // prints ": No such file or directory"
+        exit(EXIT_FAILURE);
+    }
+    fclose(fp);
+    return EXIT_SUCCESS;
+}
+```
+
+## Catching Logic Bugs Early With `assert()`
+
+Include `<assert.h>` to enforce assumptions during development. If an assertion fails, the program aborts immediately with the exact file and line number. Define `-DNDEBUG` at compile time to strip assertions out of release builds.
+
+```c
+#include <assert.h>
+
+double average(const int *arr, int count) {
+    assert(arr != NULL && count > 0);  // catches invalid caller bugs immediately
+    long sum = 0;
+    for (int i = 0; i < count; i++) sum += arr[i];
+    return (double)sum / count;
+}
+```
+
+## Watch Out: Using `assert()` for User Input Validation
+
+Never put user-input checks or side effects inside `assert(...)`—for example `assert(scanf("%d", &x) == 1)`. Compiling with `-DNDEBUG` completely removes `assert()` statements, silently deleting both your check and the `scanf` call! Use `if` for runtime/user errors; use `assert` only for programmer invariants.
+
+## Practice
+
+1. Write a CLI greeter that prints `"Usage: ..."` to `stderr` and exits with `EXIT_FAILURE` if `argc != 2`.
+2. Build a CLI calculator `./calc 12 + 5` using `argv[1]`, `argv[2][0]`, and `argv[3]`.
+3. Try opening a non-existent file and print the failure using `perror("open")`, checking the exit code in your terminal (`echo $?` or `$LASTEXITCODE`).

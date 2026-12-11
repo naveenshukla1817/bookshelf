@@ -1,6 +1,6 @@
 ---
-title: "05. Arrays & Strings"
-order: 5
+title: "08. Arrays & Strings"
+order: 8
 readTime: "10 min"
 level: "Beginner"
 ---

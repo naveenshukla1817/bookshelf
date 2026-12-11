@@ -1,6 +1,6 @@
 ---
-title: "08. Dynamic Memory"
-order: 8
+title: "14. Dynamic Memory"
+order: 14
 readTime: "11 min"
 level: "Intermediate"
 ---

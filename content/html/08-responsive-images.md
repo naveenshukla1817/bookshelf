@@ -1,6 +1,6 @@
 ---
-title: "12. Responsive Images"
-order: 12
+title: "18. Responsive Images"
+order: 18
 readTime: "9 min"
 level: "Intermediate"
 ---

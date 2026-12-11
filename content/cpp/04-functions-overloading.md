@@ -1,6 +1,6 @@
 ---
-title: "04. Functions & Overloading"
-order: 4
+title: "06. Functions & Overloading"
+order: 6
 readTime: "9 min"
 level: "Beginner"
 ---

@@ -1,6 +1,6 @@
 ---
-title: "10. Iterators, Generators & Decorators"
-order: 10
+title: "18. Iterators, Generators & Decorators"
+order: 18
 readTime: "12 min"
 level: "Advanced"
 ---

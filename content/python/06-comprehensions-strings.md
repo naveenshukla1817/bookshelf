@@ -1,6 +1,6 @@
 ---
-title: "06. Comprehensions & String Processing"
-order: 6
+title: "09. Comprehensions & String Processing"
+order: 9
 readTime: "10 min"
 level: "Intermediate"
 ---

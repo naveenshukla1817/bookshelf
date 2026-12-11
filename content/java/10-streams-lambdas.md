@@ -1,8 +1,8 @@
 ---
-title: "10. Lambdas & Streams"
-order: 10
+title: "20. Lambdas & Streams"
+order: 20
 readTime: "11 min"
-level: "Advanced"
+level: "Intermediate"
 ---
 
 # Lambdas & Streams

@@ -1,6 +1,6 @@
 ---
-title: "01. Python Foundations"
-order: 1
+title: "02. Python Foundations"
+order: 2
 readTime: "7 min"
 level: "Beginner"
 ---

@@ -1,6 +1,6 @@
 ---
-title: "03. Arrays & Objects"
-order: 3
+title: "07. Arrays & Objects"
+order: 7
 readTime: "11 min"
 level: "Beginner"
 ---

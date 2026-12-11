@@ -1,6 +1,6 @@
 ---
-title: "11. Type Hints & Testing with pytest"
-order: 11
+title: "19. Type Hints & Testing with pytest"
+order: 19
 readTime: "11 min"
 level: "Advanced"
 ---

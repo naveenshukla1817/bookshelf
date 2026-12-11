@@ -1,6 +1,6 @@
 ---
-title: "03. Units & Sizing"
-order: 3
+title: "05. Units & Sizing"
+order: 5
 readTime: "8 min"
 level: "Beginner"
 ---

@@ -1,6 +1,6 @@
 ---
-title: "01. HTML Foundations"
-order: 1
+title: "02. HTML Foundations"
+order: 2
 readTime: "7 min"
 level: "Beginner"
 ---

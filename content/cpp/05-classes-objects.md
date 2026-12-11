@@ -1,6 +1,6 @@
 ---
-title: "05. Classes & Objects"
-order: 5
+title: "09. Classes & Objects"
+order: 9
 readTime: "12 min"
 level: "Intermediate"
 ---

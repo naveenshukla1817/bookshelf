@@ -1,6 +1,6 @@
 ---
-title: "08. ES Modules & Modern Tooling"
-order: 8
+title: "16. ES Modules & Modern Tooling"
+order: 16
 readTime: "9 min"
 level: "Intermediate"
 ---

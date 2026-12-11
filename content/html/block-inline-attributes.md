@@ -1,6 +1,6 @@
 ---
-title: "05. Block, Inline & Global Attributes"
-order: 5
+title: "07. Block, Inline & Global Attributes"
+order: 7
 readTime: "7 min"
 level: "Beginner"
 ---

@@ -1,6 +1,6 @@
 ---
-title: "07. Exceptions"
-order: 7
+title: "14. Exceptions"
+order: 14
 readTime: "10 min"
 level: "Intermediate"
 ---

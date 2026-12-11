@@ -1,6 +1,6 @@
 ---
-title: "06. Lists & Tables"
-order: 6
+title: "08. Lists & Tables"
+order: 8
 readTime: "8 min"
 level: "Beginner"
 ---

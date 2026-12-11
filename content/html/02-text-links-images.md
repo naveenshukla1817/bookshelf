@@ -1,6 +1,6 @@
 ---
-title: "03. Text, Links & Images"
-order: 3
+title: "05. Text, Links & Images"
+order: 5
 readTime: "8 min"
 level: "Beginner"
 ---

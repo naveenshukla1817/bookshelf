@@ -1,6 +1,6 @@
 ---
-title: "04. Methods & Overloading"
-order: 4
+title: "09. Methods & Overloading"
+order: 9
 readTime: "9 min"
 level: "Beginner"
 ---

@@ -1,6 +1,6 @@
 ---
-title: "04. Links & File Paths"
-order: 4
+title: "06. Links & File Paths"
+order: 6
 readTime: "7 min"
 level: "Beginner"
 ---

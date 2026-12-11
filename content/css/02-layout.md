@@ -1,6 +1,6 @@
 ---
-title: "07. Flexbox & Grid"
-order: 7
+title: "12. Flexbox & Grid"
+order: 12
 readTime: "10 min"
 level: "Intermediate"
 ---

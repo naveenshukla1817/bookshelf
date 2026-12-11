@@ -1,6 +1,6 @@
 ---
-title: "06. Inheritance & Interfaces"
-order: 6
+title: "12. Inheritance & Interfaces"
+order: 12
 readTime: "12 min"
 level: "Intermediate"
 ---

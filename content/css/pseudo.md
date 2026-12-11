@@ -1,6 +1,6 @@
 ---
-title: "10. Pseudo-classes & Pseudo-elements"
-order: 10
+title: "18. Pseudo-classes & Pseudo-elements"
+order: 18
 readTime: "9 min"
 level: "Intermediate"
 ---

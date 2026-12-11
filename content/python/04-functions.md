@@ -1,6 +1,6 @@
 ---
-title: "04. Functions & Scope"
-order: 4
+title: "05. Functions & Scope"
+order: 5
 readTime: "11 min"
 level: "Beginner"
 ---

@@ -1,6 +1,6 @@
 ---
-title: "16. HTML5 Browser APIs"
-order: 16
+title: "25. HTML5 Browser APIs"
+order: 25
 readTime: "10 min"
 level: "Advanced"
 ---

@@ -1,6 +1,6 @@
 ---
-title: "02. Selectors, Cascade & Specificity"
-order: 2
+title: "03. Selectors, Cascade & Specificity"
+order: 3
 readTime: "9 min"
 level: "Beginner"
 ---

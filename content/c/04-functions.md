@@ -1,6 +1,6 @@
 ---
-title: "04. Functions"
-order: 4
+title: "06. Functions"
+order: 6
 readTime: "10 min"
 level: "Beginner"
 ---

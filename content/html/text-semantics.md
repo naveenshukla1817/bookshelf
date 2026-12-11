@@ -1,6 +1,6 @@
 ---
-title: "02. Text Semantics & Entities"
-order: 2
+title: "03. Text Semantics & Entities"
+order: 3
 readTime: "7 min"
 level: "Beginner"
 ---

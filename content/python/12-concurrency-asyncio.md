@@ -1,6 +1,6 @@
 ---
-title: "12. Concurrency: Threading, Multiprocessing & asyncio"
-order: 12
+title: "23. Concurrency: Threading, Multiprocessing & asyncio"
+order: 23
 readTime: "12 min"
 level: "Advanced"
 ---

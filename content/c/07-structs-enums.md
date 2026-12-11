@@ -1,6 +1,6 @@
 ---
-title: "07. Structs, Unions & Enums"
-order: 7
+title: "13. Structs, Unions & Enums"
+order: 13
 readTime: "10 min"
 level: "Intermediate"
 ---

@@ -1,6 +1,6 @@
 ---
-title: "05. Backgrounds, Borders & Shadows"
-order: 5
+title: "08. Backgrounds, Borders & Shadows"
+order: 8
 readTime: "8 min"
 level: "Beginner"
 ---

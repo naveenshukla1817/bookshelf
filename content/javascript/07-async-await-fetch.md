@@ -1,6 +1,6 @@
 ---
-title: "07. Async/Await & Fetch API"
-order: 7
+title: "14. Async/Await & Fetch API"
+order: 14
 readTime: "10 min"
 level: "Intermediate"
 ---

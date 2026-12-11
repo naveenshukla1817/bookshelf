@@ -1,6 +1,6 @@
 ---
-title: "17. Workers, Offline & Publishing"
-order: 17
+title: "26. Workers, Offline & Publishing"
+order: 26
 readTime: "9 min"
 level: "Advanced"
 ---

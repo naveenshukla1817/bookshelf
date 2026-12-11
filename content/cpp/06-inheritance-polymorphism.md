@@ -1,6 +1,6 @@
 ---
-title: "06. Inheritance & Polymorphism"
-order: 6
+title: "11. Inheritance & Polymorphism"
+order: 11
 readTime: "12 min"
 level: "Intermediate"
 ---

@@ -1,6 +1,6 @@
 ---
-title: "08. Collections"
-order: 8
+title: "16. Collections"
+order: 16
 readTime: "11 min"
 level: "Intermediate"
 ---

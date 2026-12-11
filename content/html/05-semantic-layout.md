@@ -1,6 +1,6 @@
 ---
-title: "07. Semantic Structure"
-order: 7
+title: "10. Semantic Structure"
+order: 10
 readTime: "8 min"
 level: "Intermediate"
 ---

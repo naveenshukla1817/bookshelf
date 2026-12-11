@@ -1,6 +1,6 @@
 ---
-title: "07. Templates"
-order: 7
+title: "13. Templates"
+order: 13
 readTime: "11 min"
 level: "Intermediate"
 ---

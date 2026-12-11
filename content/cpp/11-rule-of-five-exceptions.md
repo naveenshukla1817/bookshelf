@@ -1,6 +1,6 @@
 ---
-title: "11. Rule of Zero/Five & Error Handling"
-order: 11
+title: "20. Rule of Zero/Five & Error Handling"
+order: 20
 readTime: "11 min"
 level: "Advanced"
 ---

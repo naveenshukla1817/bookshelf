@@ -1,6 +1,6 @@
 ---
-title: "01. Java Foundations"
-order: 1
+title: "02. Java Foundations"
+order: 2
 readTime: "8 min"
 level: "Beginner"
 ---

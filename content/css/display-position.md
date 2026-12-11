@@ -1,6 +1,6 @@
 ---
-title: "06. Display & Positioning"
-order: 6
+title: "10. Display & Positioning"
+order: 10
 readTime: "10 min"
 level: "Intermediate"
 ---

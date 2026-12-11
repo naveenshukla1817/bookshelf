@@ -1,8 +1,8 @@
 ---
-title: "09. Generics"
-order: 9
+title: "18. Generics"
+order: 18
 readTime: "10 min"
-level: "Advanced"
+level: "Intermediate"
 ---
 
 # Generics

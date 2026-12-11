@@ -1,6 +1,6 @@
 ---
-title: "01. JavaScript Basics"
-order: 1
+title: "02. JavaScript Basics"
+order: 2
 readTime: "9 min"
 level: "Beginner"
 ---

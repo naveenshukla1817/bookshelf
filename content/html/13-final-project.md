@@ -1,19 +1,36 @@
 ---
-title: "18. Final Project: Portfolio Page"
-order: 18
-readTime: "12 min"
+title: "29. Final Project: Portfolio Page"
+order: 29
+readTime: "15 min"
 level: "Advanced"
 ---
 
 # Final Project: Portfolio Page
 
-Can you combine everything from Chapters 1–17—semantic landmarks, responsive images, accessible forms, `<details>`, and SEO metadata—into one clean, production-grade HTML page?
+Can you unify all 28 chapters—semantic landmarks, responsive media, `<video>` with captions, live `<canvas>` graphics, native `<dialog>` modals, accessible forms, and JSON-LD SEO—into one production-grade HTML5 portfolio?
 
-## The Mental Model: Structure First, Style Second
+## The Mental Model: Architecture Before Aesthetics
 
-Before touching a single line of CSS, a great front-end engineer makes sure the bare HTML document reads like a crisp, logical outline, passes keyboard navigation, and handles validation cleanly.
+Great front-end engineers prove a page's structure works **before** adding a single line of CSS. When your bare HTML document passes keyboard navigation, screen-reader landmark jumps, W3C validation, and Lighthouse SEO checks on its own, styling it later becomes effortless.
 
-## Complete Semantic Portfolio Blueprint
+## Project Specification & Requirements
+
+Build a single-page developer portfolio (`index.html`) that satisfies all six technical pillars:
+1. **SEO & Head**: `<!DOCTYPE html>`, `lang="en"`, UTF-8, viewport, Open Graph tags, `preload` hint, and JSON-LD `Person` schema.
+2. **Landmarks & Skip Link**: Skip link to `#main`, `<header>` + `<nav>`, `<main>` with labeled `<section>` blocks, and `<footer>` with `<address>`.
+3. **Media & Graphics**: Responsive `<picture>`/`srcset` project card, a `<video>` demo reel with `<track kind="captions">`, and an interactive `<canvas>` skills/activity chart.
+4. **Modern Native UI**: Exclusive `<details name="faq">` accordion and a modal `<dialog>` opened via `showModal()` with `<form method="dialog">`.
+5. **Accessible Contact Form**: Properly grouped `<label>`s, `autocomplete`, native validation, `aria-describedby` hints, and `method="post"`.
+
+## Step-by-Step Build Plan
+
+1. **Scaffold `<head>`**: Add metadata, social Open Graph tags, and JSON-LD structured data.
+2. **Lay Out Landmarks**: Wire `<a href="#main" class="skip-link">`, `<header>`, `<main>`, and `<footer>`.
+3. **Add Media & Canvas**: Insert the `<video>` showcase (with `poster` and `.vtt` captions) and a `<canvas>` progress visual.
+4. **Wire Interactive Native Controls**: Add `<details name="faq">`, a project preview `<dialog>`, and the contact `<form>`.
+5. **Audit & Validate**: Run W3C Nu Checker, keyboard-only `Tab`/`Escape` testing, and Lighthouse.
+
+## Complete Production HTML5 Portfolio
 
 ```html
 <!DOCTYPE html>
@@ -21,19 +38,30 @@ Before touching a single line of CSS, a great front-end engineer makes sure the 
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Asha Rao — Developer Portfolio</title>
-    <meta name="description" content="Projects in Python, Web Development, and Systems Programming." />
+    <title>Asha Rao — Systems & Web Developer</title>
+    <meta name="description" content="Accessible web apps, systems tools, and interactive media." />
     <meta property="og:title" content="Asha Rao — Developer Portfolio" />
+    <meta property="og:type" content="website" />
+    <link rel="preload" href="hero-800.webp" as="image" />
     <link rel="stylesheet" href="styles.css" />
-    <script src="app.js" defer></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Asha Rao",
+        "jobTitle": "Software Engineer",
+        "url": "https://asharao.dev"
+      }
+    </script>
   </head>
   <body>
-    <a href="#main" class="skip-link">Skip to content</a>
+    <a href="#main" class="skip-link">Skip to main content</a>
 
     <header>
       <a href="/"><strong>Asha Rao</strong></a>
       <nav aria-label="Primary">
         <a href="#work">Projects</a>
+        <a href="#demo">Demo</a>
         <a href="#faq">FAQ</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -41,35 +69,61 @@ Before touching a single line of CSS, a great front-end engineer makes sure the 
 
     <main id="main">
       <section aria-labelledby="hero-title">
-        <h1 id="hero-title">Building fast, accessible software.</h1>
-        <p>Focused on clean systems, readable code, and modern web standards.</p>
+        <h1 id="hero-title">Building fast, accessible web software.</h1>
+        <p>Focused on semantic HTML, resilient APIs, and smooth browser graphics.</p>
       </section>
 
       <section id="work" aria-labelledby="work-title">
         <h2 id="work-title">Selected Projects</h2>
         <article>
-          <h3>CodeShelf Library</h3>
-          <img src="codeshelf-800.jpg" srcset="codeshelf-400.jpg 400w, codeshelf-800.jpg 800w" sizes="(max-width: 700px) 100vw, 420px" alt="CodeShelf dark reader interface" width="800" height="450" loading="lazy" />
-          <p>Interactive multi-language programming book reader.</p>
+          <h3>CodeShelf Reader</h3>
+          <picture>
+            <source srcset="codeshelf-800.webp 800w, codeshelf-400.webp 400w" type="image/webp" />
+            <img src="codeshelf-800.jpg" alt="CodeShelf dark mode reader UI"
+                 width="800" height="450" fetchpriority="high" />
+          </picture>
+          <p>Multi-language interactive programming book platform.</p>
+          <button type="button" id="open-case-study">Read Architecture Notes</button>
         </article>
       </section>
 
+      <section id="demo" aria-labelledby="demo-title">
+        <h2 id="demo-title">Live Demo & Skill Metrics</h2>
+        <video controls width="640" height="360" poster="demo-poster.jpg" preload="metadata">
+          <source src="demo-reel.mp4" type="video/mp4" />
+          <track src="demo-captions.vtt" kind="captions" srclang="en" label="English" default />
+        </video>
+
+        <figure>
+          <canvas id="skills-chart" width="360" height="140">
+            Bar chart: HTML5 95%, Accessibility 90%, Canvas/SVG 85%.
+          </canvas>
+          <figcaption>Core Engineering Focus (Rendered via 2D Canvas)</figcaption>
+        </figure>
+      </section>
+
       <section id="faq" aria-labelledby="faq-title">
-        <h2 id="faq-title">Quick FAQ</h2>
-        <details>
-          <summary>Are you available for freelance or full-time roles?</summary>
-          <p>Yes—reach out using the contact form below.</p>
+        <h2 id="faq-title">Frequently Asked Questions</h2>
+        <details name="faq" open>
+          <summary>Are you open to full-time or contract roles?</summary>
+          <p>Yes—send project details through the contact form below.</p>
+        </details>
+        <details name="faq">
+          <summary>Do you build accessible WCAG AA interfaces?</summary>
+          <p>Every project is audited with keyboard testing, NVDA, and axe DevTools.</p>
         </details>
       </section>
 
       <section id="contact" aria-labelledby="contact-title">
         <h2 id="contact-title">Contact</h2>
         <form action="/contact" method="post">
-          <label for="c-name">Name</label>
+          <label for="c-name">Full Name</label>
           <input id="c-name" name="name" type="text" autocomplete="name" required />
 
           <label for="c-email">Email</label>
-          <input id="c-email" name="email" type="email" autocomplete="email" required />
+          <input id="c-email" name="email" type="email" autocomplete="email"
+                 aria-describedby="email-note" required />
+          <small id="email-note">Replies sent within 24 hours.</small>
 
           <label for="c-msg">Message</label>
           <textarea id="c-msg" name="message" rows="4" minlength="10" required></textarea>
@@ -79,19 +133,58 @@ Before touching a single line of CSS, a great front-end engineer makes sure the 
       </section>
     </main>
 
+    <dialog id="case-study-dialog" aria-labelledby="dlg-heading">
+      <h2 id="dlg-heading">CodeShelf Architecture</h2>
+      <p>Built with static semantic HTML, Service Worker caching, and zero client bloat.</p>
+      <form method="dialog">
+        <button value="close">Close</button>
+      </form>
+    </dialog>
+
     <footer>
-      <p>&copy; <time datetime="2026">2026</time> Asha Rao</p>
+      <address>Reach out: <a href="mailto:asha@asharao.dev">asha@asharao.dev</a></address>
+      <p><small>&copy; <time datetime="2026">2026</time> Asha Rao</small></p>
     </footer>
+
+    <script>
+      // Modal dialog control
+      const dlg = document.getElementById("case-study-dialog");
+      document.getElementById("open-case-study").addEventListener("click", () => dlg.showModal());
+
+      // Draw 2D Canvas bar chart
+      const ctx = document.getElementById("skills-chart").getContext("2d");
+      const bars = [
+        { label: "HTML5", val: 95, color: "#3b82f6" },
+        { label: "A11y", val: 90, color: "#10b981" },
+        { label: "Canvas", val: 85, color: "#f59e0b" }
+      ];
+      bars.forEach((b, i) => {
+        ctx.fillStyle = b.color;
+        ctx.fillRect(30 + i * 110, 115 - b.val, 56, b.val);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "12px sans-serif";
+        ctx.fillText(b.label, 38 + i * 110, 134);
+      });
+    </script>
   </body>
 </html>
 ```
 
-## Watch Out: Testing With Styles Turned Off
+## Grading Rubric
 
-Open your finished `index.html` **before** linking CSS—if the hierarchy, images, links, and form make complete sense in plain browser defaults, your HTML foundation is rock-solid!
+| Category | Passing Criteria (100 Points Total) | Weight |
+| :--- | :--- | :--- |
+| **Valid Semantics & SEO** | Passes W3C Nu Checker with 0 errors; includes JSON-LD + Open Graph | 25 pts |
+| **Media & Canvas** | `<picture>`/`srcset` with `width`/`height`, `<video>` with `<track>`, working `<canvas>` | 25 pts |
+| **Modern Interactive HTML** | Working `<dialog>` via `showModal()` and exclusive `<details name="faq">` | 25 pts |
+| **Accessibility & Keyboard** | Skip link, full `Tab`/`Escape` flow, `<label>`/`aria-describedby`, Lighthouse A11y ≥ 95 | 25 pts |
+
+## Watch Out: Broken Relative Assets & Unchecked Accessibility
+
+Testing in plain HTML without CSS reveals broken `src` filenames, missing `alt` attributes, and missing `<label>` links immediately. Fix every W3C validator error and keyboard trap here before styling in the **CSS3** book!
 
 ## Practice
 
-1. Save this blueprint as `index.html`, add 2 more `<article>` project cards, and test keyboard navigation from top to bottom.
-2. Validate your markup using the W3C Nu HTML Checker and fix any warnings.
-3. Carry this exact HTML file directly into the **CSS3** book's Final Project to style it responsively!
+1. Save this code as `index.html`, create placeholder assets (`demo-captions.vtt`, `demo-poster.jpg`, `codeshelf-800.webp`), and run it on Live Server.
+2. Add two more project `<article>` cards with their own `<dialog>` case-study modals and customize the `<canvas>` chart with your own skills.
+3. Run the **W3C Nu Validator** and **Lighthouse** in Chrome DevTools, score yourself against the rubric above, and deploy the finished page live!

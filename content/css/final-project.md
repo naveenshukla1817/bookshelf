@@ -1,6 +1,6 @@
 ---
-title: "14. Final Project: Responsive Page"
-order: 14
+title: "26. Final Project: Responsive Page"
+order: 26
 readTime: "12 min"
 level: "Advanced"
 ---

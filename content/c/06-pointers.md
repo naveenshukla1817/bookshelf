@@ -1,6 +1,6 @@
 ---
-title: "06. Pointers"
-order: 6
+title: "11. Pointers"
+order: 11
 readTime: "13 min"
 level: "Intermediate"
 ---

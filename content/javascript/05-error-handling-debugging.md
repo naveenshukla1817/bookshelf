@@ -1,8 +1,8 @@
 ---
-title: "05. Error Handling & Debugging"
-order: 5
+title: "12. Error Handling & Debugging"
+order: 12
 readTime: "9 min"
-level: "Beginner"
+level: "Intermediate"
 ---
 
 # Error Handling & Debugging
