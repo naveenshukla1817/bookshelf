@@ -17,6 +17,13 @@ type SpineStyle = {
 };
 
 const SPINE_STYLES: Record<string, SpineStyle> = {
+  git: {
+    shortTitle: "Git & GitHub",
+    tagline: "Branch. Merge. Ship.",
+    gradient: "from-[#ece8dd] via-[#dad5c7] to-[#b5afa0]",
+    darkInk: true,
+    motif: "cross",
+  },
   python: {
     shortTitle: "Python",
     tagline: "Fundamentals to Advanced",
@@ -43,6 +50,37 @@ const SPINE_STYLES: Record<string, SpineStyle> = {
     darkInk: true,
     motif: "burst",
   },
+  typescript: {
+    shortTitle: "TypeScript",
+    tagline: "Write Better JS",
+    gradient: "from-[#2563eb] via-[#1e40af] to-[#172554]",
+    motif: "grid",
+  },
+  react: {
+    shortTitle: "React",
+    tagline: "Components & Hooks",
+    gradient: "from-[#0891b2] via-[#155e75] to-[#0f172a]",
+    motif: "quarter",
+  },
+  sql: {
+    shortTitle: "SQL",
+    tagline: "Store. Query. Manage.",
+    gradient: "from-[#dc2626] via-[#b91c1c] to-[#7f1d1d]",
+    motif: "dome",
+  },
+  "rest-apis": {
+    shortTitle: "REST APIs",
+    tagline: "Build Scalable APIs",
+    gradient: "from-[#15803d] via-[#166534] to-[#052e16]",
+    motif: "blocks",
+  },
+  linux: {
+    shortTitle: "Linux & Bash",
+    tagline: "Master the Terminal",
+    gradient: "from-[#f59e0b] via-[#d97706] to-[#92400e]",
+    darkInk: true,
+    motif: "burst",
+  },
   c: {
     shortTitle: "C Programming",
     tagline: "Build. Compile. Run.",
@@ -62,6 +100,12 @@ const SPINE_STYLES: Record<string, SpineStyle> = {
     tagline: "Zero-Cost Power.",
     gradient: "from-[#06b6d4] via-[#0284c7] to-[#075985]",
     motif: "grid",
+  },
+  dsa: {
+    shortTitle: "DSA",
+    tagline: "Think. Code. Optimize.",
+    gradient: "from-[#7e22ce] via-[#6b21a8] to-[#3b0764]",
+    motif: "cross",
   },
 };
 

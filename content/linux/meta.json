@@ -1,0 +1,10 @@
+{
+  "title": "Linux & Command Line",
+  "shortTitle": "LINUX",
+  "category": "Systems",
+  "tag": "BASH",
+  "color": "from-amber-500 to-zinc-900",
+  "cover": "/covers/linux.jpg",
+  "description": "Navigate the filesystem, master permissions, pipes, SSH, systemd services and Bash automation.",
+  "order": 10
+}

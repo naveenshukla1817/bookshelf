@@ -1,0 +1,10 @@
+{
+  "title": "Git & GitHub",
+  "shortTitle": "GIT",
+  "category": "Tools",
+  "tag": "GIT",
+  "color": "from-orange-600 to-red-900",
+  "cover": "/covers/git.jpg",
+  "description": "Master commits, branching, conflict resolution, rebasing, pull requests and GitHub Actions CI.",
+  "order": 1
+}

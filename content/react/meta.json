@@ -1,0 +1,10 @@
+{
+  "title": "React",
+  "shortTitle": "REACT",
+  "category": "Web Dev",
+  "tag": "REACT",
+  "color": "from-cyan-500 to-sky-900",
+  "cover": "/covers/react.jpg",
+  "description": "Build modern component interfaces with JSX, state, effects, custom hooks, React 19 and testing.",
+  "order": 7
+}

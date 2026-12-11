@@ -1,0 +1,10 @@
+{
+  "title": "TypeScript",
+  "shortTitle": "TS",
+  "category": "Web Dev",
+  "tag": "TS",
+  "color": "from-blue-600 to-indigo-900",
+  "cover": "/covers/typescript.jpg",
+  "description": "Write safer JavaScript with type inference, narrowing, generics, utility types and React typing.",
+  "order": 6
+}

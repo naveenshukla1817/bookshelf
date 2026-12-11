@@ -9,17 +9,21 @@ import c from "highlight.js/lib/languages/c";
 import cmake from "highlight.js/lib/languages/cmake";
 import cpp from "highlight.js/lib/languages/cpp";
 import css from "highlight.js/lib/languages/css";
+import dockerfile from "highlight.js/lib/languages/dockerfile";
 import http from "highlight.js/lib/languages/http";
 import ini from "highlight.js/lib/languages/ini";
 import java from "highlight.js/lib/languages/java";
 import javascript from "highlight.js/lib/languages/javascript";
 import json from "highlight.js/lib/languages/json";
 import makefile from "highlight.js/lib/languages/makefile";
+import nginx from "highlight.js/lib/languages/nginx";
 import plaintext from "highlight.js/lib/languages/plaintext";
 import properties from "highlight.js/lib/languages/properties";
 import python from "highlight.js/lib/languages/python";
+import sql from "highlight.js/lib/languages/sql";
 import typescript from "highlight.js/lib/languages/typescript";
 import xml from "highlight.js/lib/languages/xml";
+import yaml from "highlight.js/lib/languages/yaml";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import { getAllBooks, getBook, getChapter } from "@/lib/books";
 import { ProgressButton } from "@/components/ProgressButton";
@@ -32,24 +36,28 @@ hljs.registerLanguage("c", c);
 hljs.registerLanguage("cmake", cmake);
 hljs.registerLanguage("cpp", cpp);
 hljs.registerLanguage("css", css);
+hljs.registerLanguage("dockerfile", dockerfile);
 hljs.registerLanguage("http", http);
 hljs.registerLanguage("ini", ini);
 hljs.registerLanguage("java", java);
 hljs.registerLanguage("javascript", javascript);
 hljs.registerLanguage("json", json);
 hljs.registerLanguage("makefile", makefile);
+hljs.registerLanguage("nginx", nginx);
 hljs.registerLanguage("plaintext", plaintext);
 hljs.registerLanguage("properties", properties);
 hljs.registerLanguage("python", python);
+hljs.registerLanguage("sql", sql);
 hljs.registerLanguage("typescript", typescript);
 hljs.registerLanguage("xml", xml);
+hljs.registerLanguage("yaml", yaml);
 
 export function generateStaticParams() {
   return getAllBooks().flatMap((book) => book.chapters.map((chapter) => ({ slug: book.slug, chapter: chapter.slug })));
 }
 
-const EXT: Record<string, string> = { js: "js", javascript: "js", ts: "ts", typescript: "ts", html: "html", xml: "xml", css: "css", python: "py", py: "py", c: "c", cpp: "cpp", "c++": "cpp", java: "java", bash: "sh", sh: "sh", json: "json", makefile: "mk", cmake: "cmake", toml: "toml", properties: "properties", http: "http", text: "txt" };
-const ALIAS: Record<string, string> = { js: "javascript", ts: "typescript", py: "python", "c++": "cpp", sh: "bash", html: "xml", toml: "ini", text: "plaintext" };
+const EXT: Record<string, string> = { js: "js", jsx: "jsx", javascript: "js", ts: "ts", tsx: "tsx", typescript: "ts", html: "html", xml: "xml", css: "css", python: "py", py: "py", c: "c", cpp: "cpp", "c++": "cpp", java: "java", bash: "sh", sh: "sh", json: "json", makefile: "mk", cmake: "cmake", ini: "ini", toml: "toml", properties: "properties", http: "http", text: "txt", sql: "sql", yaml: "yml", yml: "yml", dockerfile: "Dockerfile", docker: "Dockerfile", nginx: "conf", gitignore: "gitignore" };
+const ALIAS: Record<string, string> = { js: "javascript", jsx: "javascript", ts: "typescript", tsx: "typescript", py: "python", "c++": "cpp", sh: "bash", html: "xml", toml: "ini", text: "plaintext", yml: "yaml", docker: "dockerfile", gitignore: "plaintext" };
 
 function highlight(code: string, lang: string) {
   const l = ALIAS[lang] || lang;

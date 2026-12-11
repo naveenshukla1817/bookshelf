@@ -1,0 +1,10 @@
+{
+  "title": "Data Structures & Algorithms",
+  "shortTitle": "DSA",
+  "category": "Core CS",
+  "tag": "DSA",
+  "color": "from-purple-600 to-violet-950",
+  "cover": "/covers/dsa.jpg",
+  "description": "Solve algorithmic problems with Big-O, two pointers, hashing, trees, graphs and dynamic programming.",
+  "order": 14
+}

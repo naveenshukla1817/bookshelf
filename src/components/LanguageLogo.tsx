@@ -147,6 +147,98 @@ export function LanguageLogo({ slug, className = "h-6 w-6" }: { slug: string; cl
         </svg>
       );
 
+    case "git":
+      return (
+        <svg viewBox="0 0 128 128" className={className} aria-hidden="true">
+          <path
+            fill="#F05032"
+            d="M120.7 58.3L69.7 7.3a7.9 7.9 0 0 0-11.2 0L47.9 17.9l13.4 13.4a9.4 9.4 0 0 1 11.9 12l12.9 12.9a9.4 9.4 0 1 1-5.6 5.3l-12-12v31.6a9.4 9.4 0 1 1-7.7-.3V48.5a9.4 9.4 0 0 1-5.1-12.3L42.5 23 7.3 58.3a7.9 7.9 0 0 0 0 11.2l51 51a7.9 7.9 0 0 0 11.2 0l51.2-51a7.9 7.9 0 0 0 0-11.2z"
+          />
+        </svg>
+      );
+
+    case "typescript":
+      return (
+        <svg viewBox="0 0 128 128" className={className} aria-hidden="true">
+          <rect x="8" y="8" width="112" height="112" rx="14" fill="#3178C6" />
+          <path
+            fill="#FFFFFF"
+            d="M27 61h34v10H49v39H37V71H27V61zm42.2 35.8c2.6 3.9 6.6 6.4 12.1 6.4 4.9 0 8.1-2.1 8.1-5.4 0-3.5-2.8-5-9.5-7.7l-3.4-1.4c-9-3.7-14.3-8.3-14.3-17.6 0-9.1 7.1-15.6 17.7-15.6 7.7 0 13.3 2.6 17.3 9.4l-9.5 6.1c-2.1-3.6-4.4-5-7.8-5-3.4 0-5.7 2.1-5.7 5 0 3.4 2.2 4.8 7.6 7.1l3.4 1.4c10.6 4.4 16 8.9 16 18.6 0 10.6-8.4 16.5-19.8 16.5-11.1 0-18.3-5.2-21.8-12.1l9.6-6.3z"
+          />
+        </svg>
+      );
+
+    case "react":
+      return (
+        <svg viewBox="0 0 128 128" className={className} aria-hidden="true">
+          <circle cx="64" cy="64" r="11" fill="#61DAFB" />
+          <g fill="none" stroke="#61DAFB" strokeWidth="6">
+            <ellipse cx="64" cy="64" rx="52" ry="20" />
+            <ellipse cx="64" cy="64" rx="52" ry="20" transform="rotate(60 64 64)" />
+            <ellipse cx="64" cy="64" rx="52" ry="20" transform="rotate(120 64 64)" />
+          </g>
+        </svg>
+      );
+
+    case "sql":
+      return (
+        <svg viewBox="0 0 128 128" className={className} aria-hidden="true">
+          <ellipse cx="64" cy="28" rx="44" ry="15" fill="#F97316" />
+          <path fill="#EA580C" d="M20 28v24c0 8.3 19.7 15 44 15s44-6.7 44-15V28c0 8.3-19.7 15-44 15s-44-6.7-44-15z" />
+          <path fill="#C2410C" d="M20 56v24c0 8.3 19.7 15 44 15s44-6.7 44-15V56c0 8.3-19.7 15-44 15s-44-6.7-44-15z" />
+          <path fill="#9A3412" d="M20 84v20c0 8.3 19.7 15 44 15s44-6.7 44-15V84c0 8.3-19.7 15-44 15s-44-6.7-44-15z" />
+        </svg>
+      );
+
+    case "rest-apis":
+      return (
+        <svg viewBox="0 0 128 128" className={className} aria-hidden="true">
+          <rect x="10" y="10" width="108" height="108" rx="22" fill="#059669" />
+          <path
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M44 38c-9 0-12 5-12 13v7c0 4-3 6-7 6 4 0 7 2 7 6v7c0 8 3 13 12 13m40-52c9 0 12 5 12 13v7c0 4 3 6 7 6-4 0-7 2-7 6v7c0 8-3 13-12 13M52 64h24m-8-10l10 10-10 10"
+          />
+        </svg>
+      );
+
+    case "linux":
+      return (
+        <svg viewBox="0 0 128 128" className={className} aria-hidden="true">
+          <rect x="8" y="16" width="112" height="96" rx="16" fill="#18181B" stroke="#F59E0B" strokeWidth="7" />
+          <path
+            fill="none"
+            stroke="#F59E0B"
+            strokeWidth="10"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M32 48l22 18-22 18m34 0h28"
+          />
+        </svg>
+      );
+
+    case "dsa":
+      return (
+        <svg viewBox="0 0 128 128" className={className} aria-hidden="true">
+          <g stroke="#C084FC" strokeWidth="7" strokeLinecap="round">
+            <line x1="64" y1="28" x2="34" y2="66" />
+            <line x1="64" y1="28" x2="94" y2="66" />
+            <line x1="34" y1="66" x2="20" y2="100" />
+            <line x1="34" y1="66" x2="48" y2="100" />
+            <line x1="94" y1="66" x2="106" y2="100" />
+          </g>
+          <circle cx="64" cy="26" r="13" fill="#A855F7" />
+          <circle cx="34" cy="66" r="11" fill="#A855F7" />
+          <circle cx="94" cy="66" r="11" fill="#A855F7" />
+          <circle cx="20" cy="100" r="9" fill="#E9D5FF" />
+          <circle cx="48" cy="100" r="9" fill="#E9D5FF" />
+          <circle cx="106" cy="100" r="9" fill="#E9D5FF" />
+        </svg>
+      );
+
     default:
       return (
         <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

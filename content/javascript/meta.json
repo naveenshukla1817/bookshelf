@@ -6,5 +6,5 @@
   "color": "from-amber-400 to-yellow-700",
   "cover": "/covers/javascript.jpg",
   "description": "Learn the language of the web: values, functions, objects, DOM, async code and more.",
-  "order": 4
+  "order": 5
 }

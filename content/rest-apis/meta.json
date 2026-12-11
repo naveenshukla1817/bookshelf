@@ -1,0 +1,10 @@
+{
+  "title": "REST APIs & Backend",
+  "shortTitle": "APIs",
+  "category": "Backend",
+  "tag": "API",
+  "color": "from-emerald-600 to-teal-950",
+  "cover": "/covers/rest-apis.jpg",
+  "description": "Architect production APIs with HTTP semantics, validation, JWT auth, caching, rate limits and testing.",
+  "order": 9
+}

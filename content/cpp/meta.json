@@ -6,5 +6,5 @@
   "color": "from-cyan-500 to-blue-800",
   "cover": "/covers/cpp.jpg",
   "description": "Explore modern C++, object-oriented design, templates, STL and resource management.",
-  "order": 7
+  "order": 13
 }

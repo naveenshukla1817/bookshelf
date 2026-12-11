@@ -1,0 +1,10 @@
+{
+  "title": "SQL & Databases",
+  "shortTitle": "SQL",
+  "category": "Backend",
+  "tag": "SQL",
+  "color": "from-red-600 to-stone-900",
+  "cover": "/covers/sql.jpg",
+  "description": "Design normalized schemas and master joins, CTEs, window functions, indexes and ACID transactions.",
+  "order": 8
+}
