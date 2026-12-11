@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Check, ChevronDown } from "lucide-react";
 import { useProgress } from "./useProgress";
+import { LanguageLogo } from "./LanguageLogo";
 
 type Ch = { slug: string; title: string };
 
@@ -20,8 +21,10 @@ export function ReaderTopBar({ bookSlug, tag, title, chapters }: { bookSlug: str
         <Link href="/" className="flex shrink-0 items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-100 hover:bg-zinc-800">
           <ArrowLeft size={16} /> Back to Shelf
         </Link>
-        <span className="shrink-0 rounded bg-blue-500 px-2 py-0.5 text-xs font-bold text-white">{tag}</span>
-        <span className="truncate font-bold">{title}</span>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <LanguageLogo slug={bookSlug} className="h-6 w-6 shrink-0" />
+          <span className="truncate font-bold">{title}</span>
+        </div>
       </div>
       <span className="hidden shrink-0 font-mono text-sm text-zinc-400 sm:block">{pct(done, chapters)}% Complete</span>
     </header>
@@ -30,7 +33,6 @@ export function ReaderTopBar({ bookSlug, tag, title, chapters }: { bookSlug: str
 
 export function ReaderSidebar({
   bookSlug,
-  tag,
   title,
   category,
   color,
@@ -38,7 +40,7 @@ export function ReaderSidebar({
   current,
 }: {
   bookSlug: string;
-  tag: string;
+  tag?: string;
   title: string;
   category: string;
   color: string;
@@ -54,8 +56,7 @@ export function ReaderSidebar({
   return (
     <aside className="border-b border-zinc-800 bg-[#0b0b0d] lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r">
       <div className={`bg-gradient-to-br ${color} p-5 text-white lg:p-6`}>
-        <div className="mb-3 flex items-center justify-between lg:mb-4">
-          <span className="rounded bg-black/25 px-2 py-0.5 text-xs font-bold">{tag}</span>
+        <div className="mb-2 flex items-center justify-end lg:mb-3">
           <span className="text-xs font-medium text-white/80">{category}</span>
         </div>
         <h2 className="text-lg font-extrabold leading-tight lg:text-xl">{title}</h2>

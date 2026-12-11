@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { ArrowUpRight, BookOpen, Code2, LayoutGrid, Library, Search, X } from "lucide-react";
 import type { Book } from "@/lib/books";
 import { BookLink } from "./BookLink";
-import { BookSpine, preloadCover } from "./BookSpine";
+import { BookShowcase } from "./BookShowcase";
+import { preloadCover } from "./BookSpine";
 import { CodeShelfLogo } from "./CodeShelfLogo";
 import { LanguageLogo } from "./LanguageLogo";
 
@@ -25,7 +26,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
   const shelfRef = useRef<HTMLElement | null>(null);
   const [category, setCategory] = useState("All");
   const [viewMode, setViewMode] = useState<"shelves" | "list">("shelves");
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(() => books[0]?.slug ?? null);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [progress, setProgress] = useState<Record<string, string[]>>({});
@@ -41,7 +42,6 @@ export function BookshelfClient({ books }: { books: Book[] }) {
       }
       if (event.key === "Escape") {
         setSearchOpen(false);
-        setSelectedSlug(null);
       }
     };
     window.addEventListener("keydown", keyHandler);
@@ -66,18 +66,19 @@ export function BookshelfClient({ books }: { books: Book[] }) {
   );
 
   useEffect(() => {
-    if (selectedSlug && !visible.some((b) => b.slug === selectedSlug)) {
+    if (!visible.length) {
       setSelectedSlug(null);
+      return;
+    }
+    if (!selectedSlug || !visible.some((b) => b.slug === selectedSlug)) {
+      setSelectedSlug(visible[0].slug);
     }
   }, [visible, selectedSlug]);
 
   const selectedBook = useMemo(
-    () => visible.find((b) => b.slug === selectedSlug) ?? null,
+    () => visible.find((b) => b.slug === selectedSlug) ?? visible[0] ?? null,
     [visible, selectedSlug]
   );
-
-  const selectedDone = selectedBook ? progress[selectedBook.slug] || [] : [];
-  const selectedResume = selectedBook ? getResumeChapter(selectedBook, selectedDone) : null;
 
   const results = useMemo(
     () =>
@@ -93,7 +94,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
 
   const previewBookOnShelf = (slug: string) => {
     setViewMode("shelves");
-    setSelectedSlug((prev) => (prev === slug ? null : slug));
+    setSelectedSlug(slug);
     shelfRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
@@ -134,30 +135,12 @@ export function BookshelfClient({ books }: { books: Book[] }) {
           </p>
         </div>
 
-        <div className="mb-7 flex flex-wrap items-center justify-center gap-2">
-          {categories.map((item) => (
-            <button
-              key={item}
-              onClick={() => setCategory(item)}
-              className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
-                category === item
-                  ? "bg-white text-black"
-                  : "border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white"
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-
         <section ref={shelfRef}>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold">Programming languages</h2>
               <p className="mt-1 text-sm text-zinc-500">
-                {selectedBook
-                  ? "Click the cover or Start reading below to open chapters."
-                  : "Click any spine on the shelf to preview its cover."}
+                Click any book in the stack to view its cover, then click the cover to start reading.
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -185,120 +168,85 @@ export function BookshelfClient({ books }: { books: Book[] }) {
             </div>
           </div>
 
-          {viewMode === "shelves" ? (
-            <>
-              <div className="overflow-x-auto pb-2 pt-5">
-                <div className="w-max min-w-full">
-                  <div className="flex items-end gap-[7px] px-2">
-                    {visible.map((book, index) => {
-                      const doneSlugs = progress[book.slug] || [];
-                      const resume = getResumeChapter(book, doneSlugs);
-                      return (
-                        <BookSpine
-                          key={book.slug}
-                          book={book}
-                          index={index}
-                          lean={visible.length > 1 && index === visible.length - 1}
-                          expanded={selectedSlug === book.slug}
-                          onSelect={() => setSelectedSlug((prev) => (prev === book.slug ? null : book.slug))}
-                          resumeSlug={resume.slug}
-                        />
-                      );
-                    })}
-                  </div>
-                  <div className="wood-plank h-3.5 rounded-full" />
-                </div>
-              </div>
-
-              {selectedBook && selectedResume && (
-                <div className="mt-4 flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 shadow-xl backdrop-blur sm:flex-row sm:items-center">
-                  <div className="min-w-0">
-                    <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
-                      <LanguageLogo slug={selectedBook.slug} className="h-5 w-5 shrink-0" />
-                      <span className="inline-flex items-center gap-1 font-semibold text-blue-400">
-                        <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
-                        Beginner → Advanced
-                      </span>
-                      <span className="text-zinc-700">•</span>
-                      <span>{selectedBook.chapters.length} chapters</span>
-                      <span className="text-zinc-700">•</span>
-                      <span>
-                        {selectedDone.length}/{selectedBook.chapters.length} done
-                      </span>
-                    </div>
-                    <h3 className="text-xl font-extrabold tracking-tight text-white">{selectedBook.title}</h3>
-                    <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">{selectedBook.description}</p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <BookLink
-                      href={`/book/${selectedBook.slug}/${selectedResume.slug}`}
-                      className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-blue-500 hover:bg-blue-500"
-                    >
-                      {selectedResume.isResume ? `Continue Ch. ${selectedResume.index + 1}` : "Start reading"}{" "}
-                      <ArrowUpRight size={16} />
-                    </BookLink>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedSlug(null)}
-                      aria-label="Close book preview"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-400 transition hover:border-zinc-600 hover:text-white"
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </>
+          {viewMode === "shelves" && selectedBook ? (
+            <BookShowcase
+              books={visible}
+              allBooksCount={books.length}
+              selectedBook={selectedBook}
+              onSelectBook={(slug) => setSelectedSlug(slug)}
+              progress={progress}
+              categories={categories}
+              activeCategory={category}
+              onSelectCategory={setCategory}
+              getResume={getResumeChapter}
+            />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {visible.map((book) => {
-                const doneSlugs = progress[book.slug] || [];
-                const resume = getResumeChapter(book, doneSlugs);
-                return (
-                  <div
-                    key={book.slug}
-                    className="flex gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 transition hover:border-zinc-600"
+            <div>
+              <div className="mb-6 flex flex-wrap items-center gap-2">
+                {categories.map((item) => (
+                  <button
+                    key={item}
+                    onClick={() => setCategory(item)}
+                    className={`rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition ${
+                      category === item
+                        ? "bg-white text-black"
+                        : "border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white"
+                    }`}
                   >
-                    {book.cover && (
-                      <button
-                        type="button"
-                        onClick={() => previewBookOnShelf(book.slug)}
-                        className="h-28 w-[75px] shrink-0 overflow-hidden rounded-md ring-1 ring-white/15 transition hover:scale-[1.03]"
-                        title="Show on shelf"
-                      >
-                        <img
-                          src={book.cover}
-                          alt={`${book.title} cover`}
-                          width={440}
-                          height={660}
-                          className="h-full w-full object-cover"
-                        />
-                      </button>
-                    )}
-                    <div className="flex min-w-0 flex-1 flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="inline-flex items-center gap-1.5 font-bold text-blue-400">
-                            <LanguageLogo slug={book.slug} className="h-4 w-4 shrink-0" />
-                            {book.tag}
-                          </span>
-                          <span className="text-zinc-500">
-                            {doneSlugs.length}/{book.chapters.length} done
-                          </span>
+                    {item}
+                  </button>
+                ))}
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {visible.map((book) => {
+                  const doneSlugs = progress[book.slug] || [];
+                  const resume = getResumeChapter(book, doneSlugs);
+                  return (
+                    <div
+                      key={book.slug}
+                      className="flex gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 transition hover:border-zinc-600"
+                    >
+                      {book.cover && (
+                        <button
+                          type="button"
+                          onClick={() => previewBookOnShelf(book.slug)}
+                          className="h-28 w-[75px] shrink-0 overflow-hidden rounded-md ring-1 ring-white/15 transition hover:scale-[1.03]"
+                          title="Show on shelf"
+                        >
+                          <img
+                            src={book.cover}
+                            alt={`${book.title} cover`}
+                            width={440}
+                            height={660}
+                            className="h-full w-full object-cover"
+                          />
+                        </button>
+                      )}
+                      <div className="flex min-w-0 flex-1 flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="inline-flex items-center gap-1.5 font-bold text-blue-400">
+                              <LanguageLogo slug={book.slug} className="h-4 w-4 shrink-0" />
+                              {book.tag}
+                            </span>
+                            <span className="text-zinc-500">
+                              {doneSlugs.length}/{book.chapters.length} done
+                            </span>
+                          </div>
+                          <h3 className="mt-1 truncate font-bold text-white">{book.title}</h3>
+                          <p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-400">{book.description}</p>
                         </div>
-                        <h3 className="mt-1 truncate font-bold text-white">{book.title}</h3>
-                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-400">{book.description}</p>
+                        <BookLink
+                          href={`/book/${book.slug}/${resume.slug}`}
+                          className="mt-3 inline-flex w-fit items-center gap-1 text-xs font-semibold text-blue-400 hover:text-blue-300"
+                        >
+                          {resume.isResume ? `Continue Ch. ${resume.index + 1}` : "Open book"} <ArrowUpRight size={14} />
+                        </BookLink>
                       </div>
-                      <BookLink
-                        href={`/book/${book.slug}/${resume.slug}`}
-                        className="mt-3 inline-flex w-fit items-center gap-1 text-xs font-semibold text-blue-400 hover:text-blue-300"
-                      >
-                        {resume.isResume ? `Continue Ch. ${resume.index + 1}` : "Open book"} <ArrowUpRight size={14} />
-                      </BookLink>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           )}
         </section>
