@@ -1,7 +1,7 @@
 export default function ChapterLoading() {
   return (
-    <main className="min-h-screen bg-[#0b0b0d]">
-      <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-zinc-800 bg-[#0b0b0d]/95 px-5 backdrop-blur">
+    <main className="min-h-screen bg-[#0d0d0f]">
+      <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-zinc-800 bg-[#111113]/95 px-5 backdrop-blur">
         <div className="flex items-center gap-4">
           <div className="h-9 w-36 animate-pulse rounded-lg bg-zinc-800" />
           <div className="h-5 w-14 animate-pulse rounded bg-zinc-800" />
@@ -10,7 +10,7 @@ export default function ChapterLoading() {
         <div className="hidden h-4 w-24 animate-pulse rounded bg-zinc-800 sm:block" />
       </header>
       <div className="grid lg:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="hidden border-r border-zinc-800 bg-[#0b0b0d] p-4 lg:block">
+        <aside className="hidden border-r border-zinc-800 bg-[#101012] p-4 lg:block">
           <div className="h-36 animate-pulse rounded-xl bg-zinc-900" />
           <div className="mt-5 space-y-2">
             {Array.from({ length: 8 }).map((_, i) => (

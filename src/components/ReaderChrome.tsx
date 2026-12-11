@@ -16,7 +16,7 @@ function pct(done: string[], chapters: Ch[]) {
 export function ReaderTopBar({ bookSlug, tag, title, chapters }: { bookSlug: string; tag: string; title: string; chapters: Ch[] }) {
   const done = useProgress(bookSlug);
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-zinc-800 bg-[#0b0b0d]/95 px-5 backdrop-blur">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-zinc-800 bg-[#111113]/95 px-5 backdrop-blur">
       <div className="flex min-w-0 items-center gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-100 hover:bg-zinc-800">
           <ArrowLeft size={16} /> Back to Shelf
@@ -54,7 +54,7 @@ export function ReaderSidebar({
   const currentTitle = chapters[currentIndex]?.title || "Chapters";
 
   return (
-    <aside className="border-b border-zinc-800 bg-[#0b0b0d] lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+    <aside className="border-b border-zinc-800 bg-[#101012] lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r">
       <div className={`bg-gradient-to-br ${color} p-5 text-white lg:p-6`}>
         <div className="mb-2 flex items-center justify-end lg:mb-3">
           <span className="text-xs font-medium text-white/80">{category}</span>

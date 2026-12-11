@@ -103,7 +103,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
   const sidebarChapters = book.chapters.map((c) => ({ slug: c.slug, title: c.title.replace(/^\s*\d+[.)]?\s*/, "") }));
 
   return (
-    <main className="min-h-screen bg-[#0b0b0d]">
+    <main className="min-h-screen bg-[#0d0d0f]">
       <ChapterKeyboardNav prevHref={prevHref} nextHref={nextHref} />
       <ReaderTopBar bookSlug={book.slug} tag={book.tag} title={book.title} chapters={sidebarChapters} />
       <div className="grid lg:grid-cols-[320px_minmax(0,1fr)]">
