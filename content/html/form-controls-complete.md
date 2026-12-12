@@ -1,7 +1,7 @@
 ---
 title: "11. Form Controls Complete"
 order: 11
-readTime: "9 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -75,8 +75,67 @@ HTML also includes pickers (`range`, `color`, `date`, `file`, `hidden`) plus fee
 
 If a form contains `<input type="file">`, standard `method="post"` only sends the filename string—not the actual file bytes—unless you add `enctype="multipart/form-data"` on the `<form>` tag!
 
+## Key Takeaways
+
+- Choose `method="get"` for bookmarkable search/filter queries and `method="post"` for mutations, logins, and sensitive data.
+- Use native controls (`radio`, `checkbox`, `<textarea>`, `<select>`, `range`, `color`, `date`, `file`) for free OS pickers, mobile keyboards, and keyboard accessibility.
+- Pair `<output>` with `range` sliders and distinguish `<meter>` (static gauge like disk usage) from `<progress>` (task completion).
+- Always include `enctype="multipart/form-data"` on any `<form>` containing `<input type="file">`.
+
+## Related Chapters
+
+- [Forms & Inputs](/book/html/04-forms)
+- [Form Validation & Uploads](/book/html/09-form-validation)
+- [HTTP & Web Foundations](/book/rest-apis/01-http-web-foundations)
+
 ## Practice
 
 1. Create a search form using `method="get"` and inspect the query string added to the browser URL bar on submit.
 2. Build a settings form with a radio group inside `<fieldset>`, a `<input type="range">` wired to an `<output>` element, and a `<input type="color">` picker.
 3. Add a `<meter>` for password strength or disk quota and a `<progress>` bar for step completion.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```html
+<form action="/search" method="get">
+  <label for="q">Search books</label>
+  <input id="q" name="q" type="search" />
+  <button type="submit">Search</button>
+</form>
+```
+
+Submitting `"semantic html"` navigates to `/search?q=semantic+html` because `GET` encodes `name=value` pairs into the URL query string.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```html
+<form>
+  <fieldset>
+    <legend>Theme</legend>
+    <label><input type="radio" name="theme" value="dark" checked /> Dark</label>
+    <label><input type="radio" name="theme" value="light" /> Light</label>
+  </fieldset>
+  <label for="font-sz">Font size: <output name="szOut" for="font-sz">16</output>px</label>
+  <input id="font-sz" name="fontSize" type="range" min="12" max="24" value="16" oninput="szOut.value = this.value" />
+  <label for="accent">Accent</label>
+  <input id="accent" name="accent" type="color" value="#3b82f6" />
+</form>
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```html
+<p>Disk Quota: <meter value="75" min="0" max="100" high="80">75%</meter></p>
+<p>Profile Setup: <progress value="2" max="3">2 of 3 steps</progress></p>
+```
+
+`<meter>` expresses a scalar measurement within a known range, while `<progress>` tracks completion toward finishing a task.
+
+</details>

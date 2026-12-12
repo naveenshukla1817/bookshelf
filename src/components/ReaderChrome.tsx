@@ -2,23 +2,48 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Check, ChevronDown } from "lucide-react";
+import type { ChapterLevel } from "@/lib/books";
+import { getBookAccent } from "@/lib/accents";
 import { useProgress } from "./useProgress";
 import { LanguageLogo } from "./LanguageLogo";
 
-type Ch = { slug: string; title: string };
+export type SidebarChapterItem = {
+  slug: string;
+  number: number;
+  title: string;
+  level: ChapterLevel;
+};
 
-function pct(done: string[], chapters: Ch[]) {
+const LEVEL_GROUPS: { level: ChapterLevel; dotClass: string; textClass: string }[] = [
+  { level: "Beginner", dotClass: "bg-emerald-400", textClass: "text-emerald-300" },
+  { level: "Intermediate", dotClass: "bg-amber-400", textClass: "text-amber-300" },
+  { level: "Advanced", dotClass: "bg-rose-400", textClass: "text-rose-300" },
+];
+
+function pct(done: string[], chapters: SidebarChapterItem[]) {
   if (!chapters.length) return 0;
   const n = chapters.filter((c) => done.includes(c.slug)).length;
   return Math.round((n / chapters.length) * 100);
 }
 
-export function ReaderTopBar({ bookSlug, tag, title, chapters }: { bookSlug: string; tag: string; title: string; chapters: Ch[] }) {
+export function ReaderTopBar({
+  bookSlug,
+  title,
+  chapters,
+}: {
+  bookSlug: string;
+  tag?: string;
+  title: string;
+  chapters: SidebarChapterItem[];
+}) {
   const done = useProgress(bookSlug);
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-zinc-800 bg-[#111113]/95 px-5 backdrop-blur">
       <div className="flex min-w-0 items-center gap-4">
-        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-100 hover:bg-zinc-800">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-100 transition hover:border-amber-500/60 hover:bg-zinc-800"
+        >
           <ArrowLeft size={16} /> Back to Shelf
         </Link>
         <div className="flex min-w-0 items-center gap-2.5">
@@ -44,14 +69,16 @@ export function ReaderSidebar({
   title: string;
   category: string;
   color: string;
-  chapters: Ch[];
+  chapters: SidebarChapterItem[];
   current: string;
 }) {
   const done = useProgress(bookSlug);
   const p = pct(done, chapters);
+  const accent = getBookAccent(bookSlug);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const currentIndex = Math.max(0, chapters.findIndex((c) => c.slug === current));
-  const currentTitle = chapters[currentIndex]?.title || "Chapters";
+  const activeItem = chapters.find((c) => c.slug === current) ?? chapters[0];
+  const activeTitle = activeItem?.title || "Chapters";
+  const activeNum = activeItem?.number ?? 1;
 
   useEffect(() => {
     try {
@@ -61,19 +88,24 @@ export function ReaderSidebar({
           bookSlug,
           bookTitle: title,
           chapterSlug: current,
-          chapterTitle: currentTitle,
+          chapterTitle: activeTitle,
           at: Date.now(),
         })
       );
       window.dispatchEvent(new Event("codeshelf-last-read"));
     } catch {}
-  }, [bookSlug, title, current, currentTitle]);
+  }, [bookSlug, title, current, activeTitle]);
+
+  const grouped = LEVEL_GROUPS.map((group) => ({
+    ...group,
+    items: chapters.filter((c) => c.level === group.level),
+  })).filter((g) => g.items.length > 0);
 
   return (
     <aside className="border-b border-zinc-800 bg-[#101012] lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r">
       <div className={`bg-gradient-to-br ${color} p-5 text-white lg:p-6`}>
         <div className="mb-2 flex items-center justify-end lg:mb-3">
-          <span className="text-xs font-medium text-white/80">{category}</span>
+          <span className="text-xs font-medium text-white/85">{category}</span>
         </div>
         <h2 className="text-lg font-extrabold leading-tight lg:text-xl">{title}</h2>
         <div className="mt-4 flex items-center justify-between text-xs text-white/85 lg:mt-5">
@@ -94,9 +126,9 @@ export function ReaderSidebar({
         className="flex w-full items-center justify-between gap-3 border-t border-zinc-800/80 bg-zinc-950/70 px-5 py-3.5 text-left text-sm font-semibold text-zinc-200 transition hover:bg-zinc-900 lg:hidden"
       >
         <span className="flex min-w-0 items-center gap-2.5">
-          <BookOpen size={16} className="shrink-0 text-blue-400" />
+          <BookOpen size={16} className="shrink-0" style={{ color: accent.textHex }} />
           <span className="truncate">
-            Ch. {currentIndex + 1}/{chapters.length}: {currentTitle}
+            Ch. {activeNum}/{chapters.length}: {activeTitle}
           </span>
         </span>
         <ChevronDown
@@ -107,36 +139,58 @@ export function ReaderSidebar({
 
       <nav
         id="reader-chapter-list"
-        className={`${mobileOpen ? "block max-h-72 overflow-y-auto border-t border-zinc-800/80" : "hidden"} space-y-1 p-4 lg:block lg:max-h-none`}
+        aria-label="Book chapters"
+        className={`${mobileOpen ? "block max-h-80 overflow-y-auto border-t border-zinc-800/80" : "hidden"} space-y-5 p-4 lg:block lg:max-h-none`}
       >
-        {chapters.map((c, i) => {
-          const isDone = done.includes(c.slug);
-          const active = c.slug === current;
-          return (
-            <Link
-              key={c.slug}
-              href={`/book/${bookSlug}/${c.slug}`}
-              prefetch={true}
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm transition duration-150 ${
-                active
-                  ? "border-zinc-700 bg-zinc-800/80 font-semibold text-white"
-                  : "border-transparent text-zinc-400 hover:bg-zinc-900 hover:text-white"
-              }`}
-            >
-              <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
-                  isDone ? "border-emerald-500 bg-emerald-500 text-black" : "border-zinc-600"
-                }`}
-              >
-                {isDone && <Check size={14} strokeWidth={3} />}
+        {grouped.map((group) => (
+          <div key={group.level}>
+            <div className="mb-2 flex items-center justify-between px-2">
+              <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] ${group.textClass}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${group.dotClass}`} />
+                {group.level}
               </span>
-              <span>
-                {i + 1}. {c.title}
-              </span>
-            </Link>
-          );
-        })}
+              <span className="text-[11px] font-medium text-zinc-500">{group.items.length}</span>
+            </div>
+            <div className="space-y-1">
+              {group.items.map((c) => {
+                const isDone = done.includes(c.slug);
+                const active = c.slug === current;
+                return (
+                  <Link
+                    key={c.slug}
+                    href={`/book/${bookSlug}/${c.slug}`}
+                    prefetch={true}
+                    onClick={() => setMobileOpen(false)}
+                    style={
+                      active
+                        ? { borderColor: accent.softBorder, backgroundColor: accent.softBg }
+                        : undefined
+                    }
+                    className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition duration-150 ${
+                      active
+                        ? "font-semibold text-white"
+                        : "border-transparent text-zinc-400 hover:bg-zinc-900 hover:text-white"
+                    }`}
+                  >
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
+                        isDone ? "border-emerald-500 bg-emerald-500 text-black" : "border-zinc-600"
+                      }`}
+                    >
+                      {isDone && <Check size={14} strokeWidth={3} />}
+                    </span>
+                    <span className="min-w-0 leading-snug">
+                      <span className="mr-1.5 font-mono text-xs text-zinc-500">
+                        {String(c.number).padStart(2, "0")}.
+                      </span>
+                      {c.title}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
     </aside>
   );

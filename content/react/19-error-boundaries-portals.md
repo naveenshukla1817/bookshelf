@@ -1,7 +1,7 @@
 ---
 title: "19. Error Boundaries, Portals & Modals"
 order: 19
-readTime: "9 min"
+readTime: "6 min"
 level: "Advanced"
 ---
 
@@ -92,12 +92,98 @@ export function Modal({ isOpen, onClose, title, children }) {
 | Render-phase errors (`obj.foo.bar`) | Yes | — |
 | Event handlers (`onClick`), `setTimeout`, async `fetch` | No (use `try/catch`) | Must handle explicitly |
 
+```diagram
+{
+  "type": "tree",
+  "title": "Error Boundary Catch Tree",
+  "caption": "When <BuggyWidget /> throws during render, <ErrorBoundary> catches the error and renders a fallback UI, isolating the crash so <Navbar /> stays interactive.",
+  "nodes": [
+    { "id": "app", "label": "<App />", "x": 280, "y": 38, "tone": "default" },
+    { "id": "nav", "label": "<Navbar />", "sub": "stays alive!", "x": 135, "y": 124, "tone": "emerald" },
+    { "id": "eb", "label": "<ErrorBoundary>", "sub": "shows fallback", "x": 405, "y": 124, "tone": "amber" },
+    { "id": "widget", "label": "<BuggyWidget />", "sub": "throws in render", "x": 405, "y": 212, "tone": "rose" }
+  ],
+  "edges": [
+    { "from": "app", "to": "nav", "directed": true, "tone": "emerald" },
+    { "from": "app", "to": "eb", "directed": true },
+    { "from": "eb", "to": "widget", "label": "catch", "directed": true, "tone": "amber" }
+  ],
+  "badges": [
+    { "label": "Blast radius isolated", "x": 150, "y": 208, "tone": "emerald" }
+  ]
+}
+```
+
 ## Watch Out: Expecting Error Boundaries to Catch Click Handler Errors
 
 Error Boundaries only catch errors thrown **during rendering, constructors, or lifecycle methods**. An unhandled `throw` inside `onClick` or an `async` callback will *not* trigger `getDerivedStateFromError`—always wrap async/event logic in `try/catch` and store error state normally.
+
+## Key Takeaways
+
+- Error Boundaries isolate render-phase crashes to a subtree fallback UI instead of unmounting the entire React application.
+- Event handlers, timers, and `async` callbacks are outside Error Boundaries—handle those with `try/catch` and error state.
+- `createPortal(jsx, document.body)` escapes parent CSS `overflow: hidden` and stacking contexts while preserving React Context and event bubbling.
+
+## Related Chapters
+
+- [useRef Beyond DOM Focus](/book/react/12-useref-dom-escape)
+- [Event Handling & Synthetic Events](/book/react/05-events-handlers)
+- [Props & Component Composition](/book/react/03-props-composition)
 
 ## Practice
 
 1. Wrap a `<BuggyWidget />` inside `<ErrorBoundary>` alongside a healthy `<Navbar />`, trigger a render crash, and verify `<Navbar />` stays interactive.
 2. Render a `<Modal>` using `createPortal(..., document.body)` inside a parent container styled with `overflow: hidden; max-height: 100px`.
 3. Add `Escape` key dismissal, `role="dialog"`, `aria-modal="true"`, and restore focus to the trigger button when the modal closes.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Place `<ErrorBoundary>` around `<BuggyWidget />` only, leaving `<Navbar />` as a sibling outside the boundary:
+
+```jsx
+function Dashboard() {
+  return (
+    <>
+      <Navbar />
+      <ErrorBoundary>
+        <BuggyWidget />
+      </ErrorBoundary>
+    </>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Even though the parent `<div>` clips its children at `100px`, `createPortal(..., document.body)` mounts the modal DOM directly under `<body>`, so the backdrop and dialog render cleanly across the full viewport.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Store `document.activeElement` (or a `triggerRef`) before opening the modal and call `.focus()` in the `useEffect` cleanup when `isOpen` flips back to `false`:
+
+```jsx
+useEffect(() => {
+  if (!isOpen) return;
+  const previousFocus = document.activeElement;
+  closeBtnRef.current?.focus();
+
+  const onKeyDown = (e) => {
+    if (e.key === "Escape") onClose();
+  };
+  window.addEventListener("keydown", onKeyDown);
+
+  return () => {
+    window.removeEventListener("keydown", onKeyDown);
+    previousFocus?.focus?.();
+  };
+}, [isOpen, onClose]);
+```
+
+</details>

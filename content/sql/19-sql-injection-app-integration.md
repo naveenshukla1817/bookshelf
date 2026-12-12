@@ -1,7 +1,7 @@
 ---
 title: "19. Security & Application Integration"
 order: 19
-readTime: "8 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -55,8 +55,64 @@ Most senior teams use an ORM or typed query builder for standard CRUD, and drop 
 
 Placeholders (`$1`, `?`) only work for **values**, not identifiers like `ORDER BY $1`! If you allow user-chosen sorting (`sort=price`), validate it against a strict allowlist map in code (`ALLOWED_SORTS = {"price": "price", "newest": "created_at"}`) before interpolating the trusted constant.
 
+## Key Takeaways
+
+- Never interpolate or concatenate user input into SQL strings; always use parameterized placeholders (`$1`, `?`, `%s`) so the database separates code from data.
+- Placeholders bind **values** only—validate dynamic column names or sort directions against a strict hardcoded allowlist.
+- Reuse warm database connections via a **connection pool** (`pg.Pool`, SQLAlchemy pool, PgBouncer) and grant app roles least-privilege permissions.
+- Watch out for ORM `N+1` query loops; batch fetches with `JOIN`s or `WHERE id = ANY($1)` / `IN (...)`.
+
+## Related Chapters
+
+- [16. Transactions & ACID Properties](/book/sql/16-transactions-acid)
+- [16. API Security & OWASP Top 10 (REST APIs)](/book/rest-apis/16-api-security-owasp)
+- [Databases & HTTP Clients (Python)](/book/python/databases-http)
+
 ## Practice
 
 1. Spot the SQL injection vulnerability in `f"DELETE FROM posts WHERE id = {post_id} AND author_id = {user_id}"` and rewrite it using parameterized placeholders.
 2. Implement a strict allowlist function in Python or JavaScript for dynamic `ORDER BY` column + direction (`ASC`/`DESC`) sorting.
 3. Explain why an `N+1` query loop inside an ORM hurts latency and how a single `JOIN` or `WHERE id = ANY($1)` fixes it.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+If `post_id` comes from an HTTP parameter like `"1 OR 1=1"`, string interpolation deletes **every** post in the table. Rewrite using parameterized placeholders:
+
+```python
+# Safe parameterized DELETE (SQLite `?` or PostgreSQL `%s` / `$1`)
+cursor.execute(
+    "DELETE FROM posts WHERE id = ? AND author_id = ?",
+    (post_id, user_id),
+)
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```python
+ALLOWED_SORT_COLS = {
+    "price": "price_cents",
+    "newest": "created_at",
+    "name": "name",
+}
+ALLOWED_DIRS = {"asc": "ASC", "desc": "DESC"}
+
+def build_order_by(sort_key: str, direction: str) -> str:
+    col = ALLOWED_SORT_COLS.get(sort_key, "created_at")
+    dir_sql = ALLOWED_DIRS.get(direction.lower(), "DESC")
+    return f"ORDER BY {col} {dir_sql}, id ASC"
+```
+
+Because `col` and `dir_sql` come strictly from hardcoded dictionary values (never raw user input), injection is impossible.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Fetching 50 orders in 1 query and then looping in application code to run `SELECT * FROM customers WHERE id = ?` for each order triggers **51 sequential network round trips** (`1 + N`). Even if each query takes 2 ms, network serialization adds >100 ms per request. Fetching all needed data with a single `JOIN` or batching IDs via `WHERE id = ANY($1)` collapses 51 round trips into 1 or 2.
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "12. Window Functions Mastery"
 order: 12
-readTime: "9 min"
+readTime: "6 min"
 level: "Intermediate"
 ---
 
@@ -52,6 +52,29 @@ WHERE price_rank <= 3;
 
 Adding `ORDER BY` inside `OVER (...)` turns `SUM()` into a cumulative running total:
 
+```diagram
+{
+  "type": "layers",
+  "variant": "slots",
+  "title": "Window Function Partition Frames",
+  "caption": "PARTITION BY splits rows into independent groups (C1 vs C2); a sliding frame (ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) aggregates the highlighted window without collapsing rows.",
+  "items": [
+    { "label": "$10", "sub": "C1: d1", "tone": "default" },
+    { "label": "$25", "sub": "C1: d2", "tone": "amber" },
+    { "label": "$15", "sub": "C1: d3", "tone": "amber" },
+    { "label": "$40", "sub": "C1: d4", "tone": "accent" },
+    { "label": "$20", "sub": "C2: d1", "tone": "emerald" },
+    { "label": "$35", "sub": "C2: d2", "tone": "emerald" }
+  ],
+  "highlightRange": [1, 3],
+  "pointersTop": [
+    { "index": 0, "label": "Part C1", "tone": "default" },
+    { "index": 3, "label": "CURR ROW", "tone": "accent" },
+    { "index": 4, "label": "Part C2", "tone": "emerald" }
+  ]
+}
+```
+
 ```sql
 SELECT
     id,
@@ -89,8 +112,96 @@ FROM orders;
 
 Window functions run **after** `WHERE` and `GROUP BY`, so `WHERE ROW_NUMBER() OVER (...) = 1` throws a syntax error! Wrap the window calculation in a CTE (as shown in the top-3 example above), then filter in the outer `SELECT`.
 
+## Key Takeaways
+
+- Window functions compute ranks, running totals, and cross-row comparisons via `OVER (PARTITION BY ... ORDER BY ...)` **without** collapsing rows like `GROUP BY`.
+- Know your tie-breakers: `ROW_NUMBER()` assigns unique sequential integers, `RANK()` leaves gaps after ties, and `DENSE_RANK()` has no gaps.
+- `ROWS BETWEEN ...` defines exact physical row frames for moving averages and cumulative totals, while `LAG()` and `LEAD()` inspect adjacent rows without self-joins.
+- Because window functions execute after `WHERE` and `GROUP BY`, wrap them in a CTE or subquery before filtering on their results.
+
+## Related Chapters
+
+- [07. Aggregations & GROUP BY](/book/sql/07-aggregates-group-by)
+- [11. Subqueries & Common Table Expressions (CTEs)](/book/sql/11-subqueries-ctes)
+- [20. Capstone: E-Commerce & Analytics Database](/book/sql/20-capstone-ecommerce-db)
+
 ## Practice
 
 1. Use `ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC)` inside a CTE to fetch each customer's single most recent order.
 2. Compute a 7-row moving average of daily revenue using `AVG(daily_rev) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`.
 3. Use `LAG()` to calculate the number of days elapsed between each customer's consecutive orders.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```sql
+WITH ranked_orders AS (
+    SELECT
+        id,
+        customer_id,
+        total_cents,
+        created_at,
+        ROW_NUMBER() OVER (
+            PARTITION BY customer_id
+            ORDER BY created_at DESC, id DESC
+        ) AS rn
+    FROM orders
+)
+SELECT id, customer_id, total_cents, created_at
+FROM ranked_orders
+WHERE rn = 1;
+```
+
+Adding `id DESC` breaks ties deterministically if two orders share the exact same timestamp.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```sql
+WITH daily_sales AS (
+    SELECT
+        created_at::DATE AS day,
+        SUM(total_cents) AS daily_rev
+    FROM orders
+    WHERE status = 'paid'
+    GROUP BY created_at::DATE
+)
+SELECT
+    day,
+    daily_rev,
+    ROUND(
+        AVG(daily_rev) OVER (
+            ORDER BY day
+            ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
+        ),
+        2
+    ) AS moving_avg_7d
+FROM daily_sales
+ORDER BY day;
+```
+
+`6 PRECEDING AND CURRENT ROW` creates a 7-row window (the current day plus the 6 prior days in the sorted output).
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```sql
+-- PostgreSQL (subtracting two DATEs yields integer days; for TIMESTAMPTZ use EXTRACT(DAY FROM ...))
+SELECT
+    customer_id,
+    id AS order_id,
+    created_at::DATE AS order_date,
+    created_at::DATE - LAG(created_at::DATE) OVER (
+        PARTITION BY customer_id
+        ORDER BY created_at, id
+    ) AS days_since_prev_order
+FROM orders;
+```
+
+For each customer's very first order, `LAG()` returns `NULL`, so `days_since_prev_order` is cleanly `NULL`.
+
+</details>

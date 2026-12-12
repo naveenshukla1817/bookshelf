@@ -1,7 +1,7 @@
 ---
 title: "07. Command-Line Args & Program Environment"
 order: 7
-readTime: "9 min"
+readTime: "5 min"
 level: "Beginner"
 ---
 
@@ -72,8 +72,80 @@ double average(const int *arr, int count) {
 
 Never put user-input checks or side effects inside `assert(...)`—for example `assert(scanf("%d", &x) == 1)`. Compiling with `-DNDEBUG` completely removes `assert()` statements, silently deleting both your check and the `scanf` call! Use `if` for runtime/user errors; use `assert` only for programmer invariants.
 
+## Key Takeaways
+
+- `main(int argc, char *argv[])` receives the argument count and argument strings (`argv[0]` is the executable name, `argv[argc]` is `NULL`).
+- Return `EXIT_SUCCESS` (`0`) or `EXIT_FAILURE` (non-zero) so shells and scripts can inspect whether your program succeeded.
+- Library and OS failures set `errno`; print clear diagnostics to `stderr` using `perror("context")` or `strerror(errno)`.
+- Reserve `assert()` strictly for programmer invariants, because `-DNDEBUG` strips assertions—and any side effects inside them—in release builds.
+
+## Related Chapters
+
+- [Functions](/book/c/04-functions)
+- [Strings & `<string.h>`](/book/c/strings-string-h)
+- [Systems Programming Intro](/book/c/systems-intro)
+
 ## Practice
 
 1. Write a CLI greeter that prints `"Usage: ..."` to `stderr` and exits with `EXIT_FAILURE` if `argc != 2`.
 2. Build a CLI calculator `./calc 12 + 5` using `argv[1]`, `argv[2][0]`, and `argv[3]`.
 3. Try opening a non-existent file and print the failure using `perror("open")`, checking the exit code in your terminal (`echo $?` or `$LASTEXITCODE`).
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(int argc, char *argv[]) {
+    if (argc != 2) {
+        fprintf(stderr, "Usage: %s <name>\n", argv[0]);
+        return EXIT_FAILURE;
+    }
+    printf("Hello, %s!\n", argv[1]);
+    return EXIT_SUCCESS;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Parse operands with `strtod` (safer than `atof`), switch on `argv[2][0]`, and guard against invalid argument counts or division by zero:
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(int argc, char *argv[]) {
+    if (argc != 4) {
+        fprintf(stderr, "Usage: %s <a> <op> <b>\n", argv[0]);
+        return EXIT_FAILURE;
+    }
+    double a = strtod(argv[1], NULL);
+    double b = strtod(argv[3], NULL);
+    char op = argv[2][0];
+    switch (op) {
+        case '+': printf("%.2f\n", a + b); break;
+        case '-': printf("%.2f\n", a - b); break;
+        case '*': printf("%.2f\n", a * b); break;
+        case '/':
+            if (b == 0.0) { fprintf(stderr, "Division by zero\n"); return EXIT_FAILURE; }
+            printf("%.2f\n", a / b);
+            break;
+        default: fprintf(stderr, "Unknown operator: %c\n", op); return EXIT_FAILURE;
+    }
+    return EXIT_SUCCESS;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Opening `"does_not_exist.txt"` returns `NULL` and sets `errno = ENOENT`. `perror("open")` writes `open: No such file or directory` to `stderr`, and returning `EXIT_FAILURE` sets `$?` / `$LASTEXITCODE` to `1`.
+
+</details>

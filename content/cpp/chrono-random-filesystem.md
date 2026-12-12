@@ -1,7 +1,7 @@
 ---
 title: "23. Chrono, Random & Filesystem"
 order: 23
-readTime: "11 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -82,8 +82,87 @@ int main() {
 1. Never recreate `std::mt19937 gen(rd());` inside a hot loop—create it **once** and reuse it across draws!
 2. Never benchmark with `system_clock`: NTP clock syncs can jump backward and produce negative durations. Always benchmark with `steady_clock`.
 
+## Key Takeaways
+
+- Always benchmark elapsed time with `std::chrono::steady_clock` (monotonic), never `system_clock` (which can jump backward on clock syncs).
+- Replace C's biased `rand() % N` with a seeded `std::mt19937` engine paired with a distribution like `std::uniform_int_distribution`.
+- Construct and seed `std::mt19937` once outside loops rather than re-seeding on every iteration.
+- Use `std::filesystem::path` and `/` path joining to write portable directory traversal and file checks across Windows, macOS, and Linux.
+
+## Related Chapters
+
+- [04. Strings, Streams & Files](/book/cpp/strings-streams-files)
+- [16. STL Part 2: Adapters, Tuples & Algorithms](/book/cpp/stl-part-2)
+- [24. Testing & Debugging C++](/book/cpp/testing-debugging)
+
 ## Practice
 
 1. Benchmark sorting 100,000 random integers using `std::chrono::steady_clock` and print the duration in microseconds.
 2. Simulate 1,000 rolls of two 6-sided dice using `std::mt19937` + `std::uniform_int_distribution<int>(1, 6)` and count how often `7` appears.
 3. Write a program using `std::filesystem::recursive_directory_iterator` to list all `.cpp` files in the current directory tree.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```cpp
+#include <algorithm>
+#include <chrono>
+#include <iostream>
+#include <random>
+#include <vector>
+
+int main() {
+    std::mt19937 gen(std::random_device{}());
+    std::uniform_int_distribution<int> dist(0, 1'000'000);
+    std::vector<int> nums(100'000);
+    for (int &x : nums) x = dist(gen);
+
+    auto start = std::chrono::steady_clock::now();
+    std::sort(nums.begin(), nums.end());
+    auto us = std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now() - start);
+    std::cout << "Sort took " << us.count() << " us\n";
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```cpp
+#include <iostream>
+#include <random>
+
+int main() {
+    std::mt19937 gen(std::random_device{}());
+    std::uniform_int_distribution<int> die(1, 6);
+    int sevens = 0;
+    for (int i = 0; i < 1000; ++i) {
+        if (die(gen) + die(gen) == 7) ++sevens;
+    }
+    std::cout << "Rolled 7: " << sevens << " times (~167 expected)\n";
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```cpp
+#include <filesystem>
+#include <iostream>
+
+namespace fs = std::filesystem;
+
+int main() {
+    for (const auto &entry : fs::recursive_directory_iterator(fs::current_path())) {
+        if (entry.is_regular_file() && entry.path().extension() == ".cpp") {
+            std::cout << entry.path().string() << "\n";
+        }
+    }
+}
+```
+
+</details>

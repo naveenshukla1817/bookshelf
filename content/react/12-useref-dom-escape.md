@@ -1,7 +1,7 @@
 ---
 title: "12. useRef Beyond DOM Focus"
 order: 12
-readTime: "7 min"
+readTime: "5 min"
 level: "Intermediate"
 ---
 
@@ -73,8 +73,88 @@ function HoldButton() {
 
 Never read or write `ref.current` inside the main render body to compute JSX (e.g., `renderCount.current += 1` shown in `<p>`). Because ref mutations don't trigger re-renders and break React's purity rules, keep ref reads/writes inside **event handlers** or **`useEffect`**.
 
+## Key Takeaways
+
+- `useRef` returns a persistent `{ current }` container whose mutations happen immediately without triggering re-renders.
+- Use refs for imperative DOM access (`.focus()`, `.scrollIntoView()`) and non-visual mutable values like timer IDs or previous values.
+- In React 19, custom components receive `ref` as a normal prop directly without needing `forwardRef`.
+
+## Related Chapters
+
+- [useEffect & Synchronization](/book/react/10-useeffect-lifecycle)
+- [State Fundamentals & Snapshots](/book/react/06-usestate-snapshots)
+- [Error Boundaries, Portals & Modals](/book/react/19-error-boundaries-portals)
+
 ## Practice
 
 1. Build an `"Add Comment"` panel where clicking `"Reply"` automatically calls `textareaRef.current?.focus()`.
 2. Implement a `DebouncedAlert` button that uses `timerRef` to delay an action by 1 second and cancels it if clicked again before time runs out.
 3. Wrap a custom `<FancyInput ref={...} />` using React 19's direct `ref` prop and focus it from its parent.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Attach `textareaRef` to `<textarea>` and call `.focus()` inside the `"Reply"` click handler:
+
+```jsx
+function CommentPanel() {
+  const textareaRef = useRef(null);
+
+  return (
+    <div>
+      <button onClick={() => textareaRef.current?.focus()}>Reply</button>
+      <textarea ref={textareaRef} placeholder="Write a reply..." />
+    </div>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Clear any pending timeout stored in `timerRef.current` before scheduling a new 1,000ms timer:
+
+```jsx
+function DebouncedAlert() {
+  const timerRef = useRef(null);
+
+  function handleClick() {
+    clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => alert("Saved!"), 1000);
+  }
+
+  return <button onClick={handleClick}>Save (1s debounce)</button>;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Accept `ref` directly in the child component's props and forward it to the underlying `<input>`:
+
+```jsx
+function FancyInput({ label, ref, ...rest }) {
+  return (
+    <label>
+      {label}
+      <input ref={ref} className="fancy" {...rest} />
+    </label>
+  );
+}
+
+function Parent() {
+  const inputRef = useRef(null);
+  return (
+    <>
+      <FancyInput ref={inputRef} label="Name" />
+      <button onClick={() => inputRef.current?.focus()}>Focus</button>
+    </>
+  );
+}
+```
+
+</details>

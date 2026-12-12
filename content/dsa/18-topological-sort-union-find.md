@@ -1,7 +1,7 @@
 ---
 title: "18. Topological Sort & Union-Find (DSU)"
 order: 18
-readTime: "8 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -90,8 +90,94 @@ def kruskal_mst(n: int, edges: list[tuple[int, int, int]]) -> int:
 
 Because path compression updates `parent` lazily during `find()`, checking `dsu.parent[a] == dsu.parent[b]` directly can return `False` even when `a` and `b` belong to the same set! Always call `dsu.find(a) == dsu.find(b)`. Also remember: Union-Find cannot detect cycles in **directed** graphs—use 3-color DFS or Kahn's instead.
 
+## Key Takeaways
+
+- **Kahn's algorithm orders DAGs in $O(V + E)$**: start with `in_degree == 0` nodes and peel off dependencies layer by layer.
+- **Topological sort doubles as a directed cycle detector**: if fewer than $n$ nodes enter `order`, a cycle blocked the remaining nodes.
+- **Union-Find runs in near-$O(1)$ amortized time**: combining path compression with union by rank gives $O(\alpha(n))$ per `find` or `union`.
+- **Always call `find(x)` instead of reading `parent[x]`**: lazy path compression means `parent[x]` may still point to an intermediate ancestor.
+
+## Related Chapters
+
+- [Graphs: Representations & BFS/DFS](/book/dsa/16-graphs-bfs-dfs) — directed 3-color cycle detection and basic graph traversal.
+- [Shortest Path Algorithms](/book/dsa/17-shortest-paths) — single-source shortest paths vs. Kruskal's Minimum Spanning Tree.
+- [Dynamic Programming I: 1D DP](/book/dsa/20-dp-1d-memoization) — computing DP on DAGs in topological order.
+
 ## Practice
 
 1. Solve **Course Schedule II** using Kahn's algorithm and verify it returns `[]` when a prerequisite cycle exists.
 2. Solve **Redundant Connection**: given `n` edges forming a tree plus 1 extra edge, return the edge that creates a cycle using `UnionFind`.
 3. Add a `components` counter to `UnionFind` that starts at `n` and decrements on every successful `union`, returning the number of connected components in $O(1)$.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Each `[course, pre]` pair adds a directed edge `pre -> course` and increments `in_degree[course]`. Run Kahn's BFS; if `len(order) < numCourses`, return `[]`.
+
+- **Time complexity**: $O(V + E)$
+- **Space complexity**: $O(V + E)$
+
+```python
+from collections import deque
+
+def find_order(num_courses: int, prerequisites: list[list[int]]) -> list[int]:
+    adj: list[list[int]] = [[] for _ in range(num_courses)]
+    indeg = [0] * num_courses
+    for course, pre in prerequisites:
+        adj[pre].append(course)
+        indeg[course] += 1
+    q = deque(i for i in range(num_courses) if indeg[i] == 0)
+    order: list[int] = []
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return order if len(order) == num_courses else []
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Iterate through `edges` in order and call `dsu.union(u - 1, v - 1)`. The first edge where `union` returns `False` connects two nodes already in the same component—that edge creates the cycle.
+
+- **Time complexity**: $O(n \cdot \alpha(n)) \approx O(n)$
+- **Space complexity**: $O(n)$
+
+```python
+def find_redundant_connection(edges: list[list[int]]) -> list[int]:
+    dsu = UnionFind(len(edges))
+    for u, v in edges:
+        if not dsu.union(u - 1, v - 1):
+            return [u, v]
+    return []
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Initialize `self.components = n` and decrement `self.components -= 1` inside `union()` right before returning `True`.
+
+- **Time complexity**: $O(1)$ per query, $O(\alpha(n))$ per `union`
+- **Space complexity**: $O(n)$
+
+```python
+class CountingUnionFind(UnionFind):
+    def __init__(self, n: int):
+        super().__init__(n)
+        self.components = n
+
+    def union(self, a: int, b: int) -> bool:
+        merged = super().union(a, b)
+        if merged:
+            self.components -= 1
+        return merged
+```
+
+</details>

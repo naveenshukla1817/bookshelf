@@ -1,7 +1,7 @@
 ---
 title: "04. Advanced Selectors"
 order: 4
-readTime: "9 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -82,8 +82,68 @@ li::marker {
 
 `.card:nth-child(2)` does **not** select the second `.card` if an `<h2>` sits as the first child! Use `:nth-child(2 of .card)` in modern CSS—or `:nth-of-type()` when filtering by tag name.
 
+## Key Takeaways
+
+- Sibling combinators (`+` for adjacent, `~` for following siblings) unlock patterns like vertical prose rhythm (`.prose > * + *`) and pure-CSS toggles (`:checked + .panel`).
+- `:is()` groups selector lists concisely while adopting the highest specificity in the list, and `:not()` removes edge-case overrides like `:last-child` borders.
+- `:focus-within` styles a parent container whenever any descendant receives focus, improving form clarity.
+- `:nth-child(An+B)` counts *all* sibling elements unless filtered with `:nth-child(An+B of .class)` or `:nth-of-type()`.
+
+## Related Chapters
+
+- [Selectors, Cascade & Specificity](/book/css/selectors-cascade)
+- [Pseudo-classes & Pseudo-elements](/book/css/pseudo)
+- [Modern CSS](/book/css/modern-css)
+
 ## Practice
 
 1. Build a zero-JS FAQ accordion or custom switch using `.toggle:checked + .panel` and test keyboard toggling with `Space`.
 2. Add a bottom divider to every `.nav-item` except the last one using `:not(:last-child)`.
 3. Highlight an entire `.input-group` border whenever its inner `<input>` is focused using `:focus-within`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Hide `.panel` by default and reveal it when the immediately preceding checkbox `.toggle` is checked (keep the checkbox visually hidden cleanly, not `display: none`, so `Space` still toggles it):
+
+```css
+.panel { display: none; padding: 0.75rem 0; }
+.toggle:checked + .panel { display: block; }
+```
+
+Ensure the `<label for="...">` precedes or wraps the `<input type="checkbox" class="toggle">` placed right before `.panel`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+`:not(:last-child)` avoids writing a second reset rule just to clear the trailing item's border:
+
+```css
+.nav-item:not(:last-child) {
+  border-bottom: 1px solid #27272a;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+`:focus-within` matches the parent `.input-group` whenever any descendant `<input>` or `<button>` receives focus:
+
+```css
+.input-group {
+  border: 1px solid #3f3f46;
+  border-radius: 10px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.input-group:focus-within {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.25);
+}
+```
+
+</details>

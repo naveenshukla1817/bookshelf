@@ -1,7 +1,7 @@
 ---
 title: "17. Routing & Multi-Page Architecture"
 order: 17
-readTime: "9 min"
+readTime: "5 min"
 level: "Advanced"
 ---
 
@@ -86,8 +86,66 @@ function CatalogFilter() {
 
 If a user refreshes `/books/react` directly on a static host (like Nginx or S3) without server fallback rules, the server looks for a physical `/books/react/index.html` file and returns a **404**. Configure static hosts to rewrite unknown routes to `index.html`, or use a framework like Next.js.
 
+## Key Takeaways
+
+- Client-side routers intercept `<Link>` clicks and update the URL via the History API without discarding in-memory React state.
+- Nest shared chrome (navbars, sidebars) inside layout routes with `<Outlet />` and read dynamic path segments using `useParams()`.
+- Store shareable filters, tabs, and sort orders in URL search params (`useSearchParams`) rather than hidden `useState`.
+
+## Related Chapters
+
+- [Props & Component Composition](/book/react/03-props-composition)
+- [Derived State & Lifting State Up](/book/react/08-derived-state-lifting)
+- [TypeScript with React & Next.js](/book/typescript/20-typescript-react-nextjs)
+
 ## Practice
 
 1. Set up a multi-page router with `/`, `/courses`, `/courses/:slug`, and a `*` 404 fallback inside a shared `<Navbar />` layout.
 2. Replace `useState` for a `"sort"` dropdown (`"newest"` vs `"popular"`) with `useSearchParams` and verify refreshing the browser keeps the selected sort.
 3. Add a programmatic redirect using `useNavigate()` after a login form submits successfully.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Wrap child routes inside a parent layout route that renders `<Navbar />` and `<Outlet />`:
+
+```jsx
+<Routes>
+  <Route element={<NavbarLayout />}>
+    <Route path="/" element={<Home />} />
+    <Route path="/courses" element={<Courses />} />
+    <Route path="/courses/:slug" element={<CourseDetail />} />
+    <Route path="*" element={<NotFound />} />
+  </Route>
+</Routes>
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Read and update the `?sort=` query parameter directly via `useSearchParams`:
+
+```jsx
+function CourseSort() {
+  const [params, setParams] = useSearchParams();
+  const sort = params.get("sort") ?? "newest";
+
+  return (
+    <select value={sort} onChange={(e) => setParams({ sort: e.target.value })}>
+      <option value="newest">Newest</option>
+      <option value="popular">Popular</option>
+    </select>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Call `const navigate = useNavigate()` and invoke `navigate("/dashboard", { replace: true })` once authentication succeeds so pressing Back does not return to the login form.
+
+</details>

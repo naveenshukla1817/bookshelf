@@ -1,7 +1,7 @@
 ---
 title: "19. Error Handling in Depth"
 order: 19
-readTime: "12 min"
+readTime: "5 min"
 level: "Advanced"
 ---
 
@@ -74,8 +74,95 @@ int main() {
 1. If a function marked `noexcept` throws anyway, C++ skips `catch` blocks and immediately calls `std::terminate()`!
 2. Avoid silent `catch (...) {}` blocks that swallow bugs—either handle/log the exception or rethrow it with `throw;`.
 
+## Key Takeaways
+
+- Understand the three exception-safety guarantees: **Basic** (no leaks), **Strong** (commit-or-rollback), and **Nothrow** (`noexcept`).
+- Mark `swap` and move operations `noexcept` so standard containers can move elements safely during reallocation instead of copying.
+- Use `std::variant<T, Error>` (C++17) or `std::expected<T, E>` (C++23) for expected, frequent failures like input parsing.
+- Never let a `noexcept` function throw or write empty `catch (...) {}` blocks that hide bugs.
+
+## Related Chapters
+
+- [20. Rule of Zero/Five & Error Handling](/book/cpp/11-rule-of-five-exceptions)
+- [18. Modern C++ Features](/book/cpp/10-modern-cpp)
+- [24. Testing & Debugging C++](/book/cpp/testing-debugging)
+
 ## Practice
 
 1. Implement a `try / catch` hierarchy catching `const std::out_of_range &` before `const std::exception &` and see why order matters.
 2. Write a `divide(double a, double b)` returning `std::variant<double, std::string>` and inspect it with `std::holds_alternative` or `std::visit`.
 3. Add a `noexcept` swap + copy-and-swap `replace_all` method to a class holding two `std::vector` members.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+int main() {
+    try {
+        std::vector<int> v = {1, 2};
+        std::cout << v.at(5) << "\n";
+    } catch (const std::out_of_range &e) {
+        std::cout << "Bounds error: " << e.what() << "\n";
+    } catch (const std::exception &e) {
+        std::cout << "General error: " << e.what() << "\n";
+    }
+}
+```
+
+Because `std::out_of_range` derives from `std::exception`, putting `catch (const std::exception &)` first would intercept all `out_of_range` exceptions and make the specific handler unreachable.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```cpp
+#include <iostream>
+#include <string>
+#include <variant>
+
+std::variant<double, std::string> divide(double a, double b) {
+    if (b == 0.0) return std::string("Cannot divide by zero");
+    return a / b;
+}
+
+int main() {
+    auto res = divide(9.0, 2.0);
+    if (std::holds_alternative<double>(res)) {
+        std::cout << std::get<double>(res) << "\n";
+    } else {
+        std::cout << "Error: " << std::get<std::string>(res) << "\n";
+    }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```cpp
+#include <vector>
+
+class DualBuffer {
+    std::vector<int> a_, b_;
+public:
+    void swap(DualBuffer &other) noexcept {
+        a_.swap(other.a_);
+        b_.swap(other.b_);
+    }
+
+    void replace_all(const std::vector<int> &na, const std::vector<int> &nb) {
+        DualBuffer tmp;
+        tmp.a_ = na;  // allocations may throw before mutating *this
+        tmp.b_ = nb;
+        swap(tmp);    // noexcept commit!
+    }
+};
+```
+
+</details>

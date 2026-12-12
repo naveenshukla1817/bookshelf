@@ -1,7 +1,7 @@
 ---
 title: "18. Strict tsconfig.json Mastery"
 order: 18
-readTime: "9 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -63,8 +63,57 @@ if (third) console.log(third.toUpperCase());
 
 Adding `"@/*": ["./src/*"]` teaches `tsc` and your IDE where `@/utils` lives, but `tsc` does **not** rewrite `@/utils` back to relative paths in compiled `.js` output! Pair `paths` with a bundler (Vite, Next.js, tsup) or Node subpath imports (`package.json` `"imports"`).
 
+## Key Takeaways
+
+- `"strict": true` enables core protections, while `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` close remaining `undefined` loopholes.
+- `isolatedModules` guarantees every `.ts` file can be safely transpiled individually by Vite, SWC, or esbuild.
+- Configure `paths` for clean `@/` imports during type-checking, but pair them with a bundler or Node `"imports"` at runtime.
+
+## Related Chapters
+
+- [01. Setup, tsc & Why TypeScript Exists](/book/typescript/01-setup-tsc)
+- [04. Objects, Optional Properties & Records](/book/typescript/04-objects-optional-records)
+- [17. Modules, .d.ts Files & @types](/book/typescript/17-modules-declaration-files)
+
 ## Practice
 
 1. Enable `"noUncheckedIndexedAccess": true` in a project and fix the resulting `T | undefined` checks on `arr[0]` and `dict[key]`.
 2. Test `"exactOptionalPropertyTypes": true` with `{ timeout?: number }` and see why `{ timeout: undefined }` becomes an error unless written `timeout?: number | undefined`.
 3. Configure `"paths": { "@/*": ["./src/*"] }` and verify `tsc --noEmit` resolves `@/models/book` cleanly.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```typescript
+const items = ["alpha", "beta"];
+const first = items[0]; // string | undefined
+if (first !== undefined) {
+  console.log(first.toUpperCase());
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```typescript
+interface RequestOpts {
+  timeout?: number;
+}
+
+// With exactOptionalPropertyTypes: true:
+const valid: RequestOpts = {};
+// const invalid: RequestOpts = { timeout: undefined }; // TS2375!
+```
+
+To allow explicit `undefined`, declare `timeout?: number | undefined`.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+In `tsconfig.json`, set `"baseUrl": "."` and `"paths": { "@/*": ["./src/*"] }`. Running `npx tsc --noEmit` resolves `import type { Book } from "@/models/book"` to `./src/models/book.ts` with zero errors.
+
+</details>

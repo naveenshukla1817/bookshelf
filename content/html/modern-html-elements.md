@@ -1,7 +1,7 @@
 ---
 title: "14. Modern HTML Elements"
 order: 14
-readTime: "9 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -78,8 +78,73 @@ Notice `<form method="dialog">`—submitting any button inside it closes the dia
 
 Calling `dialog.show()` opens a non-modal dialog—screen-reader users can still tab into background links, and `::backdrop` will not render. Whenever a dialog demands a decision or blocks background actions, always call `dialog.showModal()`.
 
+## Key Takeaways
+
+- The `popover` + `popovertarget` API delivers light-dismiss tooltips and menus in the browser's **Top Layer** with zero JavaScript.
+- Use `dialog.showModal()` (not `dialog.show()`) for modal dialogs so background content becomes `inert` and `::backdrop` renders automatically.
+- `<form method="dialog">` closes its enclosing `<dialog>` on submit and stores the clicked button's `value` in `dialog.returnValue`.
+- Sharing a `name` across `<details name="faq">` creates native exclusive accordions, while `inert` disables focus and clicks across inactive subtrees.
+
+## Related Chapters
+
+- [Accessibility Foundations](/book/html/10-accessibility)
+- [Accessibility Part 2: WCAG & Testing](/book/html/accessibility-part-2)
+- [Scripts & Templates](/book/html/scripts-templates)
+
 ## Practice
 
 1. Create a native help menu using `<button popovertarget="...">` and `<div popover>` with zero JavaScript.
 2. Build a `<dialog>` confirmation modal opened via `showModal()` containing a `<form method="dialog">` with Cancel and Confirm buttons.
 3. Build a 3-item FAQ using `<details name="faq">` so only one answer stays open at a time.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```html
+<button popovertarget="shortcuts-menu">Keyboard Shortcuts</button>
+<div id="shortcuts-menu" popover>
+  <p><kbd>?</kbd> Open help &middot; <kbd>Esc</kbd> Close</p>
+</div>
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```html
+<button id="open-dlg" type="button">Reset Progress</button>
+<dialog id="reset-dlg" aria-labelledby="reset-title">
+  <h2 id="reset-title">Reset all progress?</h2>
+  <form method="dialog">
+    <button value="cancel">Cancel</button>
+    <button value="confirm">Confirm</button>
+  </form>
+</dialog>
+<script>
+  const dlg = document.getElementById("reset-dlg");
+  document.getElementById("open-dlg").addEventListener("click", () => dlg.showModal());
+</script>
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```html
+<details name="faq" open>
+  <summary>Is HTML5 free?</summary>
+  <p>Yes, it is an open web standard.</p>
+</details>
+<details name="faq">
+  <summary>Do I need a build step?</summary>
+  <p>No, browsers parse HTML directly.</p>
+</details>
+<details name="faq">
+  <summary>Does it work offline?</summary>
+  <p>Yes, when paired with a Service Worker.</p>
+</details>
+```
+
+</details>

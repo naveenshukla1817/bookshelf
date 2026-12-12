@@ -1,7 +1,7 @@
 ---
 title: "25. Concurrency, Executors & Unit Testing"
 order: 25
-readTime: "12 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -65,8 +65,72 @@ class BankAccountTest {
 
 Spawning thousands of raw OS `new Thread(...)` instances crashes servers with `OutOfMemoryError`. Always use an `ExecutorService` (or Virtual Threads in Java 21+), and never swallow `InterruptedException` silently—restore the interrupt flag (`Thread.currentThread().interrupt()`).
 
+## Key Takeaways
+
+- Unsynchronized compound operations like `count++` (read-modify-write) cause lost updates across threads; use `AtomicInteger`, locks, or immutable objects.
+- Manage worker threads with `ExecutorService` (or Java 21+ `newVirtualThreadPerTaskExecutor()`) instead of spawning raw `new Thread(...)` instances in loops.
+- `CompletableFuture` composes asynchronous tasks cleanly with `.thenCombine()`, `.thenApply()`, and `.exceptionally()`.
+- Automated JUnit 5 `@Test` methods verify normal paths, edge cases, and expected exceptions (`assertThrows`) quickly and repeatably.
+
+## Related Chapters
+
+- [24. Concurrency Basics](/book/java/concurrency-basics)
+- [26. Build & Testing: Maven, JUnit & Mockito](/book/java/build-testing-junit-mockito)
+- [29. JVM Internals & Modern Java](/book/java/jvm-internals-modern-java)
+
 ## Practice
 
 1. Reproduce a race condition with two threads incrementing a plain `int[1]` 10,000 times, then fix it using `AtomicInteger`.
 2. Combine two `CompletableFuture.supplyAsync` tasks using `.thenCombine(...)` and `.exceptionally(...)`.
 3. Write 3 JUnit 5 `@Test` cases covering normal, boundary (`0`), and invalid inputs for a discount calculator.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Two threads updating `int[1]` lose updates, whereas `AtomicInteger.incrementAndGet()` uses atomic CPU CAS instructions:
+
+```java
+AtomicInteger safe = new AtomicInteger(0);
+Thread t1 = new Thread(() -> { for (int i = 0; i < 10_000; i++) safe.incrementAndGet(); });
+Thread t2 = new Thread(() -> { for (int i = 0; i < 10_000; i++) safe.incrementAndGet(); });
+t1.start(); t2.start();
+t1.join(); t2.join();
+System.out.println(safe.get()); // Always 20000
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Attach `.exceptionally(...)` so failures degrade gracefully instead of throwing `CompletionException` on `.join()`:
+
+```java
+CompletableFuture<Integer> price = CompletableFuture.supplyAsync(() -> 100);
+CompletableFuture<Integer> tax = CompletableFuture.supplyAsync(() -> 15);
+
+int total = price.thenCombine(tax, Integer::sum)
+    .exceptionally(ex -> 0)
+    .join(); // 115
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```java
+class DiscountTest {
+    @Test void appliesStandardDiscount() {
+        assertEquals(80.0, Discount.apply(100.0, 20), 0.001);
+    }
+    @Test void zeroPercentLeavesPriceUnchanged() {
+        assertEquals(100.0, Discount.apply(100.0, 0), 0.001);
+    }
+    @Test void negativeDiscountThrows() {
+        assertThrows(IllegalArgumentException.class, () -> Discount.apply(100.0, -5));
+    }
+}
+```
+
+</details>

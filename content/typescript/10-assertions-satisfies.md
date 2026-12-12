@@ -1,7 +1,7 @@
 ---
 title: "10. Type Assertions & satisfies"
 order: 10
-readTime: "8 min"
+readTime: "3 min"
 level: "Intermediate"
 ---
 
@@ -68,8 +68,61 @@ exactPalette.muted.map((n) => n);   // Works! Type is [number, number, number]
 
 Casting `const data = JSON.parse(raw) as User` does **not** verify that `data.email` exists or is a string. Reserve `as` for narrow DOM/test situations where you genuinely possess extra context, and use `satisfies` for configuration objects.
 
+## Key Takeaways
+
+- Type assertions (`as Type` and `!`) perform zero runtime checks and silently suppress compiler warnings if your assumption is wrong.
+- `satisfies Type` validates that a value conforms to a broader contract while preserving the narrowest inferred literal and member types.
+- Prefer explicit `if` guards or runtime validation over `as` and `!` at DOM and network boundaries.
+
+## Related Chapters
+
+- [09. Enums vs as const Objects](/book/typescript/09-enums-as-const)
+- [16. Async TypeScript & Typed Fetch](/book/typescript/16-async-typed-fetch)
+- [19. Typing the DOM & Events](/book/typescript/19-typing-dom-events)
+
 ## Practice
 
 1. Create a `routes` object validated with `satisfies Record<string, { path: string; auth: boolean }>` and access a route property with full literal autocomplete.
 2. Compare `: Record<string, string | number>` vs `satisfies Record<string, string | number>` by calling `.toFixed(2)` on a numeric entry.
 3. Replace a dangerous `document.getElementById("app")!` non-null assertion with an explicit `if (!el) throw new Error(...)` guard.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```typescript
+const routes = {
+  home: { path: "/", auth: false },
+  dashboard: { path: "/dashboard", auth: true },
+} satisfies Record<string, { path: string; auth: boolean }>;
+
+// TypeScript knows exact keys "home" | "dashboard" and literal properties:
+console.log(routes.dashboard.path);
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```typescript
+const wide: Record<string, string | number> = { port: 3000 };
+// wide.port.toFixed(2); // Error: 'string | number' has no '.toFixed()'
+
+const exact = { port: 3000 } satisfies Record<string, string | number>;
+exact.port.toFixed(2); // Works! Inferred as number
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```typescript
+const el = document.getElementById("app");
+if (!el) {
+  throw new Error("Missing #app mount container");
+}
+el.textContent = "Ready"; // Narrowed safely to HTMLElement
+```
+
+</details>

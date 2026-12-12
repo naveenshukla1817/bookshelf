@@ -1,7 +1,7 @@
 ---
 title: "06. Strings, Numbers, Math & Template Literals"
 order: 6
-readTime: "10 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -73,8 +73,76 @@ console.log(safeCard); // <script> is safely escaped!
 
 Calling `"a-b-c".replace("-", "_")` only replaces the **first** match (`"a_b-c"`). Use `replaceAll()` when you want every occurrence replaced. Also remember `Number("")` silently evaluates to `0`, so validate empty strings before converting user input!
 
+## Key Takeaways
+
+- JavaScript strings are immutable: methods like `.trim()`, `.slice()`, and `.replaceAll()` always return a new string.
+- Binary floating-point math causes decimal drift ($0.1 + 0.2 \neq 0.3$); compute currency in integer cents before formatting.
+- Prefer `Number.parseInt(str, 10)`, `Number.isFinite()`, and `replaceAll()` over older global or single-match equivalents.
+- Tagged template literals let a tag function inspect static chunks and interpolated values separately (ideal for auto-escaping HTML).
+
+## Related Chapters
+
+- [JavaScript Basics](/book/javascript/01-basics)
+- [Dates, Intl & RegExp](/book/javascript/dates-intl-regexp)
+- [Performance, Security & Testing](/book/javascript/12-patterns-security-testing)
+
 ## Practice
 
 1. Format chapter numbers `1` through `12` as `"01"`, `"02"`, ..., `"12"` using `String(n).padStart(2, "0")`.
 2. Write a `calculateCartTotal(items)` function that converts dollar prices to integer cents before summing so `19.99 + 0.01` never suffers floating-point drift.
 3. Build a `highlight(strings, ...vals)` tagged template that wraps every interpolated value in `**...**`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```javascript
+const formatted = Array.from({ length: 12 }, (_, i) =>
+  String(i + 1).padStart(2, "0")
+);
+
+console.log(formatted); // ["01", "02", ..., "12"]
+```
+
+`padStart(2, "0")` prepends `"0"` only when the string length is less than `2`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```javascript
+function calculateCartTotal(items) {
+  const totalCents = items.reduce(
+    (sum, item) => sum + Math.round(item.price * 100) * (item.qty ?? 1),
+    0
+  );
+  return (totalCents / 100).toFixed(2);
+}
+
+console.log(calculateCartTotal([{ price: 19.99 }, { price: 0.01 }])); // "20.00"
+```
+
+`Math.round(item.price * 100)` converts prices like `19.99` into exact integer cents before adding.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```javascript
+function highlight(strings, ...vals) {
+  return strings.reduce(
+    (out, part, i) => out + part + (i < vals.length ? `**${vals[i]}**` : ""),
+    ""
+  );
+}
+
+const lang = "JavaScript";
+const year = 2026;
+console.log(highlight`Learning ${lang} in ${year}!`);
+// "Learning **JavaScript** in **2026**!"
+```
+
+`strings` always has one more element than `vals`, so checking `i < vals.length` avoids appending `undefined` on the final chunk.
+
+</details>

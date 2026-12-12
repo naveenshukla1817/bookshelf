@@ -1,7 +1,7 @@
 ---
 title: "10. Authorization, RBAC & Stopping IDOR"
 order: 10
-readTime: "9 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -72,8 +72,64 @@ Even better than sequential integers (`/bookmarks/1, 2, 3`), use **UUIDv4/ULIDs*
 
 Never trust `req.body.userId` when creating or querying owned records (`POST /bookmarks` with `{"userId": "victim_99"}`). Always derive the acting user exclusively from the verified `req.user.sub` token claim.
 
+## Key Takeaways
+
+- **AuthN (`401`) is not AuthZ (`403`)**: Proving identity via a JWT never grants permission to access another user's resources.
+- **Stop IDOR at the data layer**: Always scope queries with `AND user_id = $2` using the verified `req.user.sub` claim—never trust `req.body.userId`.
+- **Layer guards cleanly**: Separate `requireAuth` (token verification) from `requireRole(...)` (RBAC) and object-level ownership checks.
+- **UUIDs complement, not replace, ownership checks**: Unpredictable IDs stop guessing, but only server-side ownership enforcement prevents BOLA/IDOR.
+
+## Related Chapters
+
+- [09. Authentication: Sessions vs JWT](/book/rest-apis/09-authentication-sessions-jwt)
+- [16. API Security & OWASP Top 10](/book/rest-apis/16-api-security-owasp)
+- [17. Automated Integration Testing](/book/rest-apis/17-automated-api-testing)
+
 ## Practice
 
 1. Audit a route `GET /v1/orders/:id` that runs `SELECT * FROM orders WHERE id = $1` and patch the IDOR flaw.
 2. Write a `requireOwnerOrAdmin` check that allows either `record.user_id === req.user.sub` or `req.user.role === "admin"`.
 3. Explain why switching from auto-increment IDs to UUIDs alone does *not* fix IDOR if ownership checks are missing.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Add the authenticated user's ID directly to the `WHERE` clause so another user's order can never be returned:
+
+```javascript
+app.get("/v1/orders/:id", requireAuth, async (req, res, next) => {
+  try {
+    const { rows } = await pool.query(
+      "SELECT id, total_cents, status, created_at FROM orders WHERE id = $1 AND user_id = $2",
+      [req.params.id, req.user.sub]
+    );
+    if (!rows[0]) throw NotFoundError("Order not found");
+    res.status(200).json({ data: rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```javascript
+export function assertOwnerOrAdmin(record, user) {
+  if (!record) throw NotFoundError("Resource not found");
+  if (record.user_id !== user.sub && user.role !== "admin") {
+    throw ForbiddenError("You do not own this resource.");
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+UUIDs only make IDs harder to guess—they are **security through obscurity**, not access control. If a UUID leaks in a shared URL, browser history, analytics log, or public response, any authenticated attacker who obtains that UUID can still read or delete the record unless the server verifies ownership (`user_id = req.user.sub`).
+
+</details>

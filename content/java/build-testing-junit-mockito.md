@@ -1,7 +1,7 @@
 ---
 title: "26. Build & Testing: Maven, JUnit & Mockito"
 order: 26
-readTime: "11 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -83,8 +83,70 @@ void checkoutSendsReceiptWhenPaymentSucceeds() {
 1. Over-mocking value objects (`record`, `List`, `String`) makes brittle tests—only mock external boundaries (DB, HTTP, clock).
 2. In JUnit 5, `assertEquals(expected, actual)` puts **`expected` first**—reversing them produces confusing failure messages when a test breaks.
 
+## Key Takeaways
+
+- Maven (`pom.xml`) and Gradle (`build.gradle`) automate dependency resolution, compilation, and test execution (`mvn test` / `./gradlew test`).
+- JUnit 5 `@BeforeEach` prepares a fresh fixture per test, while `@ParameterizedTest` + `@CsvSource` removes repetitive test boilerplate.
+- Mockito isolates units from external dependencies (databases, HTTP clients, payment gateways) using `mock()`, `when(...).thenReturn(...)`, and `verify(...)`.
+- Only mock external boundaries (not simple value objects), and always pass `expected` before `actual` in `assertEquals(expected, actual)`.
+
+## Related Chapters
+
+- [01. Setup, JDK & Project Structure](/book/java/00-setup-jdk-structure)
+- [25. Concurrency, Executors & Unit Testing](/book/java/12-concurrency-testing)
+- [30. Capstone: Library Management REST App](/book/java/capstone-library-rest)
+
 ## Practice
 
 1. Initialize a Maven project (`pom.xml`) or Gradle project (`build.gradle`) with JUnit 5 and run `mvn test`.
 2. Write a `@ParameterizedTest` with `@CsvSource` verifying an email validator across 4 valid and invalid inputs.
 3. Mock an `EmailClient` interface with Mockito and verify `sendWelcomeEmail(user)` is called exactly once on signup.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Create a `pom.xml` with `junit-jupiter` in `<scope>test</scope>` and `maven-surefire-plugin`, place tests under `src/test/java/...`, and run:
+
+```bash
+mvn test
+```
+
+Maven downloads JUnit 5 from Maven Central, compiles `src/main/java` and `src/test/java`, and executes all `@Test` methods.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```java
+@ParameterizedTest
+@CsvSource({
+    "ada@example.com, true",
+    "dev.ops@acme.io, true",
+    "missing-at.com, false",
+    "'', false"
+})
+void validatesEmails(String email, boolean expected) {
+    assertEquals(expected, EmailValidator.isValid(email));
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```java
+@Test
+void signupSendsWelcomeEmailOnce() {
+    EmailClient client = mock(EmailClient.class);
+    SignupService service = new SignupService(client);
+
+    service.register("maya@example.com");
+
+    verify(client, times(1)).sendWelcomeEmail("maya@example.com");
+    verifyNoMoreInteractions(client);
+}
+```
+
+</details>

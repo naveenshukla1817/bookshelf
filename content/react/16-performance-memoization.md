@@ -1,7 +1,7 @@
 ---
 title: "16. Performance: memo, useMemo & useCallback"
 order: 16
-readTime: "10 min"
+readTime: "5 min"
 level: "Advanced"
 ---
 
@@ -85,10 +85,74 @@ function Dashboard() {
 
 ## Watch Out: Memoizing Cheap Work or Forgetting One Unstable Prop
 
-Wrapping `const fullName = useMemo(() => `${first} ${last}`, [first, last])` wastes memory for zero gain. Worse, passing `style={{ color: "red" }}` inline to a `React.memo` child breaks memoization completely because `{ color: "red" }` is a new object every render! (Also note: the **React Compiler** in modern toolchains can auto-memoize many components, reducing manual `useMemo`/`useCallback` boilerplate.)
+Wrapping ``const fullName = useMemo(() => `${first} ${last}`, [first, last])`` wastes memory for zero gain. Worse, passing `style={{ color: "red" }}` inline to a `React.memo` child breaks memoization completely because `{ color: "red" }` is a new object every render! (Also note: the **React Compiler** in modern toolchains can auto-memoize many components, reducing manual `useMemo`/`useCallback` boilerplate.)
+
+## Key Takeaways
+
+- Always measure with the React DevTools Profiler before optimizing; memoization adds comparison and memory overhead.
+- `React.memo` skips re-rendering a child only when every prop keeps the same `Object.is` reference—pair it with `useMemo` for objects/arrays and `useCallback` for functions.
+- Use `React.lazy` and `<Suspense>` to code-split heavy routes, modals, and rich editors out of the initial JavaScript bundle.
+
+## Related Chapters
+
+- [Updating Objects & Arrays Immutably](/book/react/07-state-immutability)
+- [Context API & Avoiding Prop Drilling](/book/react/14-context-api)
+- [Custom Hooks](/book/react/15-custom-hooks)
 
 ## Practice
 
 1. Record a flamegraph in React DevTools Profiler while typing in a form above a 2,000-row list, and identify which child re-renders unnecessarily.
 2. Wrap the list in `React.memo`, stabilize its filtered array with `useMemo` and click handler with `useCallback`, and verify the profiler shows gray ("Did not render") bars.
 3. Lazy-load a heavy `<MarkdownPreview />` component using `React.lazy` and `<Suspense fallback={<p>Loading...</p>}>`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+In React DevTools Profiler, click **Record**, type a few characters in the parent form, and click **Stop**. The flamegraph will show the 2,000-row child list shaded yellow/green with *"Why did this render? The parent component rendered."*
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Combine all three memoization primitives so none of the child's props change reference when unrelated form state updates:
+
+```jsx
+const BigList = memo(function BigList({ rows, onPick }) {
+  return <ul>{rows.map((r) => <li key={r.id} onClick={() => onPick(r.id)}>{r.name}</li>)}</ul>;
+});
+
+function Page({ rows, filter }) {
+  const [draft, setDraft] = useState("");
+  const visible = useMemo(() => rows.filter((r) => r.name.includes(filter)), [rows, filter]);
+  const handlePick = useCallback((id) => console.log(id), []);
+
+  return (
+    <>
+      <input value={draft} onChange={(e) => setDraft(e.target.value)} />
+      <BigList rows={visible} onPick={handlePick} />
+    </>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Move the component import into `React.lazy` and render it inside `<Suspense>`:
+
+```jsx
+const MarkdownPreview = lazy(() => import("./MarkdownPreview.jsx"));
+
+function Editor({ showPreview, text }) {
+  return showPreview ? (
+    <Suspense fallback={<p>Loading...</p>}>
+      <MarkdownPreview text={text} />
+    </Suspense>
+  ) : null;
+}
+```
+
+</details>

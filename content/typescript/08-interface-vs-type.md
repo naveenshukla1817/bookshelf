@@ -1,7 +1,7 @@
 ---
 title: "08. interface vs type Aliases"
 order: 8
-readTime: "8 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -74,8 +74,72 @@ const u2: User = raw; // Allowed via structural typing
 
 If two `interface`s extend each other with conflicting types for `id`, `tsc` reports a clear error immediately. With `type A = { id: string } & { id: number }`, TypeScript silently produces `id: never`—which only blows up later when you try to construct the object!
 
+## Key Takeaways
+
+- Use `interface` for extensible object contracts, class `implements`, and library declarations that benefit from declaration merging.
+- Use `type` aliases for unions, tuples, primitives, mapped types, and algebraic intersections.
+- Object literals undergo excess property checks to catch typos immediately, whereas assigning via an intermediate variable uses structural subtyping.
+
+## Related Chapters
+
+- [04. Objects, Optional Properties & Records](/book/typescript/04-objects-optional-records)
+- [15. Classes, Modifiers & Abstract Classes](/book/typescript/15-classes-modifiers)
+- [17. Modules, .d.ts Files & @types](/book/typescript/17-modules-declaration-files)
+
 ## Practice
 
 1. Convert an object `type` with `extends`-like behavior into an `interface` hierarchy (`Person` -> `Author`).
 2. Demonstrate declaration merging by extending an `interface AppSettings` across two blocks, then confirm `type` rejects duplicate names.
 3. Trigger an excess property check error with an object literal and observe why structural typing allows an intermediate variable.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```typescript
+interface Person {
+  id: string;
+  name: string;
+}
+
+interface Author extends Person {
+  publishedBooks: number;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```typescript
+interface AppSettings {
+  locale: string;
+}
+interface AppSettings {
+  darkMode: boolean;
+}
+// Merged shape: { locale: string; darkMode: boolean }
+
+// type BadSettings = { locale: string };
+// type BadSettings = { darkMode: boolean }; // TS2300: Duplicate identifier 'BadSettings'.
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```typescript
+interface Item {
+  title: string;
+}
+
+// Excess property check catches literal typos:
+// const bad: Item = { title: "Book", titl: "typo" }; // TS2353
+
+// Intermediate variable bypasses literal excess check via structural subtyping:
+const draft = { title: "Book", extraMeta: 1 };
+const ok: Item = draft;
+```
+
+</details>

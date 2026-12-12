@@ -1,7 +1,7 @@
 ---
 title: "20. Browser APIs Part 2"
 order: 20
-readTime: "12 min"
+readTime: "5 min"
 level: "Advanced"
 ---
 
@@ -75,8 +75,87 @@ requestAnimationFrame(animate);
 
 If your `MutationObserver` callback modifies the exact attribute or child node it is observing without guarding or calling `.disconnect()`, you can trigger an **infinite mutation loop** that locks up the tab! Also remember `pushState` requires your web server to fall back to `index.html` on direct page refreshes.
 
+## Key Takeaways
+
+- Use `sessionStorage` for tab-scoped drafts and `IndexedDB` for large structured datasets or offline caches.
+- Combine `history.pushState()` with `window.addEventListener("popstate", ...)` to power SPA navigation without full page reloads.
+- Use `ResizeObserver` for element dimension changes, `MutationObserver` for DOM subtree edits, and `requestAnimationFrame` for smooth 60–120fps animations.
+- Guard `MutationObserver` callbacks against modifying the exact nodes/attributes they watch to avoid infinite mutation loops.
+
+## Related Chapters
+
+- [Browser Storage & Web APIs](/book/javascript/09-browser-storage-apis)
+- [DOM Manipulation Deep Dive](/book/javascript/dom-manipulation-deep)
+- [HTML Browser APIs](/book/html/12-browser-apis)
+
 ## Practice
 
 1. Save a wizard form's temporary step data in `sessionStorage` and confirm it survives page refresh (`F5`) yet disappears in a new tab.
 2. Build a two-route mini router (`/home`, `/books`) using `history.pushState` and `popstate`.
 3. Use `ResizeObserver` on a `<textarea>` or resizable `<div>` to display its live pixel width and height.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```javascript
+const DRAFT_KEY = "wizard_draft";
+
+function saveDraft(stepData) {
+  sessionStorage.setItem(DRAFT_KEY, JSON.stringify(stepData));
+}
+
+function loadDraft() {
+  try {
+    return JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+```
+
+Reloading the current tab preserves `sessionStorage`, while opening a fresh tab starts with an empty session.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```javascript
+const view = document.querySelector("#view");
+
+function renderRoute(path) {
+  view.textContent = path === "/books" ? "Books Catalog" : "Welcome Home";
+}
+
+function navigate(path) {
+  history.pushState({ path }, "", path);
+  renderRoute(path);
+}
+
+window.addEventListener("popstate", (e) => {
+  renderRoute(e.state?.path ?? location.pathname);
+});
+```
+
+`pushState` updates the URL bar without a network request, and `popstate` keeps Back/Forward navigation working.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```javascript
+const box = document.querySelector("#resizable-note");
+const sizeLabel = document.querySelector("#size-label");
+
+const ro = new ResizeObserver(([entry]) => {
+  const { width, height } = entry.contentRect;
+  sizeLabel.textContent = `${Math.round(width)}px × ${Math.round(height)}px`;
+});
+
+ro.observe(box);
+```
+
+`ResizeObserver` reports exact `contentRect` measurements whenever the element's layout box changes.
+
+</details>

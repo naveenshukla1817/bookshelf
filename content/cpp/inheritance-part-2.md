@@ -1,7 +1,7 @@
 ---
 title: "12. Inheritance Part 2: Protected, Casting & Hierarchy"
 order: 12
-readTime: "12 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -72,8 +72,61 @@ delete e;
 
 Inside `Entity::Entity()`, the `Player` part of the object **does not exist yet**! Calling a `virtual` function inside a constructor or destructor always calls the *current* class's version, never the derived override.
 
+## Key Takeaways
+
+- Inheritance constructs objects bottom-up (`Base` then `Derived`) and destroys them top-down (`~Derived` then `~Base`).
+- Use `protected` sparingly for members that subclasses need directly while keeping them hidden from external callers.
+- Resolve diamond multiple-inheritance ambiguity with `virtual public Base` so only one shared base subobject exists.
+- Prefer `dynamic_cast<Derived*>(basePtr)` when downcasting polymorphic types safely at runtime, and avoid calling `virtual` methods inside constructors or destructors.
+
+## Related Chapters
+
+- [11. Inheritance & Polymorphism](/book/cpp/06-inheritance-polymorphism)
+- [09. Classes & Objects](/book/cpp/05-classes-objects)
+- [Java: Inheritance & Interfaces](/book/java/06-inheritance-interfaces)
+
 ## Practice
 
 1. Run the `Entity` / `Player` example inside `{ Player p("hero"); }` to observe the exact `1 -> 2 -> 3 -> 4` lifecycle output.
 2. Remove `virtual` from `Scanner` and `Printer` in the diamond example and read the compiler error on `all.id`.
 3. Write a base `Shape*` pointer holding a `Circle` and test `dynamic_cast<Rectangle*>(shape)` returning `nullptr`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Running `{ Player p("hero"); }` prints:
+1. `1. Entity constructed`
+2. `2. Player constructed (hero)`
+3. `3. Player destroyed`
+4. `4. Entity destroyed`
+
+This proves base subobjects always construct before derived fields and destruct in exact reverse order.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Without `virtual`, `AllInOne` contains two distinct `Device` subobjects (`Scanner::Device` and `Printer::Device`), so accessing `all.id` fails to compile with `"request for member 'id' is ambiguous"`. Restoring `virtual public Device` merges them into one shared base.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```cpp
+#include <cassert>
+#include <memory>
+
+struct Shape { virtual ~Shape() = default; };
+struct Circle : Shape {};
+struct Rectangle : Shape {};
+
+int main() {
+    std::unique_ptr<Shape> shape = std::make_unique<Circle>();
+    Rectangle *rect = dynamic_cast<Rectangle *>(shape.get());
+    assert(rect == nullptr);  // RTTI confirms `shape` is not a Rectangle
+}
+```
+
+</details>

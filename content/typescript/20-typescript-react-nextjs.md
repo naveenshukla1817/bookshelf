@@ -1,7 +1,7 @@
 ---
 title: "20. TypeScript with React & Next.js"
 order: 20
-readTime: "10 min"
+readTime: "5 min"
 level: "Advanced"
 ---
 
@@ -89,8 +89,88 @@ export default async function BookPage({ params, searchParams }: BookPageProps) 
 
 Passing `null` as the initial value to `useRef<HTMLInputElement>(null)` creates a read-only DOM ref (`RefObject`) where `.current` is managed by React. If you want a mutable timer ID (`number | null`), write `useRef<number | null>(null)` so TypeScript allows assigning `timerRef.current = 123`!
 
+## Key Takeaways
+
+- Type React components with plain `Props` interfaces and `ReactNode` for `children` instead of `React.FC`.
+- Provide explicit generics to `useState<T | null>(null)` and `useRef<number | null>(null)` whenever the initial value does not capture the full union type.
+- In Next.js 15+ App Router pages and metadata helpers, type dynamic `params` and `searchParams` as `Promise<...>` and `await` them.
+
+## Related Chapters
+
+- [19. Typing the DOM & Events](/book/typescript/19-typing-dom-events)
+- [16. Async TypeScript & Typed Fetch](/book/typescript/16-async-typed-fetch)
+- [03. Props & Component Composition (React)](/book/react/03-props-composition)
+- [05. Events & Synthetic Handlers (React)](/book/react/05-events-handlers)
+
 ## Practice
 
 1. Build a `Button` component extending `React.ComponentPropsWithoutRef<"button">` with an added `variant?: "primary" | "ghost"` prop.
 2. Create a stateful `<TagList>` component using `useState<string[]>([])` and a controlled input with `ChangeEvent<HTMLInputElement>`.
 3. Type a Next.js App Router `generateMetadata({ params }: { params: Promise<{ id: string }> })` function and `await params` safely.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```tsx
+import type { ComponentPropsWithoutRef } from "react";
+
+interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
+  variant?: "primary" | "ghost";
+}
+
+export function Button({ variant = "primary", className = "", ...rest }: ButtonProps) {
+  return <button className={`btn-${variant} ${className}`} {...rest} />;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```tsx
+import { useState, type ChangeEvent, type FormEvent } from "react";
+
+export function TagList() {
+  const [tags, setTags] = useState<string[]>([]);
+  const [draft, setDraft] = useState("");
+
+  function onInput(e: ChangeEvent<HTMLInputElement>) {
+    setDraft(e.target.value);
+  }
+
+  function onAdd(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!draft.trim()) return;
+    setTags((prev) => [...prev, draft.trim()]);
+    setDraft("");
+  }
+
+  return (
+    <form onSubmit={onAdd}>
+      <input value={draft} onChange={onInput} />
+      <ul>{tags.map((t) => <li key={t}>{t}</li>)}</ul>
+    </form>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```typescript
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  return { title: `Item ${id}` };
+}
+```
+
+</details>

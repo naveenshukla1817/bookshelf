@@ -1,7 +1,7 @@
 ---
 title: "06. Functions Deep Dive"
 order: 6
-readTime: "11 min"
+readTime: "5 min"
 level: "Beginner"
 ---
 
@@ -64,6 +64,38 @@ print(visits(5))  # 16
 
 Each call to `make_counter` creates an independent `count` cell—avoid `global` whenever a parameter, return value, or closure can keep state local.
 
+```diagram
+{
+  "type": "memory",
+  "title": "Call Frame & Closure LEGB Scope",
+  "caption": "increment() looks up names in L -> E -> G -> B order. nonlocal count binds to a persistent heap cell shared across calls.",
+  "regions": [
+    {
+      "name": "LEGB Lookup Order",
+      "cells": [
+        { "id": "l1", "addr": "1. Local (L)", "label": "step", "value": "1", "tone": "emerald" },
+        { "id": "l2", "addr": "2. Enclosing (E)", "label": "nonlocal count", "value": "cell ->", "tone": "amber" },
+        { "id": "l3", "addr": "3. Global (G)", "label": "make_counter", "value": "fn", "tone": "accent" },
+        { "id": "l4", "addr": "4. Built-in (B)", "label": "len, print", "value": "builtins", "tone": "default" }
+      ]
+    },
+    {
+      "name": "Heap / Closure Cell",
+      "cells": [
+        { "id": "h1", "addr": "0x3010", "label": "increment", "value": "local frame", "tone": "emerald" },
+        { "id": "h2", "addr": "0x3048 (cell)", "label": "count", "value": "10 -> 11", "tone": "amber" },
+        { "id": "h3", "addr": "0x3090", "label": "__closure__", "value": "(cell,)", "tone": "accent" }
+      ]
+    }
+  ],
+  "pointers": [
+    { "from": "l1", "to": "h1", "label": "arg" },
+    { "from": "l2", "to": "h2", "label": "mutates" },
+    { "from": "l3", "to": "h3", "label": "returns" }
+  ]
+}
+```
+
 ## Recursion with Base Cases
 
 Recursion solves self-similar problems by breaking them into a **base case** (stops immediately) and a **recursive step** (shrinks the problem):
@@ -86,8 +118,69 @@ print(sum_nested([1, [2, [3, 4]], 5]))  # 15
 
 Forgetting a base case causes `RecursionError: maximum recursion depth exceeded` (Python's default limit is 1,000 frames). Also watch out when building closures inside a `for` loop: `funcs = [lambda: i for i in range(3)]` binds to the loop variable `i` itself, so all three functions return `2`! Capture the value explicitly with a default argument: `lambda i=i: i`.
 
+## Key Takeaways
+
+- Functions are first-class objects in Python—you can pass them into `sorted()`, `map()`, and `filter()`, or return them from factory functions.
+- **Closures** capture enclosing variables across calls; declare `nonlocal` before rebinding an outer function's variable inside an inner function.
+- Every recursive function needs a clear **base case** and a **recursive step** that shrinks the problem within Python's default 1,000-frame stack limit.
+- Avoid late-binding loop bugs in lambdas by capturing loop variables explicitly (`lambda i=i: i`).
+
+## Related Chapters
+
+- [Functions & Scope](/book/python/04-functions) — review `*args`, `**kwargs`, and the LEGB rule basics.
+- [Iterators, Generators & Decorators](/book/python/10-iterators-generators-decorators) — see how closures power `@decorator` wrappers.
+- [Recursion & Backtracking](/book/dsa/09-recursion-backtracking) — apply call-stack thinking to trees and backtracking problems.
+
 ## Practice
 
 1. Write a closure `make_multiplier(factor)` that returns a function multiplying any number by `factor`, and test `double = make_multiplier(2)`.
 2. Sort a list of dictionaries `[{"name": "Pen", "price": 1.5}, {"name": "Book", "price": 12}]` by `"price"` descending using `sorted(..., key=...)`.
 3. Write a recursive function `countdown(n)` that prints `n` down to `1` and then `"Liftoff!"`, making sure it stops cleanly when `n <= 0`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+`multiply` closes over `factor`, remembering its value even after `make_multiplier` returns:
+
+```python
+def make_multiplier(factor: float):
+    def multiply(value: float) -> float:
+        return value * factor
+    return multiply
+
+double = make_multiplier(2)
+print(double(7))  # 14
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Extract `"price"` in the `key` lambda and pass `reverse=True` to sort highest-to-lowest without mutating the original list:
+
+```python
+items = [{"name": "Pen", "price": 1.5}, {"name": "Book", "price": 12}]
+by_price = sorted(items, key=lambda item: item["price"], reverse=True)
+print(by_price)  # [{'name': 'Book', 'price': 12}, {'name': 'Pen', 'price': 1.5}]
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Checking `if n <= 0:` first guarantees the recursion always terminates:
+
+```python
+def countdown(n: int) -> None:
+    if n <= 0:
+        print("Liftoff!")
+        return
+    print(n)
+    countdown(n - 1)
+
+countdown(3)
+```
+
+</details>

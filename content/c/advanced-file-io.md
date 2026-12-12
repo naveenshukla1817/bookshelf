@@ -1,7 +1,7 @@
 ---
 title: "17. Advanced File I/O"
 order: 17
-readTime: "11 min"
+readTime: "5 min"
 level: "Intermediate"
 ---
 
@@ -54,8 +54,97 @@ Writing raw structs via `fwrite(&s, sizeof(s), 1, fp)` embeds **compiler padding
 1. Never write `while (!feof(fp))`—`feof` only turns true *after* a read fails past the end, causing the last line to process twice! Always loop on the read result itself: `while (fgets(...) != NULL)` or `while (fscanf(...) == expected)`.
 2. Prefer `fgets` + `sscanf`/`strtol` over raw `fscanf` on messy user files—`fscanf` skips newlines unpredictably when a line is malformed.
 
+## Key Takeaways
+
+- `fseek`, `ftell`, and `rewind` provide random-access byte navigation inside binary files without sequential scanning.
+- Always store `fgetc()`'s result in an `int` (not `char`) so `EOF` (`-1`) cannot collide with valid `0xFF` byte values.
+- Use `fflush(fp)` when buffered writes must appear immediately (such as prompts or logs).
+- Portable binary formats serialize fixed-width integers in a documented byte order instead of dumping raw compiler-padded structs.
+
+## Related Chapters
+
+- [File Input & Output](/book/c/09-file-io)
+- [Command-Line Args & Program Environment](/book/c/cli-args-environment)
+- [Capstone: Student Record Manager](/book/c/capstone-student-records)
+
 ## Practice
 
 1. Write a program that prints the exact byte size of any file passed in `argv[1]` using `fseek` and `ftell`.
 2. Copy a binary file byte-by-byte with `fgetc` and `fputc` using `int ch;` and `"rb"` / `"wb"` modes.
 3. Store 5 `int` records in a binary file, then use `fseek` in `"r+b"` mode to update record #3 in place without rewriting the file.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Open in `"rb"` mode (crucial on Windows so `\r\n` translation doesn't skew offsets), seek to `SEEK_END`, and read `ftell`:
+
+```c
+#include <stdio.h>
+
+int main(int argc, char *argv[]) {
+    if (argc < 2) return 1;
+    FILE *fp = fopen(argv[1], "rb");
+    if (!fp) { perror("fopen"); return 1; }
+    fseek(fp, 0, SEEK_END);
+    long sz = ftell(fp);
+    fclose(fp);
+    printf("%s: %ld bytes\n", argv[1], sz);
+    return 0;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    FILE *src = fopen("in.bin", "rb");
+    FILE *dst = fopen("out.bin", "wb");
+    if (!src || !dst) {
+        perror("fopen");
+        if (src) fclose(src);
+        if (dst) fclose(dst);
+        return 1;
+    }
+    int ch;
+    while ((ch = fgetc(src)) != EOF) {
+        fputc(ch, dst);
+    }
+    fclose(src);
+    fclose(dst);
+    return 0;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Record #3 (1-based) lives at byte offset `2 * sizeof(int)` (0-based index `2`). Seek with `SEEK_SET` and overwrite with `fwrite`:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int nums[5] = {10, 20, 30, 40, 50};
+    FILE *fp = fopen("nums.bin", "wb");
+    if (!fp) return 1;
+    fwrite(nums, sizeof(int), 5, fp);
+    fclose(fp);
+
+    fp = fopen("nums.bin", "r+b");
+    if (!fp) return 1;
+    int updated = 999;
+    fseek(fp, 2L * (long)sizeof(int), SEEK_SET);
+    fwrite(&updated, sizeof(int), 1, fp);
+    fclose(fp);
+    return 0;
+}
+```
+
+</details>

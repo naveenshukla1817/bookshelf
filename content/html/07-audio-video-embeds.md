@@ -1,7 +1,7 @@
 ---
 title: "17. Audio, Video & Embeds"
 order: 17
-readTime: "8 min"
+readTime: "3 min"
 level: "Intermediate"
 ---
 
@@ -53,8 +53,60 @@ Always set `title="..."` on every `<iframe>` (for screen readers) and `loading="
 
 Leaving off `muted` on an `autoplay` hero video makes browsers reject playback altogether. And embedding untrusted pages without `sandbox` lets them run popups or top-frame redirects.
 
+## Key Takeaways
+
+- Native `<video>` and `<audio>` elements support multiple `<source>` codecs (`webm`/`mp4`, `ogg`/`mp3`) and `<track kind="captions">` for accessibility.
+- Use `preload="metadata"` on videos so dimensions and duration load quickly without wasting bandwidth on unplayed video bytes.
+- Browsers block unmuted `autoplay`; pair `autoplay` with `muted` (and `playsinline` for iOS) when silent background motion is intended.
+- Always give `<iframe>` embeds a descriptive `title`, `loading="lazy"`, and a restrictive `sandbox` attribute.
+
+## Related Chapters
+
+- [Responsive Images](/book/html/08-responsive-images)
+- [Accessibility Foundations](/book/html/10-accessibility)
+- [Loading & Performance Hints](/book/html/loading-performance-hints)
+
 ## Practice
 
 1. Create a `<video>` player with `poster`, two `<source>` formats (`webm` + `mp4`), and an English `<track kind="captions">`.
 2. Embed a map or video inside a lazy-loaded `<iframe>` with a descriptive `title`.
 3. Test `<video autoplay muted loop playsinline>` vs `<video autoplay>` in your browser to see autoplay policies in action.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```html
+<video controls width="720" poster="intro-poster.jpg" preload="metadata">
+  <source src="intro.webm" type="video/webm" />
+  <source src="intro.mp4" type="video/mp4" />
+  <track kind="captions" src="intro-en.vtt" srclang="en" label="English" default />
+  Your browser does not support HTML5 video.
+</video>
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```html
+<iframe
+  src="https://www.openstreetmap.org/export/embed.html?bbox=-0.15%2C51.5%2C-0.1%2C51.52"
+  title="Interactive map of central London office location"
+  width="600"
+  height="400"
+  loading="lazy"
+  sandbox="allow-scripts allow-same-origin"
+></iframe>
+```
+
+`title` gives screen readers context, while `loading="lazy"` defers loading until the user scrolls near the embed.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+In modern browsers, `<video autoplay>` with audio is blocked by default until the user interacts with the page, leaving the video paused. Adding `muted` (along with `loop` and `playsinline`) satisfies browser autoplay policies so silent playback starts immediately.
+
+</details>

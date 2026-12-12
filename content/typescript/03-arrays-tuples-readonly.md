@@ -1,7 +1,7 @@
 ---
 title: "03. Arrays, Tuples & readonly"
 order: 3
-readTime: "8 min"
+readTime: "3 min"
 level: "Beginner"
 ---
 
@@ -59,8 +59,56 @@ const ORIGIN = [0, 0] as const;
 
 Surprisingly, TypeScript allows `alice.push(99)` on a mutable tuple `[string, number]` because tuples are arrays at runtime! Always mark fixed data structures `readonly [string, number]` or `as const` so accidental mutations are caught immediately.
 
+## Key Takeaways
+
+- Arrays (`T[]`) represent variable-length homogeneous collections, while tuples (`[A, B]`) encode fixed positional types.
+- `const` only stops variable reassignment; `readonly` and `as const` prevent `.push()`, `.pop()`, and index writes at compile time.
+- Labeled tuple elements (`[min: number, max: number]`) improve editor readability without changing runtime values.
+
+## Related Chapters
+
+- [02. Type Inference & Basic Types](/book/typescript/02-inference-basic-types)
+- [04. Objects, Optional Properties & Records](/book/typescript/04-objects-optional-records)
+- [09. Enums vs as const Objects](/book/typescript/09-enums-as-const)
+
 ## Practice
 
 1. Define a `readonly string[]` list of supported currencies (`"USD"`, `"EUR"`, `"INR"`) and verify `tsc` blocks `.pop()` and index reassignment.
 2. Create a labeled tuple type `RgbColor = readonly [red: number, green: number, blue: number]` and write a function `toHex(color: RgbColor): string`.
 3. Declare `const routes = ["/home", "/books", "/about"] as const;` and inspect the inferred type in your editor hover tooltip.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```typescript
+const currencies: readonly string[] = ["USD", "EUR", "INR"];
+// currencies.pop();     // TS2339: Property 'pop' does not exist on type 'readonly string[]'.
+// currencies[0] = "GBP"; // TS2542: Index signature in type 'readonly string[]' only permits reading.
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```typescript
+type RgbColor = readonly [red: number, green: number, blue: number];
+
+function toHex([r, g, b]: RgbColor): string {
+  return (
+    "#" +
+    [r, g, b]
+      .map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, "0"))
+      .join("")
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Hovering over `routes` shows `readonly ["/home", "/books", "/about"]` — a deeply readonly 3-element tuple of exact string literals rather than `string[]`.
+
+</details>

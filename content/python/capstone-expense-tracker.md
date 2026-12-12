@@ -1,7 +1,7 @@
 ---
 title: "24. Capstone: CLI Expense Tracker"
 order: 24
-readTime: "15 min"
+readTime: "6 min"
 level: "Advanced"
 ---
 
@@ -123,8 +123,97 @@ def test_add_and_migrate(tmp_path: Path) -> None:
 
 Remember that `with sqlite3.connect(...) as conn:` commits or rolls back transactions—it does **not** close the file handle! On Windows, an unclosed connection can block `pytest`'s `tmp_path` cleanup or file deletion. Wrap it with `contextlib.closing(init_db(db))` or call `conn.close()` in a `finally` block.
 
+## Key Takeaways
+
+- Separating **storage (`storage.py`)**, **CLI parsing (`cli.py`)**, and **automated tests (`test_tracker.py`)** keeps small apps clean and easy to extend.
+- Frozen `@dataclass` models paired with parameterized `sqlite3` queries (`?` placeholders) prevent accidental mutation and SQL injection.
+- `with sqlite3.connect(...) as conn:` commits or rolls back transactions automatically, but you must still close the connection (`contextlib.closing` or `conn.close()`) to release file locks on Windows.
+
+## Related Chapters
+
+- [Databases & HTTP APIs](/book/python/databases-http) — review parameterized `sqlite3` queries and `row_factory`.
+- [Scripting & CLI Automation](/book/python/scripting-cli) — explore `argparse` subcommands, flags, and environment variables.
+- [Type Hints & Testing with pytest](/book/python/11-typing-testing) — practice `tmp_path` isolation and `pytest.raises` checks.
+
 ## Practice
 
 1. Add a `list` subcommand with an optional `--category` filter to `cli.py` and run it from your terminal.
 2. Validate that `amount > 0` inside `add_expense` (raising `ValueError` otherwise) and write a `pytest.raises(ValueError)` test for it.
 3. Package the project with a `pyproject.toml` `[project.scripts]` entry point so `expenses summary` runs as a real command.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Register a `list` subparser with `--category` and branch on whether `args.category` is provided using parameterized SQL:
+
+```python
+list_p = sub.add_parser("list")
+list_p.add_argument("--category", default=None)
+
+# Inside command dispatch:
+elif args.command == "list":
+    if args.category:
+        rows = conn.execute(
+            "SELECT spent_on, category, amount, note FROM expenses WHERE category = ?",
+            (args.category,),
+        )
+    else:
+        rows = conn.execute("SELECT spent_on, category, amount, note FROM expenses")
+    for r in rows:
+        print(f"{r['spent_on']} | {r['category']:<10} | ${r['amount']:>7.2f} | {r['note']}")
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Enforce domain invariants in `storage.py` before writing to SQLite, then assert `pytest.raises(ValueError)` in `test_tracker.py`:
+
+```python
+# In storage.py
+def add_expense(conn: sqlite3.Connection, exp: Expense) -> None:
+    if exp.amount <= 0:
+        raise ValueError("Expense amount must be positive")
+    conn.execute(
+        "INSERT INTO expenses (category, amount, note, spent_on) VALUES (?, ?, ?, ?)",
+        (exp.category, exp.amount, exp.note, exp.spent_on),
+    )
+    conn.commit()
+```
+
+```python
+# In test_tracker.py
+import contextlib
+import pytest
+
+def test_rejects_non_positive_amount(tmp_path: Path) -> None:
+    with contextlib.closing(init_db(tmp_path / "t.db")) as conn:
+        with pytest.raises(ValueError, match="positive"):
+            add_expense(conn, Expense("food", -5.0, "bad", "2026-12-01"))
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Add a `pyproject.toml` mapping `expenses` to `expense_tracker.cli:main` and install in editable mode (`pip install -e .`):
+
+```toml
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "expense-tracker"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[project.scripts]
+expenses = "expense_tracker.cli:main"
+```
+
+After running `pip install -e .`, you can invoke `expenses summary` directly from your terminal.
+
+</details>

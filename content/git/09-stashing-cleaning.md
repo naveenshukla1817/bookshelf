@@ -1,7 +1,7 @@
 ---
 title: "09. Stashing & Cleaning"
 order: 9
-readTime: "7 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -61,8 +61,61 @@ git clean -fd
 
 Adding `-x` to `git clean` deletes **ignored files too**—including your `.env` secrets and `node_modules/`! Stick to `git clean -nd` first to inspect every path before removing the `-n` flag.
 
+## Key Takeaways
+
+- `git stash push -u -m "..."` shelves both tracked modifications and untracked files onto a LIFO stack so you can switch branches with a clean workspace.
+- Prefer `git stash pop` when resuming work on the same branch (applies and removes the entry) and `git stash apply` when keeping a reusable copy.
+- `git clean` permanently deletes untracked files outside `reflog` recovery—always run `git clean -nd` to preview paths before running `git clean -fd`.
+- Avoid `git clean -fdx` unless you intentionally want to wipe ignored files such as `.env` secrets and `node_modules/`.
+
+## Related Chapters
+
+- [05. Branching Fundamentals](/book/git/05-branching-fundamentals)
+- [08. Undoing Mistakes Locally](/book/git/08-undoing-mistakes)
+- [18. Advanced Git Forensics](/book/git/18-git-forensics)
+
 ## Practice
 
 1. Modify a tracked file and create a new untracked file `notes.tmp`, then stash both using `git stash push -u -m "test stash"` and verify `git status` is clean.
 2. Run `git stash list`, then restore your work using `git stash pop` and verify both changes return.
 3. Create two junk untracked files, preview deletion with `git clean -nd`, then remove them with `git clean -fd`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Without `-u`, `git stash` ignores untracked files like `notes.tmp`; adding `-u` sweeps both into the stash entry:
+
+```bash
+echo "// wip" >> index.js
+echo "scratch" > notes.tmp
+git stash push -u -m "test stash"
+git status   # nothing to commit, working tree clean
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+`git stash list` shows `stash@{0}: On <branch>: test stash`, and `git stash pop` restores both the tracked modification and `notes.tmp` while dropping the entry:
+
+```bash
+git stash list
+git stash pop
+git status   # index.js is modified and notes.tmp is back as untracked
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Always preview with `-n` (dry run) before passing `-f` (force):
+
+```bash
+touch junk1.tmp junk2.tmp
+git clean -nd   # Lists: Would remove junk1.tmp, junk2.tmp
+git clean -fd   # Actually deletes junk1.tmp and junk2.tmp
+```
+
+</details>

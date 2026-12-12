@@ -1,7 +1,7 @@
 ---
 title: "04. Ignoring Files & .gitignore"
 order: 4
-readTime: "6 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -67,8 +67,65 @@ git commit -m "chore: untrack .env and ignore dependencies"
 
 If you committed an API key in `.env` and pushed it to GitHub, `git rm --cached .env` removes it from *future* snapshots—but the secret still lives in your commit history! Always **rotate/revoke any leaked secret immediately** if it was ever pushed to a remote repository.
 
+## Key Takeaways
+
+- `.gitignore` prevents **untracked** files (dependencies, build outputs, `.env` secrets, OS clutter) from appearing in `git status` or being staged accidentally.
+- Rules in `.gitignore` do not affect files already tracked in Git's index.
+- Use `git rm --cached <file>` (or `-r --cached` for folders) to untrack previously committed files while keeping them safely on disk.
+- Removing a secret with `git rm --cached` only cleans *future* commits—if an API key was ever pushed, rotate/revoke it immediately.
+
+## Related Chapters
+
+- [02. Initializing & First Commits](/book/git/02-init-staging-commits)
+- [19. Team Workflows & Repository Security](/book/git/19-team-workflows-security)
+- [Packages & Project Structure (Python)](/book/python/packages-project-structure)
+
 ## Practice
 
 1. Create a `.gitignore` file ignoring `*.log`, `.env`, and `dist/`, then create `debug.log` and `.env` and verify `git status` stays completely clean.
 2. Accidentally commit a dummy file `secrets.txt`, add `secrets.txt` to `.gitignore`, and observe that edits to `secrets.txt` are *still* tracked.
 3. Fix it cleanly using `git rm --cached secrets.txt`, confirm `secrets.txt` still exists on disk, and commit the index cleanup.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Write the patterns into `.gitignore` at the repo root; Git ignores matching untracked files immediately (only `.gitignore` itself appears untracked until committed):
+
+```bash
+printf "*.log\n.env\ndist/\n" > .gitignore
+touch debug.log .env
+mkdir dist && touch dist/bundle.js
+git status   # debug.log, .env, and dist/ are hidden
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Once `secrets.txt` is committed to the index, adding its name to `.gitignore` has no retroactive effect:
+
+```bash
+echo "API_KEY=12345" > secrets.txt
+git add secrets.txt && git commit -m "oops: commit secrets"
+echo "secrets.txt" >> .gitignore
+echo "API_KEY=67890" >> secrets.txt
+git status   # Still shows: modified: secrets.txt
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+`git rm --cached` removes the entry from Git's index while preserving the working file on disk:
+
+```bash
+git rm --cached secrets.txt
+ls -la secrets.txt   # File is still present locally
+git add .gitignore
+git commit -m "chore: untrack secrets.txt and ignore it"
+git status           # Clean!
+```
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "08. Lists & Tables"
 order: 8
-readTime: "8 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -69,8 +69,91 @@ Group header rows inside `<thead>`, body rows inside `<tbody>`, and mark header 
 
 In nested lists, the inner `<ul>` or `<ol>` **must live inside the parent `<li>`**, never directly between two `<li>` tags (`<ul><li>A<ul>...</ul></li></ul>`).
 
+## Key Takeaways
+
+- Choose `<ul>` for unordered items, `<ol>` for ordered steps, and `<dl>` (`<dt>` + `<dd>`) for term-definition glossaries.
+- Reserve `<table>` strictly for two-dimensional tabular data, never for visual page layout.
+- Combine `<caption>`, `<thead>`, `<tbody>`, and `<th scope="col|row">` so screen readers announce headers alongside every data cell.
+- Nested sub-lists must always sit **inside** a parent `<li>`, never directly inside `<ul>` or `<ol>`.
+
+## Related Chapters
+
+- [Tables in Depth](/book/html/tables-in-depth)
+- [Semantic Structure](/book/html/05-semantic-layout)
+- [CSS Layout](/book/css/02-layout)
+
 ## Practice
 
 1. Create a nested ordered checklist for deploying a site (Build → Test → Deploy, with two sub-steps under Test).
 2. Build a 4-column comparison table using `<caption>`, `<thead>`, `<tbody>`, and `<th scope="col">`.
 3. Create a `<dl>` glossary defining 3 HTML terms (`Element`, `Attribute`, `Semantic`).
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```html
+<ol>
+  <li>Build production bundle</li>
+  <li>
+    Run automated checks
+    <ol>
+      <li>Validate HTML with W3C Nu</li>
+      <li>Verify links and images load</li>
+    </ol>
+  </li>
+  <li>Deploy to static host</li>
+</ol>
+```
+
+Notice the nested `<ol>` sits inside the second `<li>`, before `</li>`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```html
+<table>
+  <caption>Hosting Plan Comparison</caption>
+  <thead>
+    <tr>
+      <th scope="col">Plan</th>
+      <th scope="col">Bandwidth</th>
+      <th scope="col">HTTPS</th>
+      <th scope="col">Price</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Starter</th>
+      <td>100 GB</td>
+      <td>Included</td>
+      <td>$0</td>
+    </tr>
+    <tr>
+      <th scope="row">Pro</th>
+      <td>1 TB</td>
+      <td>Included</td>
+      <td>$20/mo</td>
+    </tr>
+  </tbody>
+</table>
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```html
+<dl>
+  <dt>Element</dt>
+  <dd>A complete HTML unit made of tags and its contained content.</dd>
+  <dt>Attribute</dt>
+  <dd>A name-value pair inside an opening tag that configures behavior.</dd>
+  <dt>Semantic</dt>
+  <dd>Markup that describes the meaning of content rather than its look.</dd>
+</dl>
+```
+
+</details>

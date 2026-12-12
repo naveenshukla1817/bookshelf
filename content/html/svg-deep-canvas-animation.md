@@ -1,7 +1,7 @@
 ---
 title: "23. SVG Deep Dive & Canvas Animation"
 order: 23
-readTime: "10 min"
+readTime: "5 min"
 level: "Advanced"
 ---
 
@@ -69,8 +69,83 @@ Never animate `<canvas>` with `setInterval`—it drifts out of sync with browser
 
 If you omit `ctx.beginPath()` before drawing shapes in `requestAnimationFrame`, Canvas keeps appending every frame's geometry to the same giant path—causing stroke thickness bugs and exponential memory/CPU slowdowns within seconds. Always call `ctx.clearRect(...)` and `ctx.beginPath()` per frame!
 
+## Key Takeaways
+
+- SVG `<path d="...">` commands (`M`, `L`, `Q`, `C`, `Z`) draw arbitrary scalable curves, while `<defs>` and `<use>` reuse gradients and icons cleanly.
+- Drive smooth 60–144 FPS `<canvas>` motion with `requestAnimationFrame()` and delta time (`dt`), never `setInterval()`.
+- Always call `ctx.clearRect(...)` and `ctx.beginPath()` on every animation frame to prevent path accumulation and memory/CPU degradation.
+- Honor `prefers-reduced-motion: reduce` so motion-sensitive users see a comfortable static frame.
+
+## Related Chapters
+
+- [Canvas & SVG Basics](/book/html/11-canvas-svg)
+- [Browser APIs](/book/html/12-browser-apis)
+- [DOM & Events](/book/javascript/04-dom-events)
+
 ## Practice
 
 1. Create an SVG badge using `<defs>` for a `<linearGradient>`, a `<path>` ribbon curve, and three `<use>` instances of a reusable icon shape.
 2. Build a 60 FPS `<canvas>` animation of 5 bouncing circles with delta-time (`dt`) physics using `requestAnimationFrame`.
 3. Respect `window.matchMedia("(prefers-reduced-motion: reduce)")` in your canvas script so motion-sensitive users see a static frame.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```html
+<svg width="240" height="80" viewBox="0 0 240 80" role="img" aria-label="Gold badge">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#fde047" />
+    </linearGradient>
+    <circle id="dot" r="5" fill="#fff" />
+  </defs>
+  <rect width="240" height="80" rx="12" fill="url(#gold)" />
+  <path d="M 0 55 Q 120 25 240 55 L 240 80 L 0 80 Z" fill="rgba(0,0,0,0.15)" />
+  <use href="#dot" x="40" y="24" />
+  <use href="#dot" x="120" y="24" />
+  <use href="#dot" x="200" y="24" />
+</svg>
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```js
+const balls = Array.from({ length: 5 }, (_, i) => ({ x: 30 + i * 60, y: 70, vx: 90 + i * 25 }));
+let prev = performance.now();
+function loop(now) {
+  const dt = (now - prev) / 1000;
+  prev = now;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const b of balls) {
+    b.x += b.vx * dt;
+    if (b.x > canvas.width - 12 || b.x < 12) b.vx *= -1;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 12, 0, Math.PI * 2);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fill();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```js
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+drawFrame(0);
+if (!reducedMotion) {
+  requestAnimationFrame(loop);
+}
+```
+
+Checking `prefers-reduced-motion` draws one clean initial frame without starting the continuous animation loop.
+
+</details>

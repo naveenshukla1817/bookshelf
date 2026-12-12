@@ -1,7 +1,7 @@
 ---
 title: "13. Database Design & Normalization"
 order: 13
-readTime: "8 min"
+readTime: "5 min"
 level: "Intermediate"
 ---
 
@@ -46,8 +46,63 @@ Normalize to 3NF by default, then denormalize **only** after measuring a bottlen
 
 Don't blindly extract every low-cardinality string like `status ('pending', 'paid')` into a separate table unless statuses carry extra attributes. A `CHECK` constraint or native `ENUM` keeps queries fast without extra joins.
 
+## Key Takeaways
+
+- Normalization ("one fact, one place") eliminates update, insert, and delete anomalies by removing duplicated mutable attributes.
+- **1NF** bans multi-value cells and repeating columns; **2NF** ties attributes to the full composite key; **3NF** removes transitive dependencies between non-key columns.
+- Model `1:N` relationships with a foreign key on the "many" table, and `M:N` relationships with a junction table holding a composite primary key.
+- Snapshot point-in-time historical facts (like `unit_price_cents` on `order_items` or shipping addresses) even when normalized references exist.
+
+## Related Chapters
+
+- [03. Primary Keys, Foreign Keys & Constraints](/book/sql/03-keys-constraints)
+- [14. Views & Materialized Views](/book/sql/14-views-materialized)
+- [20. Capstone: E-Commerce & Analytics Database](/book/sql/20-capstone-ecommerce-db)
+
 ## Practice
 
 1. Spot the 1NF and 3NF violations in `student_enrollments(student_id, student_name, courses_csv, advisor_name, advisor_office)`.
 2. Design a clean `M:N` schema (`articles`, `tags`, `article_tags`) with proper primary and foreign keys.
 3. Identify two fields in an e-commerce `orders` table that *should* be snapshotted at purchase time instead of fetched live from `customers` or `products`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+- **1NF violation**: `courses_csv` stores a comma-separated list inside one cell instead of separate rows in a junction table.
+- **2NF/3NF violations**: `student_name` depends only on `student_id` (not the enrollment); `advisor_office` depends transitively on `advisor_name` rather than the primary key.
+- **Fix**: Split into `students(id, name, advisor_id)`, `advisors(id, name, office)`, `courses(id, title)`, and `enrollments(student_id, course_id)`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```sql
+CREATE TABLE articles (
+    id    INTEGER PRIMARY KEY,
+    title TEXT NOT NULL
+);
+
+CREATE TABLE tags (
+    id   INTEGER PRIMARY KEY,
+    slug TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE article_tags (
+    article_id INTEGER NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
+    tag_id     INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+    PRIMARY KEY (article_id, tag_id)
+);
+```
+
+The composite `PRIMARY KEY (article_id, tag_id)` prevents tagging the same article with the same tag twice.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+1. **`unit_price_cents`** (on `order_items`): Product prices change over time; past receipts and accounting reports must preserve the exact price paid at checkout.
+2. **`shipping_address` / `billing_address`** (on `orders`): If a customer moves and updates their profile address next year, historical shipped orders must still record where the package was actually delivered.
+
+</details>

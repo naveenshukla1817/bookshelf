@@ -1,7 +1,7 @@
 ---
 title: "19. Loading Performance & Resource Hints"
 order: 19
-readTime: "9 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -67,8 +67,51 @@ Browsers discover resources as they parse HTML top-to-bottom, guessing what is u
 
 Never add `loading="lazy"` to your above-the-fold hero `<img>`! Lazy loading forces the browser to wait for layout calculation before even starting the image download, destroying your LCP score. Keep hero images eager (`loading="eager"`, the default) with `fetchpriority="high"`.
 
+## Key Takeaways
+
+- Target **LCP ≤ 2.5 s** and **CLS ≤ 0.1** by reserving image dimensions (`width` and `height`) and prioritizing above-the-fold media.
+- Mark your hero image with `fetchpriority="high"` and never put `loading="lazy"` on above-the-fold images.
+- Defer offscreen images and embeds with `loading="lazy"` and `decoding="async"`.
+- Use `<link rel="preconnect">` for critical external origins, `<link rel="preload">` for current-page fonts/heroes, and `<link rel="prefetch">` for likely next-page navigations.
+
+## Related Chapters
+
+- [Responsive Images](/book/html/08-responsive-images)
+- [Head Metadata & Script Loading](/book/html/06-head-metadata)
+- [Service Workers & PWAs](/book/html/service-workers-pwa)
+
 ## Practice
 
 1. Audit a sample page with a hero banner and 6 below-the-fold cards; add `fetchpriority="high"` to the hero and `loading="lazy" decoding="async"` to the cards.
 2. Add `width` and `height` attributes to every `<img>` and confirm in Chrome DevTools (**Network → Slow 3G**) that the layout no longer jumps while images stream in.
 3. Add a `<link rel="preload" as="font" crossorigin>` and `<link rel="preconnect">` hint in `<head>` and verify in DevTools that the font starts downloading at the top of the waterfall.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```html
+<img src="hero.webp" alt="Hero banner" width="1200" height="630" fetchpriority="high" />
+<!-- Below the fold -->
+<img src="card-1.webp" alt="Project 1" width="600" height="400" loading="lazy" decoding="async" />
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Because HTML provides intrinsic `width` and `height`, CSS (`img { height: auto; max-width: 100%; }`) calculates the exact aspect ratio immediately during Layout, keeping CLS at `0.00` even while bytes trickle in under **Slow 3G**.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```html
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+```
+
+`crossorigin` is mandatory even for same-origin font preloads because CSS font fetches always use CORS mode—without it, the browser downloads the font twice!
+
+</details>

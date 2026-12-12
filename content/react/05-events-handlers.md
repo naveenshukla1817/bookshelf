@@ -1,7 +1,7 @@
 ---
 title: "05. Event Handling & Synthetic Events"
 order: 5
-readTime: "7 min"
+readTime: "5 min"
 level: "Beginner"
 ---
 
@@ -74,8 +74,90 @@ By convention, name internal handler functions `handle*` (`handleClick`) and cal
 
 Writing `<button onClick={setOpen(true)}>` executes `setOpen(true)` during render, which triggers another render, which calls `setOpen(true)` again—causing React's infamous *"Too many re-renders"* crash. Always write `onClick={() => setOpen(true)}`.
 
+## Key Takeaways
+
+- Pass function references (`onClick={handleClick}`) or arrow wrappers (`onClick={() => fn(id)}`)—never invoke handlers directly during render.
+- React passes a cross-browser `SyntheticEvent` (`e`), where `e.preventDefault()` stops form page reloads and `e.stopPropagation()` halts bubbling.
+- Name internal handlers `handle*` and callback props `on*` for clear, predictable component boundaries.
+
+## Related Chapters
+
+- [State Fundamentals & Snapshots](/book/react/06-usestate-snapshots)
+- [Forms: Controlled vs Uncontrolled](/book/react/09-forms-controlled-uncontrolled)
+- [DOM & Events in JavaScript](/book/javascript/04-dom-events)
+
 ## Practice
 
 1. Build a `ColorPicker` with three buttons that pass `"red"`, `"green"`, and `"blue"` into a single `handleSelect(color)` handler without calling it during render.
 2. Create a `<form onSubmit={...}>` that prevents the default reload and logs the submitted input value.
 3. Nest a `"Delete"` button inside a clickable `<li>` row and use `e.stopPropagation()` so deleting doesn't trigger row selection.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Wrap each `handleSelect(color)` call in an arrow function so it only executes when clicked:
+
+```jsx
+function ColorPicker({ onChange }) {
+  function handleSelect(color) {
+    onChange(color);
+  }
+
+  return (
+    <div>
+      {["red", "green", "blue"].map((color) => (
+        <button key={color} type="button" onClick={() => handleSelect(color)}>
+          {color}
+        </button>
+      ))}
+    </div>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Call `e.preventDefault()` at the top of `handleSubmit` and read the named input via `e.currentTarget.elements`:
+
+```jsx
+function QuickNoteForm() {
+  function handleSubmit(e) {
+    e.preventDefault();
+    console.log(e.currentTarget.elements.note.value);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="note" placeholder="Enter note..." />
+      <button type="submit">Save</button>
+    </form>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Call `e.stopPropagation()` inside the inner button's `onClick` so the click event does not bubble up to the parent `<li>`:
+
+```jsx
+<li onClick={() => onSelect(item.id)}>
+  <span>{item.name}</span>
+  <button
+    type="button"
+    onClick={(e) => {
+      e.stopPropagation();
+      onDelete(item.id);
+    }}
+  >
+    Delete
+  </button>
+</li>
+```
+
+</details>

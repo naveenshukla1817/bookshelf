@@ -1,7 +1,7 @@
 ---
 title: "02. Type Inference & Basic Types"
 order: 2
-readTime: "8 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -66,8 +66,65 @@ function crash(reason: string): never {
 
 If you write `function double(x)` without a parameter type and `noImplicitAny` is off, `x` silently becomes `any`—letting `double("hello")` pass without warning. Always enable `"strict": true` in `tsconfig.json` and reach for `unknown` instead of `any` whenever a shape is uncertain.
 
+## Key Takeaways
+
+- Let TypeScript infer initialized variables; reserve explicit `: Type` annotations for uninitialized variables, parameters, and public contracts.
+- `const` narrows primitives to literal types (`"admin"`), whereas `let` widens them (`string`).
+- Prefer `unknown` over `any` for untrusted data because `unknown` forces narrowing before property access.
+- Use `void` when a function's return value is ignored and `never` for functions that always throw or loop forever.
+
+## Related Chapters
+
+- [01. Setup, tsc & Why TypeScript Exists](/book/typescript/01-setup-tsc)
+- [06. Type Narrowing & Discriminated Unions](/book/typescript/06-narrowing-type-guards)
+- [18. Strict tsconfig.json Mastery](/book/typescript/18-tsconfig-strictness)
+
 ## Practice
 
 1. Declare three `let` variables using inference and one uninitialized variable with an explicit `: boolean` annotation; verify that assigning the wrong type fails compilation.
 2. Write a function `shout(input: unknown): string` that safely checks `typeof input === "string"` before calling `.toUpperCase()`, returning `"INVALID"` otherwise.
 3. Write a `fail(message: string): never` helper and verify why `tsc` rejects a `return` statement inside it.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```typescript
+let city = "Tokyo";      // inferred: string
+let port = 3000;         // inferred: number
+let ready = false;       // inferred: boolean
+
+let isAdmin: boolean;
+isAdmin = true;
+// isAdmin = "yes"; // TS2322: Type 'string' is not assignable to type 'boolean'.
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```typescript
+function shout(input: unknown): string {
+  if (typeof input === "string") {
+    return input.toUpperCase();
+  }
+  return "INVALID";
+}
+```
+
+Checking `typeof input === "string"` narrows `unknown` to `string`, making `.toUpperCase()` safe to call.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```typescript
+function fail(message: string): never {
+  throw new Error(message);
+}
+```
+
+A function returning `never` must have an unreachable endpoint. Adding `return;` or `return undefined;` produces `TS2534: A function returning 'never' cannot have a reachable end point.`
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "11. DOM Manipulation Deep Dive"
 order: 11
-readTime: "11 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -78,8 +78,84 @@ controller.abort(); // removes BOTH listeners instantly!
 
 Overusing `event.stopPropagation()` can silently break analytics trackers, global Escape/outside-click handlers, or parent event delegation. Prefer checking `event.target.closest(...)` first, and only stop propagation when nested interactive controls genuinely conflict.
 
+## Key Takeaways
+
+- Build dynamic DOM subtrees with `document.createElement()`, `.textContent`, `.append()`, and `.replaceChildren()` to prevent HTML injection.
+- Store custom metadata cleanly via `data-*` attributes and `element.dataset` (kebab-case becomes camelCase).
+- Handle keyboard shortcuts with `keydown` and `event.key`, reserving `event.stopPropagation()` for genuine nested control conflicts.
+- Pass `{ signal: controller.signal }` to `addEventListener` so `controller.abort()` removes an entire group of listeners in one call.
+
+## Related Chapters
+
+- [DOM & Events](/book/javascript/04-dom-events)
+- [Browser APIs Part 2](/book/javascript/browser-apis-part-2)
+- [React Events & Handlers](/book/react/05-events-handlers)
+
 ## Practice
 
 1. Build a `createTagPill(label, id)` helper using `createElement`, `textContent`, `dataset.tagId`, and `.append()`.
 2. Add a `keydown` listener that closes a panel on `"Escape"` and submits on `"Enter"` only when a text input is focused.
 3. Attach `mousemove` and `keydown` listeners using an `AbortController` and tear both down automatically after 10 seconds or a button click.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```javascript
+function createTagPill(label, id) {
+  const pill = document.createElement("span");
+  pill.className = "tag-pill";
+  pill.dataset.tagId = String(id);
+
+  const text = document.createElement("span");
+  text.textContent = label;
+  pill.append(text);
+  return pill;
+}
+```
+
+Setting `pill.dataset.tagId` creates `data-tag-id="..."` in the DOM while `textContent` safely escapes `label`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```javascript
+const panel = document.querySelector("#quick-panel");
+const input = document.querySelector("#panel-input");
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    panel.hidden = true;
+  } else if (event.key === "Enter" && document.activeElement === input) {
+    event.preventDefault();
+    submitPanel(input.value);
+  }
+});
+```
+
+Checking `document.activeElement === input` ensures pressing Enter elsewhere on the page does not accidentally submit.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```javascript
+const controller = new AbortController();
+const { signal } = controller;
+
+document.addEventListener("mousemove", (e) => console.log(e.clientX, e.clientY), { signal });
+document.addEventListener("keydown", (e) => console.log(e.key), { signal });
+
+const timer = setTimeout(() => controller.abort(), 10_000);
+
+document.querySelector("#stop-btn").addEventListener("click", () => {
+  clearTimeout(timer);
+  controller.abort();
+});
+```
+
+A single `controller.abort()` tears down both listeners without needing saved handler references.
+
+</details>

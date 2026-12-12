@@ -1,7 +1,7 @@
 ---
 title: "23. Modern File I/O (NIO.2) & Optional"
 order: 23
-readTime: "10 min"
+readTime: "3 min"
 level: "Advanced"
 ---
 
@@ -55,8 +55,73 @@ String label = findTag("rust")
 1. Calling `opt.get()` on an empty `Optional` throws `NoSuchElementException`. Prefer `.orElse()`, `.orElseThrow(...)`, `.map()`, or `.ifPresent()`.
 2. `Files.lines(path)` holds an open OS file handle—**always** wrap it in `try (var lines = Files.lines(path))`.
 
+## Key Takeaways
+
+- `Path` and `Files` (`java.nio.file`) provide UTF-8-by-default file operations and lazy streaming via `Files.lines(path)`.
+- Always wrap `Files.lines(path)` in `try-with-resources` so the underlying OS file descriptor closes reliably.
+- `Optional<T>` models potentially absent **method return values** explicitly, replacing fragile `null` checks with `.map()`, `.orElse()`, and `.orElseGet()`.
+- Prefer `.orElseGet(supplier)` over `.orElse(value)` when the fallback is expensive, and avoid calling raw `.get()` without checking presence.
+
+## Related Chapters
+
+- [14. Exceptions](/book/java/07-exceptions)
+- [20. Lambdas & Streams](/book/java/10-streams-lambdas)
+- [27. JDBC, HttpClient & JSON](/book/java/jdbc-http-json)
+
 ## Practice
 
 1. Write a log scanner using `Files.lines(Path.of(...))` inside `try-with-resources` that prints lines matching `"WARN"` or `"ERROR"`.
 2. Write `Optional<Book> findBySlug(List<Book> books, String slug)` and chain `.map(Book::title).orElse("Missing")`.
 3. Verify the difference between `.orElse(expensiveCall())` and `.orElseGet(() -> expensiveCall())` when the `Optional` is non-empty.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Wrap `Files.lines` in `try` so the stream closes automatically after filtering:
+
+```java
+Path log = Path.of("app.log");
+try (Stream<String> lines = Files.lines(log)) {
+    lines.filter(l -> l.contains("WARN") || l.contains("ERROR"))
+         .forEach(System.out::println);
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Stream the list, filter by slug, return `.findFirst()`, and transform the `Optional`:
+
+```java
+public static Optional<Book> findBySlug(List<Book> books, String slug) {
+    return books.stream()
+        .filter(b -> b.slug().equals(slug))
+        .findFirst();
+}
+
+String title = findBySlug(books, "java-basics")
+    .map(Book::title)
+    .orElse("Missing");
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```java
+static String expensiveCall() {
+    System.out.println("Computing fallback!");
+    return "Default";
+}
+
+Optional<String> present = Optional.of("Found");
+present.orElse(expensiveCall());              // PRINTS "Computing fallback!" eagerly!
+present.orElseGet(() -> expensiveCall());     // Does NOT print (lazy supplier skipped!)
+```
+
+`.orElse(...)` evaluates its argument *before* checking whether the `Optional` is empty, whereas `.orElseGet(...)` invokes the lambda only if empty.
+
+</details>

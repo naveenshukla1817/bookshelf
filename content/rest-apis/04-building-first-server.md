@@ -1,7 +1,7 @@
 ---
 title: "04. Building Your First API Server"
 order: 4
-readTime: "10 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -81,8 +81,71 @@ async def create_bookmark(payload: BookmarkCreate):
 
 In Express 4, throwing inside an `async` route handler without `try/catch` (or Express 5's native async support) hangs the request forever until the client times out. Likewise, calling `express.json()` without a `limit` lets an attacker POST a 500 MB JSON blob and crash Node with an out-of-memory error.
 
+## Key Takeaways
+
+- **Three-layer separation**: Keep HTTP parsing in routes/controllers, business rules in services, and SQL queries in repositories so each layer stays small and testable.
+- **Split `createApp()` from `server.js`**: Exporting an unstarted Express `app` lets Supertest bind ephemeral ports during tests without port conflicts.
+- **Always forward async errors**: Wrap `async` handlers in `try/catch` (in Express 4) and pass errors to `next(err)` so requests never hang on unhandled rejections.
+- **Cap JSON body size**: Pass `{ limit: "100kb" }` to `express.json()` to block memory-exhaustion payload bombs.
+
+## Related Chapters
+
+- [05. Request Validation & Input Contracts](/book/rest-apis/05-validation-sanitization)
+- [06. Error Handling & Problem Details](/book/rest-apis/06-error-handling-envelopes)
+- [17. Automated Integration Testing](/book/rest-apis/17-automated-api-testing)
+
 ## Practice
 
 1. Separate a single-file Express route that queries an in-memory `Map` into `routes/tasks.routes.js` and `services/tasks.service.js`.
 2. Add a `GET /v1/bookmarks/:id` handler that returns `404` when the service returns `null`.
 3. Explain why keeping `createApp()` separate from `app.listen(3000)` helps when running tests.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Keep `Map` storage and business rules in the service, and keep HTTP status codes in the router:
+
+```javascript
+// services/tasks.service.js
+const tasks = new Map();
+export function listTasks() {
+  return [...tasks.values()];
+}
+
+// routes/tasks.routes.js
+import { Router } from "express";
+import * as taskService from "../services/tasks.service.js";
+
+export const tasksRouter = Router();
+tasksRouter.get("/", (_req, res) => {
+  res.status(200).json({ data: taskService.listTasks() });
+});
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```javascript
+bookmarksRouter.get("/:id", async (req, res, next) => {
+  try {
+    const bookmark = await bookmarkService.getById(req.params.id);
+    if (!bookmark) {
+      return res.status(404).json({ title: "Not Found", status: 404 });
+    }
+    res.status(200).json({ data: bookmark });
+  } catch (err) {
+    next(err);
+  }
+});
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+If importing `app.js` immediately calls `app.listen(3000)`, parallel test files collide with `EADDRINUSE` and leave open server sockets that hang the test runner. Separating `createApp()` lets Supertest pass the Express instance directly and spin up isolated ephemeral ports per test suite.
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "09. Tables in Depth"
 order: 9
-readTime: "8 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -72,8 +72,72 @@ Wide tables overflow mobile viewports and break page scrolling. Wrap the `<table
 
 If row 1 uses `rowspan="2"` in column 1, row 2 already has column 1 filled—if you still write 4 `<td>` elements in row 2, the extra cell shifts right and corrupts the grid alignment. Always verify every row's effective column count equals the header total.
 
+## Key Takeaways
+
+- Use `colspan="N"` and `rowspan="N"` to merge cells across columns or rows, omitting overlapped `<td>` cells in subsequent rows.
+- Group summary rows in `<tfoot>` and style entire vertical tracks declaratively with `<colgroup>` and `<col>`.
+- Wrap wide tables in a focusable scroll region (`role="region"`, `tabindex="0"`, `aria-labelledby`, `overflow-x: auto`) so keyboard and mobile users can pan horizontally.
+
+## Related Chapters
+
+- [Lists & Tables](/book/html/03-lists-tables)
+- [Accessibility Foundations](/book/html/10-accessibility)
+- [CSS Layout](/book/css/02-layout)
+
 ## Practice
 
 1. Build a weekly class timetable where "Lunch Break" spans all 5 weekday columns using `colspan="5"`, and a 2-hour lab uses `rowspan="2"`.
 2. Add a `<tfoot>` row summarizing total weekly study hours across columns.
 3. Wrap a 6-column comparison table in a `<div role="region" tabindex="0" aria-labelledby="...">` container and verify keyboard scrolling works on a narrow viewport.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```html
+<table>
+  <thead>
+    <tr><th scope="col">Time</th><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">10:00</th><td rowspan="2">Systems Lab</td><td>Math</td><td>HTML</td><td>CSS</td><td>JS</td></tr>
+    <tr><th scope="row">11:00</th><td>Physics</td><td>HTML</td><td>CSS</td><td>JS</td></tr>
+    <tr><th scope="row">12:00</th><td colspan="5">Lunch Break</td></tr>
+  </tbody>
+</table>
+```
+
+Notice row `11:00` omits Monday's `<td>` because `rowspan="2"` already occupies it.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```html
+<tfoot>
+  <tr>
+    <th scope="row" colspan="5">Total Weekly Study Hours</th>
+    <td>24 hrs</td>
+  </tr>
+</tfoot>
+```
+
+Place `<tfoot>` inside `<table>` after `<tbody>` so screen readers and styling hooks treat it as the table summary footer.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```html
+<div role="region" aria-labelledby="cmp-cap" tabindex="0" style="overflow-x: auto;">
+  <table>
+    <caption id="cmp-cap">Framework Comparison</caption>
+    <!-- 6 columns -->
+  </table>
+</div>
+```
+
+Adding `tabindex="0"` lets keyboard users tab directly into the scrollable wrapper and press the Left/Right arrow keys on narrow viewports.
+
+</details>

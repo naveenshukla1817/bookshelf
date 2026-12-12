@@ -1,7 +1,7 @@
 ---
 title: "05. Streams, Redirection & Pipes"
 order: 5
-readTime: "9 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -17,6 +17,21 @@ Every Linux process starts with **three open file descriptors** wired to your te
 - **`2` (`stderr`)**: Standard error (warnings and failures).
 
 Redirection (`>`, `>>`, `<`) plugs those wires into **files**, while a pipe (`|`) plugs one program's `stdout` directly into the next program's `stdin`.
+
+```diagram
+{
+  "type": "flow",
+  "title": "Standard Streams, Pipes & Redirection Flow",
+  "caption": "Data enters via stdin (FD 0), flows through processes, and splits between stdout (FD 1) pipes/files and stderr (FD 2) error logs.",
+  "nodes": [
+    { "label": "stdin (FD 0)", "sub": "keyboard or < file", "tone": "default" },
+    { "label": "Command 1", "sub": "reads & processes", "tone": "accent" },
+    { "label": "Pipe (|) / tee", "sub": "FD 1 -> next FD 0", "tone": "amber" },
+    { "label": "Output Targets", "sub": "> out.txt / 2> err", "tone": "emerald" }
+  ],
+  "edges": ["reads", "stdout", "writes"]
+}
+```
 
 ```bash
 # Redirect stdout (1) to a file: '>' overwrites, '>>' appends
@@ -55,8 +70,56 @@ ls /etc | grep "\.conf$" | wc -l
 
 Never redirect output back into the **same file** you are currently reading in a pipeline: `cat notes.txt | sort > notes.txt` **empties `notes.txt` to 0 bytes before `cat` even starts reading!** The shell opens `>` targets first. Write to a temp file (`sort notes.txt > notes.sorted && mv notes.sorted notes.txt`) or use `sort -o notes.txt notes.txt`.
 
+## Key Takeaways
+
+- **Three file descriptors:** Every process opens `0` (`stdin`), `1` (`stdout`), and `2` (`stderr`) independently.
+- **Separate or merge streams:** Use `>`/`>>` for `stdout`, `2>` for `stderr`, and `> file 2>&1` (in that order) to capture both together.
+- **Compose with pipes and `tee`:** `|` connects `stdout` to the next `stdin` in memory, while `tee` saves output to a file while still printing it.
+- **Never overwrite your input:** Redirecting back to the file you are reading (`cat f | sort > f`) truncates `f` before `cat` reads it.
+
+## Related Chapters
+
+- [Reading & Inspecting Files](/book/linux/03-reading-inspecting-files)
+- [Searching & Filtering: grep & find](/book/linux/06-search-grep-find)
+- [Text Processing With sed & awk](/book/linux/07-sed-awk-text)
+
 ## Practice
 
 1. Run `ls /etc /nonexistent > out.txt 2> err.txt` and inspect both files to see how `stdout` and `stderr` separated cleanly.
 2. Silence permission-denied noise by running `find /etc -name "*.conf" 2> /dev/null | head -n 10`.
 3. Build a pipeline that lists `/var/log`, filters for `.log` entries, saves them to `logs.txt` with `tee`, and counts the matching lines with `wc -l`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```bash
+ls /etc /nonexistent > out.txt 2> err.txt
+head -n 5 out.txt
+cat err.txt
+```
+
+`out.txt` receives the normal directory listing from `stdout` (FD 1), while `err.txt` captures `ls: cannot access '/nonexistent': No such file or directory` from `stderr` (FD 2).
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```bash
+find /etc -name "*.conf" 2> /dev/null | head -n 10
+```
+
+`2> /dev/null` discards permission-denied errors into the kernel bit-bucket while leaving `stdout` clean for `head -n 10` to print the first 10 `.conf` matches.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```bash
+ls /var/log | grep "\.log$" | tee logs.txt | wc -l
+```
+
+`grep "\.log$"` filters filenames ending in `.log`, `tee logs.txt` writes those matching filenames to disk *and* passes them downstream on `stdout`, and `wc -l` prints the total line count.
+
+</details>

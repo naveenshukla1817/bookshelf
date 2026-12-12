@@ -1,7 +1,7 @@
 ---
 title: "05. Hashing: Maps & Sets"
 order: 5
-readTime: "7 min"
+readTime: "5 min"
 level: "Beginner"
 ---
 
@@ -65,8 +65,77 @@ def group_anagrams(words: list[str]) -> list[list[str]]:
 
 In Python, **mutable** objects like `list` or `dict` cannot be dictionary keys or set elements (`TypeError: unhashable type`). Always convert lists to `tuple` before hashing. Also, `dict` operations are $O(1)$ *average*—adversarial hash collisions can degrade them to $O(n)$ worst case, though Python randomizes string hashes per process to defend against this.
 
+## Key Takeaways
+
+- **Hash tables deliver $O(1)$ average lookups**: `set` and `dict` eliminate linear scans whenever you track seen values or frequency counts.
+- **Check before inserting**: in `two_sum`, testing `complement in seen` before writing `seen[x] = i` prevents pairing an element with itself.
+- **Canonical keys group equivalents**: a 26-element frequency tuple groups anagrams in $O(n \cdot k)$ without $O(k \log k)$ per-word sorting.
+- **Keys must be hashable (immutable)**: convert mutable `list`s to `tuple`s before storing them in sets or dictionaries.
+
+## Related Chapters
+
+- [Prefix Sums & Difference Arrays](/book/dsa/04-prefix-sums) — combining hashmaps with running totals for $O(n)$ subarray counts.
+- [Tries (Prefix Trees)](/book/dsa/15-tries-prefix-trees) — when prefix queries outgrow hash sets.
+- [Java: Collections Framework](/book/java/08-collections) — `HashMap` and `HashSet` equivalents in Java.
+
 ## Practice
 
 1. Write `longest_consecutive(nums)` to find the length of the longest consecutive integer sequence in $O(n)$ time using a `set` (hint: only start counting from numbers where `x - 1` is not in the set).
 2. Implement `top_k_frequent_check(nums, k)` using `Counter` to return all elements appearing at least `k` times.
 3. Given two integer arrays, return their intersection (unique elements present in both) in $O(n + m)$ time.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Put all numbers into a `set`. Only expand upward (`cur += 1`) when `x - 1 not in num_set`, ensuring every number is visited at most twice.
+
+- **Time complexity**: $O(n)$ average
+- **Space complexity**: $O(n)$
+
+```python
+def longest_consecutive(nums: list[int]) -> int:
+    num_set = set(nums)
+    best = 0
+    for x in num_set:
+        if x - 1 not in num_set:
+            cur = x
+            while cur + 1 in num_set:
+                cur += 1
+            best = max(best, cur - x + 1)
+    return best
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+`Counter(nums)` builds all frequencies in a single linear pass, and filtering items with `freq >= k` visits each distinct key once.
+
+- **Time complexity**: $O(n)$
+- **Space complexity**: $O(n)$
+
+```python
+from collections import Counter
+
+def top_k_frequent_check(nums: list[int], k: int) -> list[int]:
+    counts = Counter(nums)
+    return [val for val, freq in counts.items() if freq >= k]
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Convert both lists to sets and take their intersection (`set(a) & set(b)`).
+
+- **Time complexity**: $O(n + m)$ average
+- **Space complexity**: $O(n + m)$
+
+```python
+def intersection(nums1: list[int], nums2: list[int]) -> list[int]:
+    return list(set(nums1) & set(nums2))
+```
+
+</details>

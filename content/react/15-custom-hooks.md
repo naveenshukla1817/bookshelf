@@ -1,7 +1,7 @@
 ---
 title: "15. Custom Hooks"
 order: 15
-readTime: "9 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -83,8 +83,73 @@ export function useMediaQuery(query) {
 
 If your custom hook returns a helper function (e.g. `const reset = () => setValue(initialValue)`) and callers put `reset` in a `useEffect` dependency array, recreating `reset` on every render can cause effect loops. Wrap returned callbacks in `useCallback` when appropriate.
 
+## Key Takeaways
+
+- Custom hooks extract reusable stateful logic (`useLocalStorage`, `useDebounce`, `useMediaQuery`) into functions named `use*`.
+- Each component calling a custom hook gets its own isolated state—custom hooks share *logic*, not state.
+- Follow the Rules of Hooks strictly: call hooks only at the top level of React components or other custom hooks, never inside conditions or loops.
+
+## Related Chapters
+
+- [useEffect & Synchronization](/book/react/10-useeffect-lifecycle)
+- [Performance: memo, useMemo & useCallback](/book/react/16-performance-memoization)
+- [Capstone: Interactive Study Tracker App](/book/react/22-capstone-study-dashboard)
+
 ## Practice
 
 1. Build a search bar using `useDebounce(query, 400)` so an expensive filter or fetch only runs after the user pauses typing.
 2. Persist a user's selected sidebar filter using `useLocalStorage("filter", "all")` and verify it survives a browser refresh.
 3. Use `useMediaQuery("(max-width: 768px)")` to switch a navigation bar between a full horizontal menu and a compact drawer toggle.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Drive the `<input>` immediately from `query` so typing feels responsive, and trigger the search effect from `debouncedQuery`:
+
+```jsx
+function SearchBar({ onSearch }) {
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebounce(query, 400);
+
+  useEffect(() => {
+    onSearch(debouncedQuery);
+  }, [debouncedQuery, onSearch]);
+
+  return <input value={query} onChange={(e) => setQuery(e.target.value)} />;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Swap `useState("all")` for `useLocalStorage("filter", "all")`; the lazy initializer reads `"filter"` on mount and the effect writes updates back:
+
+```jsx
+function Sidebar() {
+  const [filter, setFilter] = useLocalStorage("filter", "all");
+  return (
+    <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+      <option value="all">All</option>
+      <option value="active">Active</option>
+    </select>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Conditionally render either the mobile drawer toggle or desktop links based on the reactive `isMobile` boolean:
+
+```jsx
+function Navbar() {
+  const isMobile = useMediaQuery("(max-width: 768px)");
+  return isMobile ? <button>Menu</button> : <nav>Home | Docs | Pricing</nav>;
+}
+```
+
+</details>

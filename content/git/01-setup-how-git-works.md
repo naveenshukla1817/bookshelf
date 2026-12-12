@@ -1,7 +1,7 @@
 ---
 title: "01. Setup, Config & How Git Works"
 order: 1
-readTime: "7 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -59,8 +59,67 @@ git cat-file -p HEAD      # prints tree hash, parent, author, and message
 
 If you forget `user.name` or `user.email`, Git either refuses to commit or stamps your OS username (`laptop@DESKTOP-XYZ.local`). Worse, pushing commits with a personal email to a corporate repo (or vice versa) pollutes history. Override identity per repository anytime using `git config user.email "work@company.com"` without `--global`.
 
+## Key Takeaways
+
+- Git stores **immutable snapshots** of your project using content-addressed SHA-1 hashes inside `.git/objects/` rather than incremental line diffs.
+- Configuration cascades across three scopes—`--system`, `--global` (`~/.gitconfig`), and `--local` (`.git/config`)—with local repo settings overriding global defaults.
+- Every snapshot is built from four object primitives: **blobs** (file bytes), **trees** (directory mappings), **commits** (snapshots + metadata), and **tags** (named release pointers).
+- Setting `user.name`, `user.email`, and `init.defaultBranch main` before your first commit prevents malformed author metadata.
+
+## Related Chapters
+
+- [02. Initializing & First Commits](/book/git/02-init-staging-commits)
+- [03. Inspecting History & Diffs](/book/git/03-history-diffs-blame)
+- [01. Terminal & Filesystem (Linux)](/book/linux/01-terminal-filesystem)
+
 ## Practice
 
 1. Run `git --version` and configure your global `user.name`, `user.email`, and `init.defaultBranch main`.
 2. Inspect `git config --list --show-origin` and locate the exact file on disk where your global config is saved.
 3. Initialize a temporary folder with `git init` and list the contents of `.git/` (`ls -la .git` or `Get-ChildItem -Force .git`) to see `HEAD`, `objects/`, and `refs/`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Check your installed Git version first, then write the three global settings to `~/.gitconfig`:
+
+```bash
+git --version
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Passing `--show-origin` prefixes each setting with the exact file path where it is defined:
+
+```bash
+git config --list --show-origin
+# Example output:
+# file:/home/asha/.gitconfig    user.name=Asha Patel
+# file:/home/asha/.gitconfig    user.email=asha@example.com
+# file:/home/asha/.gitconfig    init.defaultbranch=main
+```
+
+Look for the `file:` path next to `user.name`—that is your active global configuration file (`~/.gitconfig` on macOS/Linux or `C:\Users\<Name>\.gitconfig` on Windows).
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Creating a throwaway repo reveals the internal structure Git initializes for every project:
+
+```bash
+mkdir git-lab && cd git-lab
+git init
+ls -la .git
+```
+
+You will see `HEAD` (pointing to `refs/heads/main`), `config` (local repo settings), `objects/` (where blobs, trees, and commits are stored), `refs/` (branch and tag pointers), and `hooks/`.
+
+</details>

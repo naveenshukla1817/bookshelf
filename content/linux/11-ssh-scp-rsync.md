@@ -1,7 +1,7 @@
 ---
 title: "11. SSH, SCP & rsync"
 order: 11
-readTime: "10 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -60,8 +60,70 @@ In `rsync`, a trailing slash on the source completely changes what gets copied:
 
 And **always run `rsync` with `-n` (dry run) before using `--delete`**, because a typo in the destination path can wipe unrelated remote files immediately.
 
+## Key Takeaways
+
+- **Key-based authentication:** Use `ssh-keygen -t ed25519` and keep your private key at `chmod 600`, sharing only `.pub` in `~/.ssh/authorized_keys`.
+- **Use `~/.ssh/config`:** Define `Host`, `HostName`, `User`, `Port`, and `IdentityFile` aliases so `ssh prod-web` connects cleanly without memorized flags.
+- **Sync deltas with `rsync`:** Unlike `scp`, `rsync -avz` transfers only changed bytes/files, cutting deploy and backup times dramatically.
+- **Guard `--delete` and slashes:** A trailing `/` on the source copies directory *contents*, and always dry-run with `-n` before using `--delete`.
+
+## Related Chapters
+
+- [Users, Groups & Permissions](/book/linux/04-users-permissions)
+- [Networking & Port Diagnostics](/book/linux/10-networking-ports-diagnostics)
+- [Server Security & Hardening](/book/linux/19-server-security-hardening)
+
 ## Practice
 
 1. Inspect `~/.ssh/` with `ls -la ~/.ssh` and verify that any private key files have `600` (`-rw-------`) permissions.
 2. Create a sample `~/.ssh/config` block for a host alias `staging` and test how `ssh -G staging` prints the resolved configuration without even connecting.
 3. Practice `rsync` locally between two directories (`~/src_demo/` and `~/dst_demo/`): run a dry run (`rsync -avzn --delete`), inspect the output, and then run the real sync.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```bash
+ls -la ~/.ssh
+# Fix permissions if needed:
+# chmod 700 ~/.ssh && chmod 600 ~/.ssh/id_ed25519
+```
+
+OpenSSH refuses to use a private key if group or other users have read/write permissions. Checking `ls -la ~/.ssh` confirms `id_ed25519` shows `-rw-------` (`600`) while `id_ed25519.pub` can safely be `644`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```bash
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+cat <<'EOF' >> ~/.ssh/config
+Host staging
+    HostName 198.51.100.20
+    User deploy
+    Port 2222
+    IdentityFile ~/.ssh/id_ed25519
+EOF
+chmod 600 ~/.ssh/config
+ssh -G staging | grep -E "^(hostname|user|port|identityfile) "
+```
+
+`ssh -G staging` evaluates `~/.ssh/config` locally and prints the resolved `hostname`, `user`, `port`, and `identityfile` without initiating any network connection.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```bash
+mkdir -p ~/src_demo ~/dst_demo
+printf "v1\n" > ~/src_demo/app.conf
+touch ~/dst_demo/stale.tmp
+rsync -avzn --delete ~/src_demo/ ~/dst_demo/   # Dry run first
+rsync -avz  --delete ~/src_demo/ ~/dst_demo/   # Real sync
+ls -la ~/dst_demo/
+```
+
+The dry run (`-n`) previews copying `app.conf` and `deleting stale.tmp` without modifying disk; removing `-n` executes the sync so `~/dst_demo/` mirrors `~/src_demo/` cleanly.
+
+</details>

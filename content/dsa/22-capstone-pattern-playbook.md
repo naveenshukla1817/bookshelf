@@ -1,7 +1,7 @@
 ---
 title: "22. Capstone: DSA Pattern Recognition Playbook"
 order: 22
-readTime: "9 min"
+readTime: "6 min"
 level: "Advanced"
 ---
 
@@ -75,8 +75,99 @@ def ladder_length(begin_word: str, end_word: str, word_list: list[str]) -> int:
 
 Jumping straight into code without checking constraints wastes 20 minutes implementing an $O(n^2)$ solution when $n = 10^5$ requires $O(n \log n)$. Always spend 60 seconds estimating $n$, naming the bottleneck, and testing a tiny edge case (`[]`, 1 element, duplicates, negative numbers) on paper first.
 
+## Key Takeaways
+
+- **Read constraints before coding**: $n \le 20$ points to backtracking/bitmasking, $n \le 10^3$ allows $O(n^2)$ 2D DP, and $n \le 10^5$ requires $O(n \log n)$ or $O(n)$.
+- **Problem phrasing maps to data structures**: *"sorted"* $\to$ Two Pointers/Binary Search, *"top K"* $\to$ Heap, *"dependencies"* $\to$ Topological Sort, *"shortest unweighted"* $\to$ BFS.
+- **Precompute smartly to avoid quadratic traps**: wildcard buckets (`"h*t"`) in Word Ladder cut graph construction from $O(N^2 \cdot L)$ to $O(N \cdot L^2)$.
+- **Dry-run tiny edge cases first**: test empty inputs, single items, duplicates, and negative numbers before typing.
+
+## Related Chapters
+
+- [Big-O & Complexity Analysis](/book/dsa/01-big-o-complexity) — translating constraint limits into safe complexity budgets.
+- [Graphs: Representations & BFS/DFS](/book/dsa/16-graphs-bfs-dfs) — the BFS backbone behind Word Ladder.
+- [Dynamic Programming II: 2D Grids & Strings](/book/dsa/21-dp-2d-strings) — recognizing multi-dimensional optimization problems.
+
 ## Practice
 
 1. Diagnose and solve **Course Schedule with Durations** (or **Parallel Courses**): combine Kahn's Topological Sort with 1D DP (`dist[v] = max(dist[v], dist[u] + time[v])`) to find the minimum time to finish all courses.
 2. Given `n <= 10^5` servers and latency-weighted links plus blocked nodes, choose and implement the right shortest-path algorithm from Chapters 16–18.
 3. Take any 3 unseen problems, write down their input constraint $n$, target Big-O, and chosen pattern *before* writing a single line of Python, then verify your runtime.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+With $n$ courses and prerequisite edges (a DAG), compute earliest completion times in topological order using Kahn's algorithm. Initialize `finish[i] = time[i]` for `indeg[i] == 0` (or all nodes) and propagate `finish[v] = max(finish[v], finish[u] + time[v])`.
+
+- **Time complexity**: $O(V + E)$
+- **Space complexity**: $O(V + E)$
+
+```python
+from collections import deque
+
+def minimum_time(n: int, relations: list[list[int]], time: list[int]) -> int:
+    adj: list[list[int]] = [[] for _ in range(n)]
+    indeg = [0] * n
+    for pre, nxt in relations:
+        adj[pre - 1].append(nxt - 1)
+        indeg[nxt - 1] += 1
+
+    finish = time[:]
+    q = deque(i for i in range(n) if indeg[i] == 0)
+    while q:
+        u = q.popleft()
+        for v in adj[u]:
+            finish[v] = max(finish[v], finish[u] + time[v])
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return max(finish)
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Since $n \le 10^5$ (too large for $O(V \cdot E)$ Bellman-Ford or $O(V^3)$ Floyd-Warshall) and latencies are non-negative, **Dijkstra's Algorithm** with a min-heap is the right choice. Simply skip or avoid pushing any node in `blocked`.
+
+- **Time complexity**: $O((V + E) \log V)$
+- **Space complexity**: $O(V + E)$
+
+```python
+import heapq
+
+def shortest_unblocked(n: int, edges: list[tuple[int, int, int]], src: int, dst: int, blocked: set[int]) -> int:
+    if src in blocked or dst in blocked:
+        return -1
+    adj: list[list[tuple[int, int]]] = [[] for _ in range(n)]
+    for u, v, w in edges:
+        if u not in blocked and v not in blocked:
+            adj[u].append((v, w))
+    dist = [float("inf")] * n
+    dist[src] = 0
+    pq = [(0, src)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if u == dst:
+            return int(d)
+        if d > dist[u]:
+            continue
+        for v, w in adj[u]:
+            if d + w < dist[v]:
+                dist[v] = d + w
+                heapq.heappush(pq, (dist[v], v))
+    return -1
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Use this 3-step pre-coding checklist on any 3 problems:
+1. **Constraints $\to$ Target Big-O**: e.g., `n <= 10^5` forbids $O(n^2)$ nested loops and targets $O(n)$ or $O(n \log n)$.
+2. **Keywords $\to$ Pattern**: *"subarray sum with negatives"* $\to$ Prefix Sum + Hashmap ($O(n)$); *"minimum capacity"* $\to$ Binary Search on Answer ($O(n \log R)$); *"next greater"* $\to$ Monotonic Stack ($O(n)$).
+3. **Edge-Case Check**: verify `[]`, single-element input, duplicates, and disconnected components before writing code.
+
+</details>

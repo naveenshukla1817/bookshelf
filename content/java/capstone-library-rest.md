@@ -1,7 +1,7 @@
 ---
 title: "30. Capstone: Library Management REST App"
 order: 30
-readTime: "14 min"
+readTime: "6 min"
 level: "Advanced"
 ---
 
@@ -118,8 +118,96 @@ class LibraryServiceTest {
 
 Calling `if (store.get(isbn).available()) store.put(...)` allows two concurrent borrowers to both check out the same book! Using `store.compute(...)` keeps check-and-update atomic. Also add a `@RestControllerAdvice` handler to map `NoSuchElementException` to HTTP `404` instead of `500`.
 
+## Key Takeaways
+
+- Layered architecture (`Controller -> Service -> Store`) keeps HTTP routing cleanly separated from domain rules and unit-testable without booting a web server.
+- Java `record` types provide immutable payloads with built-in equality and Jackson JSON serialization.
+- `ConcurrentHashMap.compute(...)` executes check-and-update transitions atomically so concurrent requests cannot double-borrow the same book.
+- Pairing `@RestControllerAdvice` with JUnit 5 service tests ensures clear HTTP status codes (`404`, `409`) and reliable invariants.
+
+## Related Chapters
+
+- [28. Spring Boot Intro](/book/java/spring-boot-intro)
+- [26. Build & Testing: Maven, JUnit & Mockito](/book/java/build-testing-junit-mockito)
+- [04. Building Your First Server (REST APIs)](/book/rest-apis/04-building-first-server)
+
 ## Practice
 
 1. Add a `returnBook(String isbn)` method to `LibraryService` and a `POST /api/books/{isbn}/return` endpoint in `BookController`.
 2. Add `@RestControllerAdvice` mapping `NoSuchElementException -> 404` and `IllegalStateException -> 409 Conflict`.
 3. Write 3 JUnit 5 tests covering duplicate ISBN rejection, case-insensitive author search, and returning a borrowed book.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Use atomic `store.compute(...)` in `LibraryService` and expose it in `BookController`:
+
+```java
+// In LibraryService:
+public Book returnBook(String isbn) {
+    return store.compute(isbn, (k, existing) -> {
+        if (existing == null) throw new NoSuchElementException("Book not found: " + isbn);
+        if (existing.available()) throw new IllegalStateException("Book was not borrowed: " + isbn);
+        return existing.withAvailable(true);
+    });
+}
+
+// In BookController:
+@PostMapping("/{isbn}/return")
+public Book returnBook(@PathVariable String isbn) {
+    return service.returnBook(isbn);
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```java
+@RestControllerAdvice
+public class ApiExceptionHandler {
+    @ExceptionHandler(NoSuchElementException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> handleNotFound(NoSuchElementException ex) {
+        return Map.of("error", ex.getMessage());
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, String> handleConflict(IllegalStateException ex) {
+        return Map.of("error", ex.getMessage());
+    }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```java
+class LibraryServiceTest {
+    @Test void rejectsDuplicateIsbn() {
+        var s = new LibraryService();
+        var b = new Book("111", "Clean Code", "Robert Martin", true);
+        s.addBook(b);
+        assertThrows(IllegalArgumentException.class, () -> s.addBook(b));
+    }
+
+    @Test void searchesAuthorCaseInsensitively() {
+        var s = new LibraryService();
+        s.addBook(new Book("111", "Effective Java", "Joshua Bloch", true));
+        assertEquals(1, s.searchByAuthor("BLOCH").size());
+    }
+
+    @Test void returnsBorrowedBook() {
+        var s = new LibraryService();
+        s.addBook(new Book("111", "Java", "Asha", true));
+        s.borrow("111");
+        assertTrue(s.returnBook("111").available());
+    }
+}
+```
+
+</details>

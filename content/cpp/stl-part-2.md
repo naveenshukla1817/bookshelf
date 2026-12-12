@@ -1,7 +1,7 @@
 ---
 title: "16. STL Part 2: Adapters, Tuples & Algorithms"
 order: 16
-readTime: "12 min"
+readTime: "5 min"
 level: "Intermediate"
 ---
 
@@ -65,6 +65,21 @@ int main() {
 
 ## Iterator Categories Explained
 
+```diagram
+{
+  "type": "flow",
+  "title": "STL Iterators & Algorithms Pipeline",
+  "caption": "Iterators decouple containers from <algorithm>: an algorithm checks the container's iterator category at compile time so one generic function works across many containers.",
+  "nodes": [
+    { "label": "Container", "sub": "vector / deque / set", "tone": "default" },
+    { "label": "Iterators", "sub": ".begin() to .end()", "tone": "accent" },
+    { "label": "Iterator Category", "sub": "RandomAccess / Bidir", "tone": "amber" },
+    { "label": "<algorithm>", "sub": "sort, find_if, copy", "tone": "emerald" }
+  ],
+  "edges": ["exposes", "checks tag", "decoupled"]
+}
+```
+
 - **Input / Output**: single-pass read/write (`istream_iterator`).
 - **Forward**: multi-pass forward (`std::forward_list`, `unordered_map`).
 - **Bidirectional**: `--it` and `++it` (`std::list`, `std::set`, `std::map`).
@@ -74,8 +89,77 @@ int main() {
 
 `std::stack::top()`, `std::queue::front()`, and `std::priority_queue::top()` do **not** throw when empty—they cause Undefined Behavior! Always check `if (!q.empty())` first, and remember `.pop()` returns `void`.
 
+## Key Takeaways
+
+- Iterators decouple containers from `<algorithm>`, letting algorithms like `std::find_if` and `std::transform` work uniformly across container types.
+- `std::sort` requires Random Access iterators (`std::vector`, `std::deque`, `std::array`); bidirectional containers like `std::list` provide their own `.sort()` method.
+- Container adapters (`stack`, `queue`, `priority_queue`) wrap `deque` or `vector` to enforce LIFO, FIFO, or heap ordering.
+- Always verify `!adapter.empty()` before calling `.top()` or `.front()`, because accessing an empty adapter is Undefined Behavior.
+
+## Related Chapters
+
+- [15. STL Containers](/book/cpp/08-stl-containers)
+- [14. Lambdas & Callables](/book/cpp/lambdas-callables)
+- [DSA: Sorting Algorithms](/book/dsa/11-sorting-algorithms)
+
 ## Practice
 
 1. Use a `std::priority_queue<int, std::vector<int>, std::greater<int>>` to build a **min-heap** and pop elements in ascending order.
 2. Write a function returning `std::tuple<int, int, double>` (min, max, avg) for a `std::vector<int>` and unpack it with `auto [mn, mx, avg] = ...`.
 3. Use `std::partition` to move all negative numbers to the front of a `std::vector<int>`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```cpp
+#include <functional>
+#include <iostream>
+#include <queue>
+#include <vector>
+
+int main() {
+    std::priority_queue<int, std::vector<int>, std::greater<int>> min_pq;
+    for (int x : {40, 10, 30, 20}) min_pq.push(x);
+    while (!min_pq.empty()) {
+        std::cout << min_pq.top() << " ";  // 10 20 30 40
+        min_pq.pop();
+    }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```cpp
+#include <algorithm>
+#include <numeric>
+#include <tuple>
+#include <vector>
+
+std::tuple<int, int, double> stats(const std::vector<int> &v) {
+    auto [mn, mx] = std::minmax_element(v.begin(), v.end());
+    double avg = std::accumulate(v.begin(), v.end(), 0.0) / static_cast<double>(v.size());
+    return {*mn, *mx, avg};
+}
+// Unpack with: auto [mn, mx, avg] = stats(nums);
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```cpp
+#include <algorithm>
+#include <vector>
+
+void negatives_first(std::vector<int> &nums) {
+    std::partition(nums.begin(), nums.end(), [](int x) { return x < 0; });
+}
+```
+
+`std::partition` runs in $O(n)$ time and places every element satisfying `x < 0` before all non-negative elements.
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "23. Responsive Part 2: Interaction & Print"
 order: 23
-readTime: "9 min"
+readTime: "3 min"
 level: "Advanced"
 ---
 
@@ -86,8 +86,67 @@ Just as `vw` scales relative to the browser window, **`1cqi`** equals 1% of the 
 
 Putting critical links inside a `:hover`-only dropdown traps touch users—tapping opens the menu, and tapping again navigates away or leaves hover stuck! Gate hover-only reveals behind `@media (hover: hover)` and keep touch actions visible or click-toggled.
 
+## Key Takeaways
+
+- Use interaction media queries (`@media (hover: hover)` and `@media (pointer: coarse)`) instead of guessing touch vs. mouse from screen width.
+- Container query units (`cqi`, `cqw`) scale component typography smoothly relative to the component's own container width rather than the viewport.
+- `@media print` strips navigation chrome, switches to high-contrast black-on-white ink, prints link URLs, and protects blocks with `break-inside: avoid`.
+- Never trap essential navigation or actions inside `:hover`-only states on touchscreens.
+
+## Related Chapters
+
+- [Responsive Design](/book/css/03-responsive-design)
+- [Modern CSS](/book/css/modern-css)
+- [Units & Sizing](/book/css/units-sizing)
+
 ## Practice
 
 1. Wrap a card's hover-only `"Quick Edit"` button inside `@media (hover: hover) and (pointer: fine)` so touch users always see it.
 2. Add a `@media print` stylesheet that hides navigation, switches to black-on-white text, and prevents tables from splitting mid-row with `break-inside: avoid`.
 3. Size a card heading with `clamp(1.1rem, 5cqi, 2rem)` inside a `container-type: inline-size` wrapper and resize the wrapper directly.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Keep `.quick-edit` visible by default for touch and coarse-pointer devices, and hide-until-hover only when a true mouse pointer is present:
+
+```css
+.quick-edit { opacity: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .quick-edit { opacity: 0; transition: opacity 150ms ease; }
+  .card:hover .quick-edit,
+  .card:focus-within .quick-edit { opacity: 1; }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Use `@media print` to optimize ink and pagination across printed or PDF pages:
+
+```css
+@media print {
+  nav, .sidebar, .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  table, tr, pre { break-inside: avoid; }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Define `container-type: inline-size` on the outer slot so `5cqi` resolves to 5% of that slot's inline width:
+
+```css
+.widget-slot { container-type: inline-size; resize: horizontal; overflow: auto; }
+.widget-slot h2 { font-size: clamp(1.1rem, 5cqi, 2rem); }
+```
+
+Dragging the resize handle on `.widget-slot` scales `<h2>` smoothly between `1.1rem` and `2rem` without changing the browser window size.
+
+</details>

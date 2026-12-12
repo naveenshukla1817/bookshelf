@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, X } from "lucide-react";
 import type { Book } from "@/lib/books";
@@ -227,13 +228,13 @@ export function BookSpine({
             aria-label={`Open ${book.title}`}
             className="block h-full w-full"
           >
-            <img
+            <Image
               src={book.cover}
               alt={`${book.title} cover`}
               width={440}
               height={660}
-              loading="eager"
-              decoding="sync"
+              sizes="216px"
+              priority
               className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
             />
             <span className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-[linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.18)_45%,transparent)]" />

@@ -1,7 +1,7 @@
 ---
 title: "19. Browser Storage & Web APIs"
 order: 19
-readTime: "10 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -62,8 +62,91 @@ document.querySelectorAll(".reveal-card").forEach((el) => observer.observe(el));
 
 `localStorage` is synchronous, limited (~5 MB), and can throw `QuotaExceededError` or `SecurityError` in strict privacy contexts. Always wrap reads/writes in `try / catch`.
 
+## Key Takeaways
+
+- `localStorage` only stores strings—always serialize with `JSON.stringify` and guard `JSON.parse` and `setItem` inside `try / catch`.
+- Use `URL` and `URLSearchParams` to parse, read, and update query strings cleanly with automatic encoding.
+- Prefer `IntersectionObserver` over `scroll` event listeners for viewport visibility checks and lazy-loading without main-thread jank.
+
+## Related Chapters
+
+- [Browser APIs Part 2](/book/javascript/browser-apis-part-2)
+- [Error Handling & Debugging](/book/javascript/05-error-handling-debugging)
+- [HTML Browser APIs](/book/html/12-browser-apis)
+
 ## Practice
 
 1. Build a reading-progress helper with `saveChapter(book, slug)` and `getCompleted(book)` backed by `localStorage`.
 2. Parse `"?q=async%20await&level=intermediate"` using `URLSearchParams`, read `q`, and update `level` to `"advanced"`.
 3. Use `IntersectionObserver` to log `"Entered view"` when a footer element scrolls 50% into the viewport.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```javascript
+const KEY = "reading_progress";
+
+export function getCompleted(book) {
+  try {
+    const all = JSON.parse(localStorage.getItem(KEY) || "{}");
+    return all[book] ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveChapter(book, slug) {
+  try {
+    const all = JSON.parse(localStorage.getItem(KEY) || "{}");
+    const list = new Set(all[book] ?? []);
+    list.add(slug);
+    all[book] = [...list];
+    localStorage.setItem(KEY, JSON.stringify(all));
+  } catch (err) {
+    console.warn("Could not save progress:", err);
+  }
+}
+```
+
+Wrapping both read and write in `try / catch` handles corrupt JSON and `QuotaExceededError`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```javascript
+const params = new URLSearchParams("?q=async%20await&level=intermediate");
+console.log(params.get("q")); // "async await"
+
+params.set("level", "advanced");
+console.log(params.toString()); // "q=async+await&level=advanced"
+```
+
+`URLSearchParams` automatically decodes `%20` when reading and encodes updated values on output.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```javascript
+const footer = document.querySelector("footer");
+
+const observer = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        console.log("Entered view");
+      }
+    }
+  },
+  { threshold: 0.5 }
+);
+
+if (footer) observer.observe(footer);
+```
+
+Setting `threshold: 0.5` triggers the callback once at least 50% of `footer` is visible inside the viewport.
+
+</details>

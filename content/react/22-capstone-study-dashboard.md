@@ -1,7 +1,7 @@
 ---
 title: "22. Capstone: Interactive Study Tracker App"
 order: 22
-readTime: "12 min"
+readTime: "8 min"
 level: "Advanced"
 ---
 
@@ -181,8 +181,72 @@ it("adds, toggles, and filters study topics", async () => {
 
 Because `StudyProvider` persists to `localStorage`, state from test #1 will leak into test #2 unless you call `localStorage.clear()` inside `beforeEach` (or pass a unique `storageKey` per test). Keep side-effect boundaries clean in your test setup!
 
+## Key Takeaways
+
+- Combining `useReducer` with split `StateContext` and `DispatchContext` scales state transitions cleanly without prop drilling or wasted re-renders.
+- Custom hooks (`useDebounce`) and pure derived filtering (`visibleTopics`) keep UI components concise and free of duplicate state.
+- Behavioral tests with RTL and `userEvent` verify real user flows end-to-end while isolating `localStorage` between test runs.
+
+## Related Chapters
+
+- [useReducer for Complex State](/book/react/13-usereducer-complex-state)
+- [Context API & Avoiding Prop Drilling](/book/react/14-context-api)
+- [Testing React Components](/book/react/21-testing-react)
+
 ## Practice
 
 1. Add an `"Edit"` mode to each topic row that dispatches an `"EDITED"` action with `id` and `topic` while staying keyboard-accessible.
 2. Wrap `<StudyDashboard />` in an `<ErrorBoundary>` and add a `"Clear Completed"` button backed by a new reducer case.
 3. Write two more RTL tests verifying `"Search topics"` filtering (using `findByText` or `waitFor` for the debounce) and topic deletion.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Add an `"EDITED"` case to `studyReducer` and track the currently edited row's `editingId` + `editDraft` locally in the row component:
+
+```jsx
+case "EDITED":
+  return state.map((t) =>
+    t.id === action.id ? { ...t, topic: action.topic } : t
+  );
+```
+
+Render an accessible `<form>` with `<input aria-label="Edit topic" />` when editing so pressing `Enter` saves and dispatching `"EDITED"` updates the list cleanly.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Add `"CLEAR_COMPLETED"` to `studyReducer` (`return state.filter((t) => !t.done);`), dispatch it from a `<button type="button">` in `<StudyDashboard />`, and render `<ErrorBoundary><StudyProvider><StudyDashboard /></StudyProvider></ErrorBoundary>` at the app root.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Because `useDebounce` delays search updates by 200ms, use `waitFor` (or `vi.useFakeTimers()`) after typing into `"Search topics"`, and assert deleted topics disappear with `queryByText`:
+
+```jsx
+it("filters by search and deletes topics", async () => {
+  localStorage.clear();
+  const user = userEvent.setup();
+  render(<StudyProvider><StudyDashboard /></StudyProvider>);
+
+  await user.type(screen.getByLabelText(/new topic/i), "Reducers");
+  await user.click(screen.getByRole("button", { name: /add topic/i }));
+  await user.type(screen.getByLabelText(/new topic/i), "Portals");
+  await user.click(screen.getByRole("button", { name: /add topic/i }));
+
+  await user.type(screen.getByLabelText(/search topics/i), "Portal");
+  await waitFor(() => {
+    expect(screen.queryByText("Reducers")).toBeNull();
+  });
+  expect(screen.getByText("Portals")).toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: /delete/i }));
+  expect(screen.queryByText("Portals")).toBeNull();
+});
+```
+
+</details>

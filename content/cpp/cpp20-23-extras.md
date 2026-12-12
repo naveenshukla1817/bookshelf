@@ -1,7 +1,7 @@
 ---
 title: "25. C++20/23 Extras"
 order: 25
-readTime: "12 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -66,8 +66,80 @@ int main() {
 1. C++20 modules and C++23 `<print>` / `std::generator` require recent toolchains (GCC 14+, Clang 18+, MSVC 19.37+) with `-std=c++23`.
 2. If you write a **custom** `operator<=>` body instead of `= default`, C++ does *not* auto-generate `==` and `!=`—you must define `operator==` explicitly too!
 
+## Key Takeaways
+
+- Defaulting `auto operator<=>(const T&) const = default;` in C++20 automatically generates all six comparison operators (`==`, `!=`, `<`, `<=`, `>`, `>=`).
+- If you write a custom `operator<=>` body, remember to also define `operator==` explicitly.
+- C++20 modules (`export module` / `import`) eliminate textual `#include` copy-pasting and macro leakage across translation units.
+- C++23 `<print>` (`std::println`) provides Python-like type-safe formatting without `<iostream>` manipulator verbosity.
+
+## Related Chapters
+
+- [22. Multithreading & C++20 Features](/book/cpp/12-concurrency-cpp20)
+- [18. Modern C++ Features](/book/cpp/10-modern-cpp)
+- [08. Namespaces, Headers & Multi-File Projects](/book/cpp/namespaces-headers-cmake)
+
 ## Practice
 
 1. Create a `PlayerScore` struct (`int points; std::string name;`) with `auto operator<=>(const PlayerScore &) const = default;` and sort a `std::vector<PlayerScore>`.
 2. Test `std::println` (or `std::format` if on C++20) to print a formatted table of 3 items.
 3. Experiment with compiling a small `export module` file on your compiler (`g++ -std=c++20 -fmodules-ts` or `clang++`).
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```cpp
+#include <algorithm>
+#include <compare>
+#include <string>
+#include <vector>
+
+struct PlayerScore {
+    int points;
+    std::string name;
+    auto operator<=>(const PlayerScore &) const = default;
+};
+
+int main() {
+    std::vector<PlayerScore> board = {{100, "Zed"}, {250, "Ada"}, {100, "Bob"}};
+    std::sort(board.begin(), board.end());  // sorts by points, then name!
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```cpp
+#include <format>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::pair<std::string, double>> items = {
+        {"Book", 19.5}, {"Pen", 2.25}, {"Lamp", 34.0}
+    };
+    for (const auto &[name, price] : items) {
+        std::cout << std::format("{:<10} ${:>6.2f}\n", name, price);
+    }
+}
+```
+
+On C++23 toolchains with `<print>`, replace `std::cout << std::format(...)` with `std::println("{:<10} ${:>6.2f}", name, price);`.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```bash
+# GCC modules example:
+g++ -std=c++20 -fmodules-ts -x c++ -c math_mod.cppm -o math_mod.o
+g++ -std=c++20 -fmodules-ts main.cpp math_mod.o -o app
+```
+
+The compiler writes a Compiled Module Interface (`.gcm` / `.pcm`) during the first step so `import math_mod;` loads pre-parsed declarations without textual header inclusion.
+
+</details>

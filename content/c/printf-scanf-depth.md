@@ -1,7 +1,7 @@
 ---
 title: "04. printf & scanf in Depth"
 order: 4
-readTime: "10 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -65,8 +65,76 @@ if (scanf("%d %c", &age, &grade) == 2) {
 
 `printf` promotes `float` to `double`, so `%f` works for both. `scanf` takes **pointers** and cannot promote! Passing `&my_double` with `%f` corrupts memory—use `%f` for `float *` and **`%lf`** for `double *`.
 
+## Key Takeaways
+
+- Format strings act as strict type contracts: passing a mismatched pointer or value to `printf`/`scanf` causes undefined behavior.
+- Use width and precision modifiers (`%-10s`, `%05d`, `%7.2f`) for clean tabular formatting.
+- Unsigned arithmetic wraps modulo $2^N$ reliably, while signed overflow is undefined; inspect `<limits.h>` for platform bounds.
+- In `scanf`, always check the returned match count, bound `%s` widths, put a leading space in `" %c"` to skip whitespace, and use `%lf` for `double *`.
+
+## Related Chapters
+
+- [Variables, Types & Operators](/book/c/02-variables-types)
+- [Arrays & Strings](/book/c/05-arrays-strings)
+- [File Input & Output](/book/c/09-file-io)
+
 ## Practice
 
 1. Print a 3-row receipt table using `printf` with left-aligned item names (`%-12s`), zero-padded IDs (`%04d`), and 2-decimal prices (`%7.2f`).
 2. Print `CHAR_MIN`, `CHAR_MAX`, `INT_MIN`, `INT_MAX`, and `ULLONG_MAX` from `<limits.h>`.
 3. Write a loop that reads an integer with `scanf("%d", &n)` and clears invalid non-numeric input from `stdin` using `while (getchar() != '\n')`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    printf("%-12s | %04d | %7.2f\n", "Notebook", 12, 4.50);
+    printf("%-12s | %04d | %7.2f\n", "Keyboard", 7, 49.99);
+    printf("%-12s | %04d | %7.2f\n", "USB Cable", 104, 8.25);
+    return 0;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```c
+#include <stdio.h>
+#include <limits.h>
+
+int main(void) {
+    printf("CHAR_MIN = %d, CHAR_MAX = %d\n", CHAR_MIN, CHAR_MAX);
+    printf("INT_MIN  = %d, INT_MAX  = %d\n", INT_MIN, INT_MAX);
+    printf("ULLONG_MAX = %llu\n", ULLONG_MAX);
+    return 0;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int n = 0;
+    while (1) {
+        printf("Enter an integer: ");
+        if (scanf("%d", &n) == 1) break;
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF) {}
+        puts("Invalid input, try again.");
+    }
+    printf("Accepted: %d\n", n);
+    return 0;
+}
+```
+
+</details>

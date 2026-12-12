@@ -1,7 +1,7 @@
 ---
 title: "14. Lambdas & Callables"
 order: 14
-readTime: "11 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -69,8 +69,79 @@ int main() {
 
 Never return a lambda that captures local variables by `[&]` (or `[this]` if the object may be destroyed) to run later—like in a callback queue or thread! When the function exits, those references point to dead stack frames. Prefer explicit value captures `[x]` or init-captures.
 
+## Key Takeaways
+
+- Every lambda compiles into an anonymous functor struct whose member fields hold the captured variables.
+- Prefer explicit captures (`[x, &y]`) or C++14 init-captures (`[ptr = std::move(p)]`) over blanket `[&]` captures to prevent dangling references when lambdas outlive their scope.
+- Stateless lambdas (`[]`) have zero state and can convert directly to C function pointers.
+- Use `std::function<R(Args...)>` when storing heterogeneous callables (lambdas, functors, free functions) in containers or non-template interfaces.
+
+## Related Chapters
+
+- [18. Modern C++ Features](/book/cpp/10-modern-cpp)
+- [16. STL Part 2: Adapters, Tuples & Algorithms](/book/cpp/stl-part-2)
+- [21. Threads Basics](/book/cpp/threads-basics)
+
 ## Practice
 
 1. Write a lambda with `[=]` and `mutable` to act as a stateful counter, and verify the outer variable stays unchanged.
 2. Sort a `std::vector<std::string>` by string length using `std::sort` and a stateless lambda `[]`.
 3. Store three different callables (a free function, a functor struct, and a lambda) inside a `std::vector<std::function<void()>>` and invoke them in a loop.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```cpp
+#include <iostream>
+
+int main() {
+    int count = 0;
+    auto next = [count]() mutable { return ++count; };
+    std::cout << next() << " " << next() << "\n";  // 1 2
+    std::cout << "Outer: " << count << "\n";       // 0 (unchanged!)
+}
+```
+
+`mutable` allows the lambda's internal copy of `count` to be modified without affecting the outer `count`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```cpp
+#include <algorithm>
+#include <string>
+#include <vector>
+
+void sort_by_len(std::vector<std::string> &words) {
+    std::sort(words.begin(), words.end(), [](const std::string &a, const std::string &b) {
+        return a.size() < b.size();
+    });
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```cpp
+#include <functional>
+#include <iostream>
+#include <vector>
+
+void free_fn() { std::cout << "Free function\n"; }
+struct Functor { void operator()() const { std::cout << "Functor\n"; } };
+
+int main() {
+    std::vector<std::function<void()>> tasks = {
+        free_fn,
+        Functor{},
+        []() { std::cout << "Lambda\n"; }
+    };
+    for (const auto &fn : tasks) fn();
+}
+```
+
+</details>

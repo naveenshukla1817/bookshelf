@@ -1,7 +1,7 @@
 ---
 title: "13. Advanced Forms & Validation"
 order: 13
-readTime: "9 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -62,8 +62,86 @@ When a form includes `<input type="file" accept="image/png,image/jpeg" multiple 
 
 Inside a `<form>`, a bare `<button>Cancel</button>` defaults to `type="submit"`! Always write `<button type="button">` for non-submitting buttons so clicking "Cancel" or "Show Password" doesn't accidentally submit the form.
 
+## Key Takeaways
+
+- Built-in constraint attributes (`required`, `minlength`, `maxlength`, `min`, `max`, `pattern`) validate user input natively before JavaScript even runs.
+- Use `<datalist>` for autocomplete suggestions that still allow custom user input, and `:user-invalid` in CSS to avoid flagging untouched fields.
+- File upload forms require `method="post"` and `enctype="multipart/form-data"` or only the filename is transmitted.
+- Always treat client-side validation as UX guidance only—re-validate and sanitize all payloads on the server.
+
+## Related Chapters
+
+- [Forms & Inputs](/book/html/04-forms)
+- [Form Controls Complete](/book/html/form-controls-complete)
+- [Input Validation & Sanitization](/book/rest-apis/05-validation-sanitization)
+
 ## Practice
 
 1. Create a booking form with `<input type="date" min="...">`, `required`, and a `pattern` for a 6-digit postal code.
 2. Add a `<datalist>` suggesting 5 cities while still allowing custom entries.
 3. Add a custom `setCustomValidity` check that ensures `"confirmPassword"` matches `"password"`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```html
+<form action="/book" method="post">
+  <label for="checkin">Check-in date</label>
+  <input id="checkin" name="checkin" type="date" min="2026-01-01" required />
+
+  <label for="postal">6-digit postal code</label>
+  <input
+    id="postal"
+    name="postal"
+    type="text"
+    inputmode="numeric"
+    pattern="\d{6}"
+    title="Enter exactly 6 digits"
+    required
+  />
+  <button type="submit">Book Now</button>
+</form>
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```html
+<label for="city">City</label>
+<input id="city" name="city" list="city-suggestions" />
+<datalist id="city-suggestions">
+  <option value="Bengaluru"></option>
+  <option value="London"></option>
+  <option value="Tokyo"></option>
+  <option value="Toronto"></option>
+  <option value="Berlin"></option>
+</datalist>
+```
+
+Matching `list="city-suggestions"` to `<datalist id="city-suggestions">` offers dropdown hints without restricting free-text input.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```html
+<script>
+  const pw = document.getElementById("password");
+  const confirmPw = document.getElementById("confirmPassword");
+
+  function syncMatch() {
+    confirmPw.setCustomValidity(
+      confirmPw.value !== pw.value ? "Passwords must match." : ""
+    );
+  }
+  pw.addEventListener("input", syncMatch);
+  confirmPw.addEventListener("input", syncMatch);
+</script>
+```
+
+Clearing the message back to `""` when they match is essential so the form becomes submittable again.
+
+</details>

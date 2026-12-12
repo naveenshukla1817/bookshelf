@@ -1,7 +1,7 @@
 ---
 title: "08. Undoing Mistakes Locally"
 order: 8
-readTime: "8 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -49,6 +49,21 @@ git commit --amend -m "feat: add user validator with unit tests"
 git reset --soft HEAD~2
 ```
 
+```diagram
+{
+  "type": "flow",
+  "title": "How git reset Modes Affect the Three Areas",
+  "caption": "Every reset mode rewinds the branch pointer; --soft preserves staged changes, --mixed unstages them, and --hard overwrites the Working Tree.",
+  "nodes": [
+    { "label": "HEAD~1 Pointer", "sub": "Moved by all modes", "tone": "emerald" },
+    { "label": "--soft", "sub": "Keeps staged edits", "tone": "accent" },
+    { "label": "--mixed", "sub": "Unstages to disk", "tone": "amber" },
+    { "label": "--hard", "sub": "Wipes working tree!", "tone": "rose" }
+  ],
+  "edges": ["+ Index", "+ Unstage", "+ Wipe"]
+}
+```
+
 ## Rescuing "Lost" Commits with `git reflog`
 
 Even after `git reset --hard`, committed objects aren't deleted immediately—they just become unreachable. `git reflog` shows the local log of where `HEAD` used to point:
@@ -65,8 +80,66 @@ git reset --hard HEAD@{2}
 
 `git commit --amend` and `git reset` create **brand-new commit hashes**. That is completely safe for local, unpushed commits—but if you amend or reset commits already pushed to a shared `main` branch, teammates' histories will diverge painfully.
 
+## Key Takeaways
+
+- Use `git restore <file>` to discard unstaged working edits and `git restore --staged <file>` to unstage a file without losing disk changes.
+- `git commit --amend` replaces the most recent local commit to fix a message or fold in forgotten staged changes.
+- `git reset` moves `HEAD` backward: `--soft` keeps changes staged, `--mixed` (default) unstages them, and `--hard` discards working edits too.
+- `git reflog` records every local `HEAD` movement for ~90 days, letting you recover commits wiped by an accidental `git reset --hard`.
+
+## Related Chapters
+
+- [03. Inspecting History & Diffs](/book/git/03-history-diffs-blame)
+- [09. Stashing & Cleaning](/book/git/09-stashing-cleaning)
+- [14. Safe Shared Undo: Revert & Cherry-Pick](/book/git/14-revert-cherry-pick)
+
 ## Practice
 
 1. Edit a file, verify it appears in `git status`, then discard the edit cleanly with `git restore <file>`.
 2. Make a commit with a typo in its message, then fix both the message and add one extra line using `git commit --amend`.
 3. Create a dummy commit, destroy it with `git reset --hard HEAD~1`, then find its hash in `git reflog` and restore it!
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+`git restore` overwrites the unstaged working file with the last staged/committed version:
+
+```bash
+echo "temp edit" >> README.md
+git status                # modified: README.md
+git restore README.md
+git status                # nothing to commit, working tree clean
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Stage your extra line first, then run `git commit --amend` with the corrected message to replace the previous local commit:
+
+```bash
+git commit --allow-empty -m "feat: addd login"   # Typo in message
+echo "extra line" >> README.md
+git add README.md
+git commit --amend -m "feat: add login and README note"
+git log -n 1 --stat
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Even though `reset --hard` removes the commit from `git log`, `git reflog` preserves its hash so you can reset back to it:
+
+```bash
+echo "important" > rescue.txt
+git add rescue.txt && git commit -m "feat: work to rescue"
+git reset --hard HEAD~1      # Commit vanishes from git log
+
+git reflog                   # Find the commit hash before the reset (e.g. HEAD@{1})
+git reset --hard HEAD@{1}    # Restores rescue.txt and the commit!
+```
+
+</details>

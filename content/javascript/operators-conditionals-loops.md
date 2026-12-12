@@ -1,7 +1,7 @@
 ---
 title: "03. Operators, Conditionals & Loops"
 order: 3
-readTime: "10 min"
+readTime: "5 min"
 level: "Beginner"
 ---
 
@@ -81,8 +81,80 @@ for (const key in scores) {
 
 Forgetting `break` inside a `switch` causes **fall-through** into the next `case`. Likewise, always make sure a `while` loop updates its exit condition on every path, even when `continue` skips part of the body.
 
+## Key Takeaways
+
+- Use `??` (nullish coalescing) instead of `||` for defaults whenever `0`, `""`, or `false` are valid values.
+- Always include `break` (or `return`) in `switch` cases unless intentional fall-through is desired.
+- Prefer `for...of` for iterating values in arrays, strings, `Set`, or `Map`, and classic `for` when you need the numeric index.
+- Avoid `for...in` on arrays because it yields string keys and any extra enumerable properties.
+
+## Related Chapters
+
+- [JavaScript Basics](/book/javascript/01-basics)
+- [Arrays & Objects](/book/javascript/03-arrays-objects)
+- [Arrays & Objects Complete](/book/javascript/arrays-objects-complete)
+
 ## Practice
 
 1. Write a `getTicketPrice(age, isStudent)` function using `if/else` and ternary operators where `0` age (infant) stays free using `??`.
 2. Rewrite a `switch` statement mapping HTTP status codes (`200`, `404`, `500`) to readable messages without fall-through bugs.
 3. Sum all positive numbers in `[4, -1, 7, 0, 12]` using `for...of` and `continue`, skipping negative values.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```javascript
+function getTicketPrice(ageInput, isStudent) {
+  const age = ageInput ?? 18;
+  if (age < 5) return 0;
+  return isStudent ? 10 : 20;
+}
+
+console.log(getTicketPrice(0, false));    // 0 (infant stays free!)
+console.log(getTicketPrice(null, true));  // 10
+```
+
+Using `??` ensures `0` is preserved instead of falling back to `18`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```javascript
+function statusMessage(code) {
+  switch (code) {
+    case 200:
+      return "OK";
+    case 404:
+      return "Not Found";
+    case 500:
+      return "Internal Server Error";
+    default:
+      return "Unknown Status";
+  }
+}
+```
+
+Returning directly from each `case` (or ending each with `break`) eliminates accidental fall-through.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```javascript
+const nums = [4, -1, 7, 0, 12];
+let total = 0;
+
+for (const n of nums) {
+  if (n <= 0) continue;
+  total += n;
+}
+
+console.log(total); // 23
+```
+
+`continue` skips `-1` and `0` cleanly and moves directly to the next iteration.
+
+</details>

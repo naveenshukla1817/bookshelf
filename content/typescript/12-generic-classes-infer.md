@@ -1,7 +1,7 @@
 ---
 title: "12. Generic Interfaces, Defaults & infer"
 order: 12
-readTime: "9 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -76,8 +76,73 @@ type Count = MyReturnType<typeof loadCount>; // number
 
 You cannot write `infer` in an ordinary `type` alias or function signature—it is **only legal** on the right-hand side of `extends` inside a conditional type (`T extends Wrapper<infer X> ? ... : ...`).
 
+## Key Takeaways
+
+- Generic interfaces and classes parameterize reusable containers like `ApiResponse<T>` and `Stack<T>`.
+- Default type parameters (`<T = unknown>`) make generic wrappers ergonomic when callers omit explicit type arguments.
+- `infer` inside a conditional `extends` clause extracts inner types from Promises, arrays, or function signatures automatically.
+
+## Related Chapters
+
+- [11. Generics Fundamentals](/book/typescript/11-generics-fundamentals)
+- [13. Built-in Utility Types](/book/typescript/13-utility-types)
+- [14. Mapped, Conditional & Template Literal Types](/book/typescript/14-mapped-conditional-types)
+
 ## Practice
 
 1. Define `interface Paginated<T = Record<string, unknown>>` with `items: T[]`, `page: number`, and `total: number`, and instantiate it both with and without an explicit type argument.
 2. Implement a generic `KeyValueStore<K extends string, V>` class with `set(key: K, val: V)` and `get(key: K): V | undefined`.
 3. Write a `FirstArg<T>` conditional type using `infer` that extracts the first parameter type of any function, returning `never` if the function takes no arguments.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```typescript
+interface Paginated<T = Record<string, unknown>> {
+  items: T[];
+  page: number;
+  total: number;
+}
+
+const genericPage: Paginated = { items: [{ id: 1 }], page: 1, total: 1 };
+const userPage: Paginated<{ name: string }> = {
+  items: [{ name: "Ada" }],
+  page: 1,
+  total: 1,
+};
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```typescript
+class KeyValueStore<K extends string, V> {
+  private map = new Map<K, V>();
+
+  set(key: K, val: V): void {
+    this.map.set(key, val);
+  }
+
+  get(key: K): V | undefined {
+    return this.map.get(key);
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```typescript
+type FirstArg<T> = T extends (first: infer Arg, ...rest: never[]) => unknown
+  ? Arg
+  : never;
+
+type A = FirstArg<(id: number, flag: boolean) => void>; // number
+type B = FirstArg<() => void>;                           // never
+```
+
+</details>

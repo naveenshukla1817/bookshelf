@@ -1,7 +1,7 @@
 ---
 title: "07. Aggregations & GROUP BY"
 order: 7
-readTime: "8 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -69,8 +69,62 @@ GROUP BY customer_id;
 
 Writing `SELECT category, name, MAX(price) FROM products GROUP BY category;` fails in PostgreSQL and modern SQL with *"column products.name must appear in the GROUP BY clause"*—because a category bucket contains many product names! Either aggregate `name` or use a window function (Chapter 12) to fetch the row owning the max price.
 
+## Key Takeaways
+
+- `COUNT(*)` counts every row in a group, whereas `COUNT(col)`, `SUM(col)`, and `AVG(col)` ignore `NULL` values.
+- `WHERE` filters individual rows **before** `GROUP BY` forms buckets; `HAVING` filters summarized groups **after** aggregation.
+- Every non-aggregated column in `SELECT` must be listed in `GROUP BY`.
+- In PostgreSQL, `COUNT(*) FILTER (WHERE ...)` computes conditional counts cleanly in a single table pass.
+
+## Related Chapters
+
+- [05. Querying Basics & Three-Valued NULL Logic](/book/sql/05-querying-where-nulls)
+- [08. CASE, COALESCE & SQL Expressions](/book/sql/08-case-coalesce-expressions)
+- [12. Window Functions Mastery](/book/sql/12-window-functions)
+
 ## Practice
 
 1. Write a query on `orders` showing total order count and total revenue (`SUM(total_cents)`) per `status`, ordered by revenue descending.
 2. Modify the query to ignore test orders (`WHERE customer_id != 1`) before grouping, and keep only statuses with `SUM(total_cents) > 10000`.
 3. Explain why `AVG(discount)` differs from `SUM(discount) / COUNT(*)` when half the rows have `discount IS NULL`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```sql
+SELECT
+    status,
+    COUNT(*)         AS order_count,
+    SUM(total_cents) AS revenue_cents
+FROM orders
+GROUP BY status
+ORDER BY revenue_cents DESC;
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```sql
+SELECT
+    status,
+    COUNT(*)         AS order_count,
+    SUM(total_cents) AS revenue_cents
+FROM orders
+WHERE customer_id != 1
+GROUP BY status
+HAVING SUM(total_cents) > 10000
+ORDER BY revenue_cents DESC;
+```
+
+Filtering `customer_id != 1` in `WHERE` discards test rows before building groups, while `HAVING` filters the finished group totals.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+`AVG(discount)` ignores `NULL`s in **both** the numerator and denominator (`SUM(discount) / COUNT(discount)`). By contrast, `SUM(discount) / COUNT(*)` divides by *every* row including rows where `discount IS NULL`—effectively treating `NULL` as `0` and halving the average! Use `AVG(COALESCE(discount, 0))` if you intentionally want `NULL`s counted as zero.
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "26. Workers, Offline & Publishing"
 order: 26
-readTime: "9 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -58,8 +58,66 @@ worker.onmessage = (e) => console.log("Sum from worker:", e.data);
 
 Inside a Web Worker, `document` and `window` do not exist. Workers crunch data and pass clean JSON/typed-array results back via `postMessage()`. Also, Service Workers require **HTTPS** (except `localhost` during development).
 
+## Key Takeaways
+
+- **Web Workers** (`new Worker("worker.js")`) move heavy CPU calculations off the main UI thread so scrolling and clicks stay smooth at 60 FPS.
+- Workers cannot access `document` or `window`—they exchange data with the main thread asynchronously via `postMessage()` and `onmessage`.
+- **Service Workers** require `https://` (or `localhost`) and pair with `manifest.webmanifest` for offline caching and PWA installation.
+- Always run a pre-launch audit covering valid semantics, image `alt`/`width`/`height`, metadata, and Lighthouse scores before publishing.
+
+## Related Chapters
+
+- [Service Workers & PWAs](/book/html/service-workers-pwa)
+- [Deploy & Publish](/book/html/deploy-and-publish)
+- [Browser APIs](/book/html/12-browser-apis)
+
 ## Practice
 
 1. Write a Web Worker that counts prime numbers up to `200,000` while a counter button on the page remains clickable.
 2. Create a minimal `manifest.webmanifest` with `name`, `short_name`, `start_url`, and `display: "standalone"`.
 3. Run a Lighthouse audit on any local or live page and fix one Accessibility or SEO suggestion.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```js
+// prime-worker.js
+self.onmessage = ({ data: max }) => {
+  let count = 0;
+  for (let n = 2; n <= max; n++) {
+    let prime = true;
+    for (let d = 2; d * d <= n; d++) {
+      if (n % d === 0) { prime = false; break; }
+    }
+    if (prime) count++;
+  }
+  self.postMessage(count);
+};
+```
+
+In `main.js`, call `const w = new Worker("prime-worker.js"); w.postMessage(200_000);`—your UI counter button stays instantly responsive while the worker computes in parallel.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```json
+{
+  "name": "CodeShelf HTML5 App",
+  "short_name": "CodeShelf",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#f59e0b"
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Open Chrome DevTools -> **Lighthouse**, run a report, and pick an actionable item—such as adding `<meta name="description" content="...">` for SEO or adding a descriptive `<label for="...">` to an unlabeled form input for Accessibility—then re-run to confirm the score increases.
+
+</details>

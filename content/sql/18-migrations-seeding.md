@@ -1,7 +1,7 @@
 ---
 title: "18. Schema Migrations & Safe Evolution"
 order: 18
-readTime: "8 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -55,8 +55,65 @@ CREATE INDEX CONCURRENTLY idx_orders_created_at ON orders (created_at);
 
 In PostgreSQL, `ALTER TABLE orders ADD CONSTRAINT ... CHECK (...)` scans and locks the entire table immediately. Add constraints with `NOT VALID` first (instant metadata lock, enforces for new writes), then run `ALTER TABLE orders VALIDATE CONSTRAINT ...` (scans existing rows without blocking writes!).
 
+## Key Takeaways
+
+- Version every schema change in ordered migration files (`up` and `down`) tracked in a `schema_migrations` table.
+- Use the **Expand -> Migrate -> Contract** pattern for breaking renames or splits so old and new application code run safely side-by-side during deploys.
+- Always build production PostgreSQL indexes with `CREATE INDEX CONCURRENTLY` so live reads and writes aren't blocked.
+- Use `ADD CONSTRAINT ... NOT VALID` followed by `VALIDATE CONSTRAINT` to enforce new rules on large tables without long table locks.
+
+## Related Chapters
+
+- [02. Creating Tables & Data Types](/book/sql/02-creating-tables-types)
+- [15. Indexes & Query Performance](/book/sql/15-indexes-query-plans)
+- [02. Init, Staging & Commits (Git)](/book/git/02-init-staging-commits)
+
 ## Practice
 
 1. Write paired `0001_init.up.sql` and `0001_init.down.sql` migration files for a `users` and `sessions` schema.
 2. Outline the exact 3-deploy **Expand-and-Contract** steps needed to safely split `customers.full_name` into `first_name` and `last_name` with zero downtime.
 3. Explain why `CREATE INDEX CONCURRENTLY` cannot run inside a `BEGIN ... COMMIT` transaction block in PostgreSQL.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```sql
+-- 0001_init.up.sql
+CREATE TABLE users (
+    id         INTEGER PRIMARY KEY,
+    email      TEXT NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE sessions (
+    id         TEXT PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL
+);
+```
+
+```sql
+-- 0001_init.down.sql
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS users;
+```
+
+Notice `down.sql` drops `sessions` before `users` because `sessions` holds a foreign key referencing `users`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+1. **Expand (Deploy 1)**: Add nullable `first_name` and `last_name` columns; deploy app code that dual-writes `full_name`, `first_name`, and `last_name` while still reading `full_name`.
+2. **Backfill + Switch (Deploy 2)**: Backfill historical `first_name`/`last_name` rows in small batches (`LIMIT 5000`), then deploy app code reading `first_name`/`last_name` (falling back to `full_name` if needed).
+3. **Contract (Deploy 3)**: Stop writing `full_name`, add `NOT NULL` constraints if desired, and run `ALTER TABLE customers DROP COLUMN full_name;`.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+`CREATE INDEX CONCURRENTLY` builds the index across multiple internal snapshots and waits for concurrent transactions to finish between phases so it never takes a write-blocking lock. Because a single `BEGIN ... COMMIT` transaction requires holding a single atomic snapshot until the end, running `CONCURRENTLY` inside a transaction block would deadlock against itself—so PostgreSQL forbids it (`CREATE INDEX CONCURRENTLY cannot run inside a transaction block`).
+
+</details>

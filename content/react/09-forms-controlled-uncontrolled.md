@@ -1,7 +1,7 @@
 ---
 title: "09. Forms: Controlled vs Uncontrolled"
 order: 9
-readTime: "8 min"
+readTime: "5 min"
 level: "Intermediate"
 ---
 
@@ -77,8 +77,91 @@ function QuickFeedback({ onSend }) {
 
 If `form.email` starts as `undefined` and later becomes `"a@b.com"`, React treats the input as uncontrolled first and controlled later—triggering the *"changing an uncontrolled input to be controlled"* warning. Always initialize controlled field strings to `""` (or use `value={form.email ?? ""}`).
 
+## Key Takeaways
+
+- Controlled inputs bind `value` + `onChange` to React state, enabling live validation, formatting, and dynamic button states on every keystroke.
+- Uncontrolled forms use `defaultValue` and `new FormData(e.currentTarget)` on submit, avoiding per-keystroke re-renders for simple forms.
+- Always initialize controlled string values to `""` (never `undefined`) and use `e.target.checked` for checkboxes.
+
+## Related Chapters
+
+- [Event Handling & Synthetic Events](/book/react/05-events-handlers)
+- [HTML Forms](/book/html/04-forms)
+- [Modern React 19 Features](/book/react/20-modern-react-19)
+
 ## Practice
 
 1. Build a controlled 3-field profile form (`username`, `bio`, `newsletter` checkbox using `e.target.checked`) backed by a single `useState` object.
 2. Create an uncontrolled login form using `FormData` that reads `email` and `password` on submit and resets the form.
 3. Add live inline error messages to the controlled form that appear only when `email` lacks `"@"` after the user blurs the field.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Check `type === "checkbox"` inside `handleChange` so booleans read `checked` while text inputs read `value`:
+
+```jsx
+function ProfileForm() {
+  const [form, setForm] = useState({ username: "", bio: "", newsletter: false });
+
+  function handleChange(e) {
+    const { name, type, value, checked } = e.target;
+    setForm((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
+  }
+
+  return (
+    <form>
+      <input name="username" value={form.username} onChange={handleChange} />
+      <textarea name="bio" value={form.bio} onChange={handleChange} />
+      <label>
+        <input type="checkbox" name="newsletter" checked={form.newsletter} onChange={handleChange} />
+        Subscribe
+      </label>
+    </form>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Use `new FormData(e.currentTarget)` inside `onSubmit` and call `e.currentTarget.reset()` afterward:
+
+```jsx
+function LoginForm({ onLogin }) {
+  function handleSubmit(e) {
+    e.preventDefault();
+    const { email, password } = Object.fromEntries(new FormData(e.currentTarget));
+    onLogin({ email, password });
+    e.currentTarget.reset();
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="email" type="email" required />
+      <input name="password" type="password" required />
+      <button type="submit">Log in</button>
+    </form>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Track `touched` state on `onBlur` and derive the error message during render:
+
+```jsx
+const [email, setEmail] = useState("");
+const [touched, setTouched] = useState(false);
+const emailError = touched && !email.includes("@") ? "Enter a valid email." : "";
+
+// <input value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setTouched(true)} />
+// {emailError && <p role="alert">{emailError}</p>}
+```
+
+</details>

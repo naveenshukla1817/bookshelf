@@ -1,7 +1,7 @@
 ---
 title: "12. Packages & Archives (tar, gzip, zip)"
 order: 12
-readTime: "9 min"
+readTime: "3 min"
 level: "Intermediate"
 ---
 
@@ -53,8 +53,61 @@ gzip -k big.log                    # Compress single file -> big.log.gz (-k keep
 
 Never run `tar -xzvf unknown.tar.gz` blindly inside `~/` or `/etc`—if the archive has no top-level folder, it explodes hundreds of files directly into your current directory. Always preview with `tar -tzf` first or extract into a clean subfolder with `-C`. Likewise, always run `sudo apt update` before `sudo apt install` so you don't request stale package versions that 404 on mirrors.
 
+## Key Takeaways
+
+- **Use package managers:** Install verified software with `apt` or `dnf`, and always run `sudo apt update` before `sudo apt install`.
+- **Two-step `.tar.gz` archives:** `tar` bundles files and permissions into one stream, while `gzip` (`-z`) compresses that stream.
+- **Avoid tarbombs:** Inspect archives first with `tar -tzvf file.tar.gz` and extract into a clean target directory with `-C`.
+- **Cross-platform sharing:** Use `zip -r` / `unzip -l` / `unzip -d` for portable archives and `gzip -k` for single-file compression.
+
+## Related Chapters
+
+- [Files, Directories & Symlinks](/book/linux/02-files-directories-links)
+- [SSH, SCP & rsync](/book/linux/11-ssh-scp-rsync)
+- [Capstone: Automated Backup & Health Monitor](/book/linux/20-capstone-backup-monitor)
+
 ## Practice
 
 1. Create a folder `~/archive_lab` with three sample files, bundle it into `lab.tar.gz` using `tar -czvf`, and preview its contents with `tar -tzvf`.
 2. Extract `lab.tar.gz` into a separate folder `~/restore_lab` using `tar -xzvf ... -C` and verify the original timestamps and permissions survived.
 3. Repeat the pack-preview-extract cycle using `zip -r` and `unzip -l` / `unzip -d`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```bash
+mkdir -p ~/archive_lab
+touch ~/archive_lab/{one,two,three}.txt
+tar -czvf lab.tar.gz -C ~ archive_lab
+tar -tzvf lab.tar.gz
+```
+
+`tar -czvf` creates (`-c`) a gzipped (`-z`) verbose (`-v`) archive file (`-f`), and `tar -tzvf` lists (`-t`) every member inside before extraction.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```bash
+mkdir -p ~/restore_lab
+tar -xzvf lab.tar.gz -C ~/restore_lab
+ls -l ~/archive_lab ~/restore_lab/archive_lab
+```
+
+`-C ~/restore_lab` changes into the target directory before extracting (`-x`), keeping your current directory clean while preserving file permissions and modification timestamps.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```bash
+zip -r lab.zip ~/archive_lab
+unzip -l lab.zip
+unzip lab.zip -d ~/restore_zip
+```
+
+`zip -r` recurses through `~/archive_lab`, `unzip -l` previews archived paths and sizes without writing to disk, and `unzip -d` extracts cleanly into `~/restore_zip`.
+
+</details>

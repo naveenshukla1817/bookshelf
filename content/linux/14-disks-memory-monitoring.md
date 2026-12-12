@@ -1,7 +1,7 @@
 ---
 title: "14. Disks, Memory & System Health"
 order: 14
-readTime: "10 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -55,8 +55,58 @@ Ever deleted a giant 20 GB log file with `rm`, only to see `df -h` still stuck a
 sudo lsof +L1                 # Lists deleted files still held open by running PIDs
 ```
 
+## Key Takeaways
+
+- **Read `available`, not `free`:** Linux borrows unused RAM for disk caching (`buff/cache`) and releases it immediately when apps need memory.
+- **Check blocks and inodes:** Run `df -h` for disk space and `df -ih` for inode exhaustion, then locate large folders with `du -sh`.
+- **Scale load by CPU cores:** Compare `uptime` load averages ($1\text{m}, 5\text{m}, 15\text{m}$) against `nproc`; load $\le \text{cores}$ means headroom remains.
+- **Catch deleted-but-open files:** Use `sudo lsof +L1` when `df -h` stays at 100% after deleting large active logs.
+
+## Related Chapters
+
+- [Files, Directories & Symlinks](/book/linux/02-files-directories-links)
+- [Processes, Signals & Job Control](/book/linux/09-processes-signals-jobs)
+- [Linux Isolation & Containers Intro](/book/linux/18-containers-cgroups)
+
 ## Practice
 
 1. Run `free -h` and `nproc` on your machine, then compute what percentage of total RAM is actually `available`.
 2. Run `df -h` and `df -ih`, then find the 5 largest directories in your home folder using `du -sh ~/* 2>/dev/null | sort -hr | head -n 5`.
 3. Run `uptime` and compare the 1m, 5m, and 15m load averages against your CPU core count from `nproc`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```bash
+free -m
+nproc
+```
+
+Using `free -m` for exact megabytes, divide `available` by `total` and multiply by $100$: for example, $\frac{11264}{15360} \times 100 \approx 73.3\%$ available RAM even if `free` looks small.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```bash
+df -h
+df -ih
+du -sh ~/* 2>/dev/null | sort -hr | head -n 5
+```
+
+`df -h` checks block capacity per mount, `df -ih` confirms `IUse%` isn't near 100% from millions of tiny files, and `sort -hr` sorts human-readable sizes (`G`, `M`, `K`) from largest to smallest.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```bash
+uptime
+nproc
+```
+
+If `nproc` prints `4` and `uptime` shows `load average: 1.85, 1.40, 1.10`, the 1-minute utilization ratio is $\frac{1.85}{4} \approx 0.46$ (46% saturated), though rising from `1.10` (15m) to `1.85` (1m) indicates increasing recent demand.
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "06. Sorting, Distinct & Pagination"
 order: 6
-readTime: "7 min"
+readTime: "3 min"
 level: "Beginner"
 ---
 
@@ -66,8 +66,74 @@ LIMIT 20;
 
 If a new item is inserted at the top while a user reads page 1, `LIMIT 20 OFFSET 20` shifts every row down by one—causing the user to see row #20 duplicated on page 2! Keyset pagination eliminates duplicate/skipped rows completely.
 
+## Key Takeaways
+
+- Relational tables have no inherent ordering; always add `ORDER BY` with a unique tie-breaker (such as `id ASC`) for deterministic results.
+- Control where missing values sort using `NULLS FIRST` or `NULLS LAST` (`ORDER BY rating DESC NULLS LAST`).
+- `OFFSET` pagination scans and discards skipped rows ($O(\text{offset})$) and suffers from row drift on live inserts.
+- Keyset (cursor) pagination (`WHERE (created_at, id) < ($1, $2)`) leverages B-Tree indexes for constant-time paging.
+
+## Related Chapters
+
+- [05. Querying Basics & Three-Valued NULL Logic](/book/sql/05-querying-where-nulls)
+- [15. Indexes & Query Performance](/book/sql/15-indexes-query-plans)
+- [08. Database Repositories (REST APIs)](/book/rest-apis/08-database-repositories)
+
 ## Practice
 
 1. Write a query listing the top 5 most expensive active products, pushing products with `rating IS NULL` to the bottom using `NULLS LAST`.
 2. Query all distinct `(country, city)` pairs from `customers`, sorted alphabetically by `country` then `city`.
 3. Convert `SELECT id, title FROM posts ORDER BY created_at DESC LIMIT 10 OFFSET 20;` into a keyset-paginated query using `(created_at, id)` as the cursor.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```sql
+SELECT id, name, price, rating
+FROM products
+WHERE is_active = TRUE
+ORDER BY rating DESC NULLS LAST, price DESC, id ASC
+LIMIT 5;
+```
+
+Or if sorting strictly by price first and breaking ties by rating:
+
+```sql
+SELECT id, name, price, rating
+FROM products
+WHERE is_active = TRUE
+ORDER BY price DESC, rating DESC NULLS LAST, id ASC
+LIMIT 5;
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```sql
+SELECT DISTINCT country, city
+FROM customers
+ORDER BY country ASC, city ASC;
+```
+
+`DISTINCT` applies to the full `(country, city)` tuple, keeping one row per unique combination.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Pass the last seen `(created_at, id)` from the previous page as the cursor (tuple comparison works cleanly in PostgreSQL and modern SQLite 3.15+):
+
+```sql
+SELECT id, title, created_at
+FROM posts
+WHERE (created_at, id) < ('2026-04-01T12:00:00Z', 842)
+ORDER BY created_at DESC, id DESC
+LIMIT 10;
+```
+
+Adding `id DESC` as a tie-breaker guarantees no rows are skipped or duplicated when two posts share the exact same `created_at` timestamp.
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "01. Setup & Tooling"
 order: 1
-readTime: "8 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -78,8 +78,66 @@ ruff check hello.py    # Catches unused imports, typos, and bugs
 
 Beginners often open the REPL (`>>>`) and type `python hello.py`, triggering a `SyntaxError`. Terminal commands like `python hello.py` or `pip install ruff` belong in your **OS shell** (`$` or `>`), whereas Python expressions belong inside the **`>>>` REPL** or a `.py` file.
 
+## Key Takeaways
+
+- The Python **interpreter** runs `.py` scripts, while the **REPL** (`>>>`) lets you test small expressions interactively.
+- **PEP 8** standardizes readability across teams: 4-space indentation, `snake_case` functions/variables, `PascalCase` classes, and `UPPER_SNAKE_CASE` constants.
+- Automated tools like **`ruff`** and **`black`** format and lint your code in milliseconds so style never slows down reviews.
+
+## Related Chapters
+
+- [Python Foundations](/book/python/01-start) — write your first script with variables, indentation, and `input()`.
+- [Packages & Project Structure](/book/python/packages-project-structure) — organize multi-file projects with `pyproject.toml` and `uv`.
+- [Environment Variables & Shell Config](/book/linux/08-env-vars-shell-config) — understand `PATH` and terminal configuration across OSes.
+
 ## Practice
 
 1. Check your installed Python version in the terminal, launch the REPL, and compute the number of seconds in a 365-day year.
 2. Create `intro.py` following PEP 8 naming rules with one constant, one function, and a comment explaining why the constant has that value, then run it.
 3. Intentionally add ugly spacing (`x=1+2`) to `intro.py`, then run `ruff format intro.py` (or `black intro.py`) and inspect how it cleans up the file.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Run `python --version` (or `python3 --version` / `py --version` on Windows) in your OS shell, then start the REPL and evaluate `365 * 24 * 60 * 60`:
+
+```bash
+python3 --version
+python3
+```
+
+```python
+>>> 365 * 24 * 60 * 60
+31536000
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Follow PEP 8 with `UPPER_SNAKE_CASE` for constants, `snake_case` for functions, 4-space indentation, and a comment explaining **why** the constant exists:
+
+```python
+# intro.py
+DAYS_PER_YEAR = 365  # Standard non-leap calendar year for baseline estimates
+
+
+def seconds_in_years(years: int) -> int:
+    """Return total seconds in the given number of standard years."""
+    return years * DAYS_PER_YEAR * 24 * 60 * 60
+
+
+print(seconds_in_years(1))  # 31536000
+```
+
+Run it from your terminal with `python intro.py`.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Adding `x=1+2` violates PEP 8 spacing around operators (`=`, `+`). Running `ruff format intro.py` (or `black intro.py`) automatically rewrites the line to `x = 1 + 2` and normalizes blank lines and quotes across the file without changing program behavior.
+
+</details>

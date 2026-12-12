@@ -1,7 +1,7 @@
 ---
 title: "11. Enums, EnumSet & EnumMap"
 order: 11
-readTime: "10 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -66,8 +66,75 @@ counts.put(OrderStatus.DELIVERED, 92);
 1. Never store `status.ordinal()` in a database or JSON API! Inserting a new enum constant in the middle silently shifts every subsequent ordinal. Store `.name()` (string) or an explicit code field instead.
 2. `OrderStatus.valueOf("pending")` throws `IllegalArgumentException` (case-sensitive). Normalize input with `.toUpperCase()` and handle unknown values gracefully.
 
+## Key Takeaways
+
+- Java `enum` types define compile-time-checked fixed sets of full objects that can carry fields, private constructors, and constant-specific methods.
+- `EnumSet` uses compact bit vectors and `EnumMap` uses flat ordinal-indexed arrays—making both faster and leaner than `HashSet` and `HashMap`.
+- Never persist `.ordinal()` in databases or APIs because reordering enum constants breaks stored numbers; persist `.name()` or an explicit code field instead.
+- Normalize strings before calling `Enum.valueOf(...)` or wrap lookups to avoid case-sensitivity `IllegalArgumentException` crashes.
+
+## Related Chapters
+
+- [16. Collections](/book/java/08-collections)
+- [12. Inheritance & Interfaces](/book/java/06-inheritance-interfaces)
+- [17. Collections Part 2](/book/java/collections-part-2)
+
 ## Practice
 
 1. Create a `Planet` enum with `mass` and `radius` fields and a `surfaceGravity()` method.
 2. Build an `EnumMap<OrderStatus, List<String>>` grouping order IDs by status and print each bucket.
 3. Use `EnumSet.complementOf(...)` to derive all non-terminal `OrderStatus` values from a set of terminal ones.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Compute $g = G \cdot \frac{\text{mass}}{\text{radius}^2}$ inside `surfaceGravity()`:
+
+```java
+public enum Planet {
+    EARTH(5.976e24, 6.37814e6),
+    MARS(6.421e23, 3.3972e6);
+
+    private static final double G = 6.67300e-11;
+    private final double mass;
+    private final double radius;
+
+    Planet(double mass, double radius) {
+        this.mass = mass;
+        this.radius = radius;
+    }
+
+    public double surfaceGravity() {
+        return G * mass / (radius * radius);
+    }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Use `computeIfAbsent` to initialize lists lazily per enum key:
+
+```java
+EnumMap<OrderStatus, List<String>> byStatus = new EnumMap<>(OrderStatus.class);
+byStatus.computeIfAbsent(OrderStatus.PENDING, k -> new ArrayList<>()).add("ORD-101");
+byStatus.computeIfAbsent(OrderStatus.DELIVERED, k -> new ArrayList<>()).add("ORD-098");
+byStatus.forEach((status, ids) -> System.out.println(status + ": " + ids));
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+`EnumSet.complementOf` returns every enum constant not present in the given `EnumSet`:
+
+```java
+EnumSet<OrderStatus> terminal = EnumSet.of(OrderStatus.DELIVERED, OrderStatus.CANCELLED);
+EnumSet<OrderStatus> active = EnumSet.complementOf(terminal);
+System.out.println(active); // [PENDING, SHIPPED]
+```
+
+</details>

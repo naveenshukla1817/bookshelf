@@ -1,7 +1,7 @@
 ---
 title: "02. Operators & Basic Control Flow"
 order: 2
-readTime: "9 min"
+readTime: "5 min"
 level: "Beginner"
 ---
 
@@ -78,8 +78,68 @@ if (divisor != 0 && (100 / divisor) > 5) {
 1. Writing `if (x = 5)` assigns `5` to `x` instead of comparing! Always compile with `-Wall` so the compiler warns you—or put constants carefully and double-check `==`.
 2. Forgetting `break;` inside a `switch` case causes silent **fall-through** into the next `case`. If fall-through is intentional, mark it with C++17 `[[fallthrough]];`.
 
+## Key Takeaways
+
+- Put null, bounds, or zero-divisor guards on the **left** of `&&` and `||` so short-circuit evaluation skips unsafe right-hand expressions.
+- Always end `switch` cases with `break;` (or `[[fallthrough]];` when intentional) to prevent silent fall-through bugs.
+- Choose `while` when iterations may be zero, `do-while` when the body must execute at least once, and `for` for bounded loops.
+- Enable `-Wall -Wextra` so accidental `=` assignments inside `if (x = 5)` trigger compiler warnings immediately.
+
+## Related Chapters
+
+- [01. Getting Started with C++](/book/cpp/01-start)
+- [05. Control Flow & Range-Based Loops](/book/cpp/03-control-flow)
+- [06. Functions & Overloading](/book/cpp/04-functions-overloading)
+
 ## Practice
 
 1. Write a `switch` statement mapping numbers `1..7` to weekday names, using `default` for invalid input.
 2. Use a `do-while` loop to prompt a user until they enter a positive integer greater than `0`.
 3. Predict what `int x = 0; bool ok = (x != 0) && (10 / x > 1);` evaluates to, then verify it in code.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```cpp
+#include <iostream>
+
+void print_weekday(int day) {
+    switch (day) {
+        case 1: std::cout << "Monday\n"; break;
+        case 2: std::cout << "Tuesday\n"; break;
+        case 3: std::cout << "Wednesday\n"; break;
+        case 4: std::cout << "Thursday\n"; break;
+        case 5: std::cout << "Friday\n"; break;
+        case 6: std::cout << "Saturday\n"; break;
+        case 7: std::cout << "Sunday\n"; break;
+        default: std::cout << "Invalid day\n"; break;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```cpp
+#include <iostream>
+
+int main() {
+    int n = 0;
+    do {
+        std::cout << "Enter a positive integer (> 0): ";
+        std::cin >> n;
+    } while (n <= 0);
+    std::cout << "Accepted: " << n << "\n";
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+`ok` evaluates safely to `false` (and does **not** crash!). Because `x != 0` is `false`, `&&` short-circuits immediately and never evaluates `10 / x`.
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "04. Operators, Wrapper Classes & Math"
 order: 4
-readTime: "9 min"
+readTime: "3 min"
 level: "Beginner"
 ---
 
@@ -61,8 +61,65 @@ System.out.println(total); // 21.64 (exact!)
 1. Unboxing a `null` wrapper (`Integer n = null; int k = n;`) throws an immediate `NullPointerException`.
 2. Calling `new BigDecimal(0.1)` captures the imprecise binary float `0.10000000000000000555...`! Always pass a `String` (`new BigDecimal("0.1")`) or `BigDecimal.valueOf(0.1)`.
 
+## Key Takeaways
+
+- Wrapper classes (`Integer`, `Double`, `Boolean`) allow primitives inside generic collections via autoboxing and unboxing.
+- Because `Integer` caches `-128..127` and creates distinct objects outside that range, always compare wrapper objects with `.equals()` instead of `==`.
+- Unboxing a `null` wrapper reference throws an immediate `NullPointerException`.
+- Use `BigDecimal` constructed from a `String` (never `new BigDecimal(double)`) for exact decimal money and tax calculations.
+
+## Related Chapters
+
+- [03. Variables, Types & Operators](/book/java/02-variables-types)
+- [16. Collections](/book/java/08-collections)
+- [18. Generics](/book/java/09-generics)
+
 ## Practice
 
 1. Write a quick experiment comparing `Integer` values `127` and `128` using `==` and `.equals()`.
 2. Generate a random integer in `[1, 100]` using `Math.random()` or `java.util.Random`.
 3. Calculate a restaurant bill with `BigDecimal`: subtotal `"48.50"`, 8.5% tax, and 18% tip rounded with `RoundingMode.HALF_UP`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+`127` falls inside the `IntegerCache` range (`-128..127`), whereas `128` allocates two distinct heap `Integer` instances:
+
+```java
+Integer a = 127, b = 127;
+Integer c = 128, d = 128;
+
+System.out.println(a == b);      // true  (cached instance)
+System.out.println(c == d);      // false (different heap objects!)
+System.out.println(c.equals(d)); // true  (same numeric value)
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+With `Random.nextInt(1, 101)` (Java 17+, upper bound exclusive) or `Math.random()`:
+
+```java
+int roll = (int) (Math.random() * 100) + 1;
+// Or on Java 17+:
+int roll2 = new java.util.Random().nextInt(1, 101);
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Construct every decimal from a `String` and round the final total to 2 decimal places:
+
+```java
+BigDecimal subtotal = new BigDecimal("48.50");
+BigDecimal tax = subtotal.multiply(new BigDecimal("0.085"));
+BigDecimal tip = subtotal.multiply(new BigDecimal("0.18"));
+BigDecimal total = subtotal.add(tax).add(tip).setScale(2, RoundingMode.HALF_UP);
+System.out.println(total); // 61.35
+```
+
+</details>

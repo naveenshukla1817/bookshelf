@@ -1,7 +1,7 @@
 ---
 title: "10. Strings in Depth"
 order: 10
-readTime: "10 min"
+readTime: "3 min"
 level: "Intermediate"
 ---
 
@@ -68,8 +68,61 @@ print(payload.decode("utf-8"))                 # Namaste 🙏
 
 Opening a file or decoding bytes with the wrong encoding (e.g., reading UTF-8 bytes as `latin-1` or Windows `cp1252`) produces mojibake (`CafÃ©`) or crashes with `UnicodeDecodeError`. Always specify `encoding="utf-8"` explicitly. Also, in Python 3.12+, invalid escapes like `"\d"` raise a `SyntaxWarning`—use raw strings `r"\d"`!
 
+## Key Takeaways
+
+- Python separates Unicode text (`str`) from binary data (`bytes`); cross between them explicitly with `.encode("utf-8")` and `.decode("utf-8")`.
+- String methods (`.strip()`, `.split()`, `.removeprefix()`, `.join()`) never mutate in place—they return new `str` objects.
+- Use **raw strings** (`r"..."`) for regex patterns and Windows file paths so backslashes aren't interpreted as escape sequences.
+- The f-string mini-language (`f"{val:<10,.2f}"`) handles alignment, padding, currency separators, and percentages cleanly.
+
+## Related Chapters
+
+- [Comprehensions & String Processing](/book/python/06-comprehensions-strings) — combine list comprehensions with `.strip()` and `.split()` pipelines.
+- [File I/O, pathlib & JSON](/book/python/07-files-json) — apply explicit `encoding="utf-8"` when reading and writing files.
+- [Dates, Logging & Regex](/book/python/dates-logging-regex) — put raw strings to work inside `re.compile(...)` patterns.
+
 ## Practice
 
 1. Format a receipt table with 3 items using f-string alignment (`<15` for names, `>8.2f` for prices) so all decimal points line up.
 2. Convert `"Python 🐍"` to UTF-8 `bytes`, print each byte's hex value, and decode it back to `str`.
 3. Fix a broken Windows path `"C:\temp\notes\todo.txt"` using a raw string and verify `len()` behaves as expected.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Using `<15` left-aligns the item name in 15 characters and `>8.2f` right-aligns the price to 2 decimal places so every decimal point lines up vertically:
+
+```python
+items = [("Notebook", 4.5), ("Mechanical Pen", 12.99), ("USB-C Cable", 9.0)]
+for name, price in items:
+    print(f"{name:<15} ${price:>8.2f}")
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+The snake emoji `🐍` takes 4 bytes in UTF-8, so `len(raw_bytes)` is larger than `len(text)`:
+
+```python
+text = "Python 🐍"
+raw_bytes = text.encode("utf-8")
+print([hex(b) for b in raw_bytes])
+print("Decoded:", raw_bytes.decode("utf-8"))
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Without `r`, `\t` becomes a tab character and `\n` becomes a newline! Adding the `r` prefix preserves every backslash literally:
+
+```python
+fixed_path = r"C:\temp\notes\todo.txt"
+print(fixed_path)        # C:\temp\notes\todo.txt
+print(len(fixed_path))   # 22 (each '\' counts as 1 char)
+```
+
+</details>

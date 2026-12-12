@@ -1,7 +1,7 @@
 ---
 title: "21. Streams Advanced"
 order: 21
-readTime: "11 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -69,8 +69,67 @@ Use `IntStream.range(0, 10)` or `list.stream().mapToInt(...).sum()` whenever cru
 
 Calling `Collectors.toMap(Order::customer, Order::total)` without a 3rd merge argument throws `IllegalStateException: Duplicate key` the first time a customer places two orders! Always pass a merge function like `Double::sum` or `(a, b) -> b`. Also remember a `Stream` can only be consumed **once**.
 
+## Key Takeaways
+
+- `flatMap` flattens nested collections (`Stream<Stream<T>> -> Stream<T>`) into a single continuous pipeline.
+- Primitive streams (`IntStream`, `LongStream`, `DoubleStream`) avoid autoboxing overhead and expose `.sum()`, `.average()`, and `.summaryStatistics()`.
+- `Collectors.joining`, `Collectors.partitioningBy`, and `Collectors.toMap` build formatted strings, boolean splits, and lookup maps declaratively.
+- Always pass a 3rd merge function (such as `Double::sum` or `(a, b) -> b`) to `Collectors.toMap` whenever duplicate keys are possible.
+
+## Related Chapters
+
+- [20. Lambdas & Streams](/book/java/10-streams-lambdas)
+- [19. Inner Classes, Functional Interfaces & Lambdas](/book/java/inner-classes-functional-lambdas)
+- [16. Collections](/book/java/08-collections)
+
 ## Practice
 
 1. Use `flatMap` on a `List<String>` of sentences (`s.split("\\s+")`) to produce a sorted list of unique lowercase words.
 2. Compute `IntSummaryStatistics` (min, max, average, sum) on an array of test scores using `Arrays.stream(scores).summaryStatistics()`.
 3. Partition a list of integers into evens and odds with `Collectors.partitioningBy`, and join the evens into a comma-separated string.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Split each sentence into an array, convert to a stream with `Arrays.stream(...)`, lowercase, deduplicate, and sort:
+
+```java
+List<String> sentences = List.of("Java streams rock", "Streams are lazy");
+List<String> words = sentences.stream()
+    .flatMap(s -> Arrays.stream(s.split("\\s+")))
+    .map(String::toLowerCase)
+    .distinct()
+    .sorted()
+    .toList(); // [are, java, lazy, rock, streams]
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+`Arrays.stream(int[])` returns an `IntStream` with built-in summary statistics:
+
+```java
+int[] scores = {72, 88, 95, 64, 91};
+IntSummaryStatistics stats = Arrays.stream(scores).summaryStatistics();
+System.out.printf("min=%d, max=%d, avg=%.1f, sum=%d%n",
+    stats.getMin(), stats.getMax(), stats.getAverage(), stats.getSum());
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```java
+List<Integer> nums = List.of(1, 2, 3, 4, 5, 6);
+Map<Boolean, List<Integer>> split = nums.stream()
+    .collect(Collectors.partitioningBy(n -> n % 2 == 0));
+
+String evensCsv = split.get(true).stream()
+    .map(String::valueOf)
+    .collect(Collectors.joining(", ")); // "2, 4, 6"
+```
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "08. CASE, COALESCE & SQL Expressions"
 order: 8
-readTime: "7 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -70,8 +70,72 @@ FROM customers;
 
 In both PostgreSQL and SQLite, `5 / 2` evaluates to `2` (not `2.5`) because both operands are integers! Always multiply by `1.0` or cast (`5::NUMERIC / 2`) before dividing when you expect decimals.
 
+## Key Takeaways
+
+- `CASE WHEN ... THEN ... ELSE ... END` evaluates branches in order and returns `NULL` if no branch matches and `ELSE` is omitted.
+- Combine `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` for portable conditional counts across all SQL engines.
+- `COALESCE(a, b, ...)` picks the first non-`NULL` fallback, while `NULLIF(x, 0)` turns zero denominators into `NULL` to prevent division-by-zero crashes.
+- Multiply by `1.0` or cast to `NUMERIC` before dividing integers so decimal precision isn't truncated.
+
+## Related Chapters
+
+- [05. Querying Basics & Three-Valued NULL Logic](/book/sql/05-querying-where-nulls)
+- [07. Aggregations & GROUP BY](/book/sql/07-aggregates-group-by)
+- [12. Window Functions Mastery](/book/sql/12-window-functions)
+
 ## Practice
 
 1. Write a `CASE` expression that labels products `'out_of_stock'` (`stock_qty = 0`), `'low'` (`<= 5`), or `'healthy'` (`> 5`).
 2. Use `COALESCE` and `NULLIF` together to calculate `revenue / NULLIF(orders_count, 0)` defaulting to `0` when no orders exist.
 3. Clean a `customers` query by trimming whitespace and lowercasing `email`, and bucketing `created_at` by month.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```sql
+SELECT
+    id,
+    name,
+    stock_qty,
+    CASE
+        WHEN stock_qty = 0 THEN 'out_of_stock'
+        WHEN stock_qty <= 5 THEN 'low'
+        ELSE 'healthy'
+    END AS stock_status
+FROM products;
+```
+
+Because `CASE` short-circuits top-to-bottom, `stock_qty = 0` is matched first, leaving `1..5` for the `<= 5` branch.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```sql
+SELECT
+    customer_id,
+    COALESCE(ROUND(revenue * 1.0 / NULLIF(orders_count, 0), 2), 0) AS avg_order_value
+FROM customer_stats;
+```
+
+When `orders_count` is `0`, `NULLIF(0, 0)` returns `NULL`, making the division yield `NULL` safely instead of an error; `COALESCE(..., 0)` then converts that `NULL` to `0`.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```sql
+-- PostgreSQL
+SELECT
+    id,
+    LOWER(TRIM(email))               AS clean_email,
+    DATE_TRUNC('month', created_at)  AS signup_month
+FROM customers;
+
+-- SQLite equivalent for month bucketing:
+-- STRFTIME('%Y-%m', created_at) AS signup_month
+```
+
+</details>

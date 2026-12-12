@@ -1,7 +1,7 @@
 ---
 title: "13. Built-in Utility Types"
 order: 13
-readTime: "9 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -76,8 +76,63 @@ type LoadedUser = Awaited<FetchResult>;          // { id: string; name: string }
 
 `Readonly<User>` only freezes top-level properties—nested objects like `user.profile.avatar` remain mutable! Likewise, `Omit<T, "tyop">` silently accepts misspelled keys in standard `Omit`; double-check key names or build a strict helper.
 
+## Key Takeaways
+
+- Built-in utility types (`Partial`, `Required`, `Readonly`, `Pick`, `Omit`) derive DTOs directly from a single source model so changes stay synchronized.
+- Union utilities (`Exclude`, `Extract`) filter union members cleanly without duplicating literal lists.
+- Combine `Awaited<ReturnType<typeof fn>>` to extract the resolved value type of an `async` function.
+
+## Related Chapters
+
+- [11. Generics Fundamentals](/book/typescript/11-generics-fundamentals)
+- [12. Generic Interfaces, Defaults & infer](/book/typescript/12-generic-classes-infer)
+- [14. Mapped, Conditional & Template Literal Types](/book/typescript/14-mapped-conditional-types)
+
 ## Practice
 
 1. Given `interface Task { id: string; title: string; done: boolean; notes?: string }`, derive `TaskCreate` (`Omit`), `TaskUpdate` (`Partial` without `id`), and `TaskStrict` (`Required`).
 2. Use `Exclude` on `"pending" | "active" | "deleted" | "archived"` to create an `EditableStatus` union without `"deleted"`.
 3. Extract the resolved return type of an `async function loadConfig()` using `Awaited<ReturnType<typeof loadConfig>>`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```typescript
+interface Task {
+  id: string;
+  title: string;
+  done: boolean;
+  notes?: string;
+}
+
+type TaskCreate = Omit<Task, "id">;
+type TaskUpdate = Partial<Omit<Task, "id">>;
+type TaskStrict = Required<Task>;
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```typescript
+type TaskStatus = "pending" | "active" | "deleted" | "archived";
+type EditableStatus = Exclude<TaskStatus, "deleted">;
+// "pending" | "active" | "archived"
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```typescript
+async function loadConfig() {
+  return { port: 8080, env: "production" as const };
+}
+
+type Config = Awaited<ReturnType<typeof loadConfig>>;
+// { port: number; env: "production" }
+```
+
+</details>

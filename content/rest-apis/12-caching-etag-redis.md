@@ -1,7 +1,7 @@
 ---
 title: "12. Caching: HTTP Headers, ETag & Redis"
 order: 12
-readTime: "10 min"
+readTime: "5 min"
 level: "Intermediate"
 ---
 
@@ -66,12 +66,88 @@ export async function updateUserProfile(userId, patch) {
 }
 ```
 
+```diagram
+{
+  "type": "flow",
+  "title": "Cache-Aside with ETag & Redis",
+  "caption": "Clients skip downloads via ETag (304), while the server checks Redis before querying Postgres and invalidates keys on writes.",
+  "nodes": [
+    { "id": "req", "label": "GET Request", "sub": "If-None-Match", "tone": "default" },
+    { "id": "etag", "label": "ETag Check", "sub": "304 if unchanged", "tone": "amber" },
+    { "id": "redis", "label": "Redis Lookup", "sub": "GET user:profile", "tone": "accent" },
+    { "id": "pg", "label": "Postgres Query", "sub": "Fallback on miss", "tone": "rose" },
+    { "id": "fill", "label": "Set Redis TTL", "sub": "SET ... EX 300", "tone": "emerald" },
+    { "id": "resp", "label": "200 + ETag", "sub": "DEL key on PATCH", "tone": "emerald" }
+  ],
+  "edges": ["check hash", "miss / stale", "cache miss", "hydrate", "reply"]
+}
+```
+
 ## Watch Out: Caching Authenticated Data on a Shared CDN & Cache Stampedes
 
 Setting `Cache-Control: public` on `/v1/me` lets a CDN serve User A's private profile to User B! Always use `private` or `no-store` for authenticated endpoints (or include `Vary: Authorization`). On high-traffic keys, also beware **cache stampedes**—when a popular key expires and 500 concurrent requests slam Postgres simultaneously; mitigate with jittered TTLs or short single-flight locks.
+
+## Key Takeaways
+
+- **Two complementary cache layers**: HTTP headers (`Cache-Control`, `ETag`) save client/CDN bandwidth (`304 Not Modified`), while Redis absorbs hot database queries.
+- **Cache-aside + explicit invalidation**: Check Redis first, populate on miss with a finite TTL safety net, and `DEL` the key immediately on `PATCH`/`DELETE`.
+- **Match `Cache-Control` to sensitivity**: Use `no-store` for secrets, `private` for user-specific responses, and `public` only for truly shared public data.
+- **Guard against stampedes**: Add TTL jitter or single-flight locks so an expired hot key doesn't send hundreds of simultaneous queries to Postgres.
+
+## Related Chapters
+
+- [01. How HTTP & Backends Work](/book/rest-apis/01-http-web-foundations)
+- [08. Database Persistence & Query Patterns](/book/rest-apis/08-database-repositories)
+- [13. Rate Limiting & Idempotency Keys](/book/rest-apis/13-rate-limiting-idempotency)
 
 ## Practice
 
 1. Test an `ETag` round-trip locally: fetch `/v1/public/catalog`, copy the `ETag` header, and re-request with `-H 'If-None-Match: "..."'` to verify `304 Not Modified`.
 2. Pick the right `Cache-Control` header for: (a) `/v1/auth/me`, (b) `/v1/currencies`, (c) `/v1/invoices/99.pdf`.
 3. Add a Redis cache-aside wrapper around a simulated slow `300ms` query and invalidate the key inside the `PATCH` handler.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```bash
+curl -i http://localhost:4000/v1/public/catalog
+# Copy ETag header, e.g. "9f86d081884c7d65"
+curl -i -H 'If-None-Match: "9f86d081884c7d65"' http://localhost:4000/v1/public/catalog
+```
+
+The second request returns `HTTP/1.1 304 Not Modified` with `Content-Length: 0` (no JSON body transmitted).
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+- (a) `/v1/auth/me`: `Cache-Control: no-store` (or `private, max-age=30` if non-sensitive profile metadata; never `public`).
+- (b) `/v1/currencies`: `Cache-Control: public, max-age=3600, stale-while-revalidate=60` (static/shared across all users).
+- (c) `/v1/invoices/99.pdf`: `Cache-Control: private, max-age=300` (private to the user, safe in browser cache, blocked from shared CDNs).
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```javascript
+export async function getSlowItem(id) {
+  const key = `item:${id}`;
+  const hit = await redis.get(key);
+  if (hit) return JSON.parse(hit);
+
+  await new Promise((r) => setTimeout(r, 300)); // Simulated slow DB query
+  const item = await repo.findById(id);
+  if (item) await redis.set(key, JSON.stringify(item), { EX: 120 });
+  return item;
+}
+
+export async function updateItem(id, data) {
+  const updated = await repo.update(id, data);
+  await redis.del(`item:${id}`);
+  return updated;
+}
+```
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "02. JSX & Component Fundamentals"
 order: 2
-readTime: "7 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -64,8 +64,69 @@ function BadBanner() {
 
 Writing `{if (isAdmin) { return <Badge />; }}` inside JSX throws a syntax error because `if` is a statement, not an expression. Use a ternary (`isAdmin ? <Badge /> : null`) or compute the JSX in a variable before the `return`.
 
+## Key Takeaways
+
+- JSX compiles to JavaScript function calls (`jsx(...)`), so components must return a single root node or a Fragment (`<>...</>`).
+- Use JavaScript DOM property names (`className`, `htmlFor`, `tabIndex`) and close every tag explicitly (`<input />`).
+- Curly braces `{}` evaluate expressions (values, calls, ternaries), never statements (`if`, `for`), and render functions must stay pure.
+
+## Related Chapters
+
+- [Setup & How React Thinks](/book/react/01-setup-how-react-thinks)
+- [Props & Component Composition](/book/react/03-props-composition)
+- [Lists, Keys & Conditional Rendering](/book/react/04-lists-conditionals-keys)
+
 ## Practice
 
 1. Create a `BookCard` component that accepts `title`, `author`, and `pages` and renders them inside a Fragment `<>...</>`.
 2. Add an accessible `<label htmlFor="note">` paired with a self-closing `<input id="note" />` using `className`.
 3. Format a price inside `{}` using `(priceCents / 100).toFixed(2)` and a ternary displaying `"Free"` when `priceCents === 0`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+A Fragment groups sibling elements without adding an extra wrapper `<div>` to the DOM:
+
+```jsx
+function BookCard({ title, author, pages }) {
+  return (
+    <>
+      <h3>{title}</h3>
+      <p>By {author} · {pages} pages</p>
+    </>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Pair `htmlFor` with the input's `id` so clicking the label focuses the input, and use `className` instead of `class`:
+
+```jsx
+<div className="field">
+  <label htmlFor="note" className="field-label">Study Note</label>
+  <input id="note" type="text" className="field-input" />
+</div>
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Use a ternary expression inside `{}` because `if` statements are invalid inside JSX markup:
+
+```jsx
+function PriceTag({ priceCents }) {
+  return (
+    <span>
+      {priceCents === 0 ? "Free" : `$${(priceCents / 100).toFixed(2)}`}
+    </span>
+  );
+}
+```
+
+</details>

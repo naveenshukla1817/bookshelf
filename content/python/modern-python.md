@@ -1,7 +1,7 @@
 ---
 title: "22. Modern Python (3.10–3.14)"
 order: 22
-readTime: "12 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -67,8 +67,71 @@ Python 3.13 introduced an experimental **free-threaded** build (`python3.13t`, c
 
 In `match x:`, writing `case Status.OK:` matches the enum value because of the dot—but writing `case OK:` (a bare name without a dot) does **not** compare against a variable `OK`; it binds `x` to a brand-new local variable named `OK` and always matches!
 
+## Key Takeaways
+
+- Structural pattern matching (`match` / `case`) destructures nested sequences and dicts cleanly while enforcing guards—watch out for bare names like `case OK:` which capture rather than compare!
+- The **walrus operator** (`:=`) assigns and returns a value inside `while` conditions or comprehensions, avoiding duplicate calls.
+- Python 3.12+ streamlines typing with `type Alias = ...`, generic `def fn[T](...)` syntax, and quote-reuse inside f-strings.
+- Python 3.11–3.14 bring major runtime upgrades: `asyncio.TaskGroup`, faster CPython specialization, experimental free-threaded (`no-GIL`) builds, and `t`-strings.
+
+## Related Chapters
+
+- [Type Hints & Testing with pytest](/book/python/11-typing-testing) — apply modern type unions and generics with `mypy`/`pyright`.
+- [Concurrency: Threading, Multiprocessing & asyncio](/book/python/12-concurrency-asyncio) — see `asyncio.TaskGroup` and the GIL in action.
+- [Comprehensions & String Processing](/book/python/06-comprehensions-strings) — pair `:=` walrus bindings with list comprehensions.
+
 ## Practice
 
 1. Rewrite a nested `if/elif` command parser (`["move", x, y]`, `["quit"]`) using `match`/`case`.
 2. Use `:=` inside a list comprehension to call `slow_clean(x)` only once per item while filtering out `None` results.
 3. Define a generic function `def last_or_default[T](items: list[T], default: T) -> T` using Python 3.12+ syntax.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+`match` unpacks sequence length and binds `x` and `y` in one readable step:
+
+```python
+def parse_command(cmd: list[str]) -> str:
+    match cmd:
+        case ["move", x, y]:
+            return f"Moving to ({x}, {y})"
+        case ["quit"]:
+            return "Exiting"
+        case _:
+            return "Unknown command"
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Binding `cleaned := slow_clean(x)` inside the `if` clause lets the output expression reuse `cleaned` without calling `slow_clean(x)` twice:
+
+```python
+def slow_clean(s: str) -> str | None:
+    s = s.strip()
+    return s.lower() if s else None
+
+raw = ["  Ada ", "", "  ", "Lin  "]
+valid = [cleaned for item in raw if (cleaned := slow_clean(item)) is not None]
+print(valid)  # ['ada', 'lin']
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Python 3.12+ lets you declare type parameters `[T]` directly on the function without importing `TypeVar`:
+
+```python
+def last_or_default[T](items: list[T], default: T) -> T:
+    return items[-1] if items else default
+
+print(last_or_default([10, 20], 0))   # 20
+print(last_or_default([], "none"))    # none
+```
+
+</details>

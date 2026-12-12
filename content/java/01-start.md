@@ -1,7 +1,7 @@
 ---
 title: "02. Java Foundations"
 order: 2
-readTime: "8 min"
+readTime: "3 min"
 level: "Beginner"
 ---
 
@@ -54,8 +54,69 @@ public class Greeter {
 
 Calling `scanner.nextInt()` leaves the trailing Enter `\n` sitting in the input buffer—so an immediate `scanner.nextLine()` reads an empty string! Either consume the newline (`scanner.nextLine();`) or parse `Integer.parseInt(scanner.nextLine())`.
 
+## Key Takeaways
+
+- `javac` compiles `.java` source files into platform-independent `.class` bytecode executed by the JVM.
+- A `public class` name must match its `.java` filename with identical capitalization, and execution begins at `public static void main(String[] args)`.
+- On Java 11+, single-file programs can be launched directly with `java FileName.java`.
+- Clear trailing newlines after `Scanner.nextInt()` (or parse `scanner.nextLine()`) so subsequent `nextLine()` calls do not read an empty string.
+
+## Related Chapters
+
+- [01. Setup, JDK & Project Structure](/book/java/00-setup-jdk-structure)
+- [03. Variables, Types & Operators](/book/java/02-variables-types)
+- [08. Strings, StringBuilder & Text Blocks](/book/java/strings-stringbuilder)
+
 ## Practice
 
 1. Write and run `Profile.java` that prints your name, goal, and `2026`.
 2. Read a user's age and favorite book using `Scanner` cleanly without skipping lines.
 3. Run `javac Profile.java` followed by `java Profile` to inspect the generated `.class` bytecode file.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Save the code in a file named `Profile.java` matching the `public class` name:
+
+```java
+public class Profile {
+    public static void main(String[] args) {
+        System.out.println("Name: Asha");
+        System.out.println("Goal: Master Java backend systems");
+        System.out.println(2026);
+    }
+}
+```
+
+Run it directly with `java Profile.java`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Parse the integer from `nextLine()` so no stray `\n` remains in the input buffer:
+
+```java
+import java.util.Scanner;
+
+public class Reader {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Age: ");
+        int age = Integer.parseInt(sc.nextLine());
+        System.out.print("Favorite book: ");
+        String book = sc.nextLine();
+        System.out.println("Age " + age + ", likes " + book);
+    }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+`javac Profile.java` produces `Profile.class` in the same folder, and `java Profile` (without `.class`) runs the compiled bytecode. You can inspect the bytecode instructions inside `Profile.class` using `javap -c Profile`.
+
+</details>

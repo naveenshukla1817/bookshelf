@@ -1,7 +1,7 @@
 ---
 title: "14. Scripting & CLI Automation"
 order: 14
-readTime: "11 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -73,8 +73,82 @@ print(result.stdout)
 
 Never write `subprocess.run(f"rm -rf {user_path}", shell=True)`. If `user_path` contains `; rm -rf /`, the shell executes both commands! Passing a list `["rm", ...]` with the default `shell=False` skips shell interpolation completely and keeps arguments safely separated.
 
+## Key Takeaways
+
+- Use `argparse` instead of raw `sys.argv` indexing to get automatic `--help` output, type validation, and clean flags.
+- Keep secrets and environment settings out of code by reading `os.getenv()` / `os.environ`.
+- Combine `pathlib` and `shutil` for safe cross-platform copying, moving, and zip archiving.
+- Always invoke external commands via `subprocess.run([...], check=True)` with `shell=False` (default) to prevent shell-injection vulnerabilities.
+
+## Related Chapters
+
+- [File I/O, pathlib & JSON](/book/python/07-files-json) — master `Path` operations before automating file workflows.
+- [Environment Variables & Shell Config](/book/linux/08-env-vars-shell-config) — learn how shells export and inherit `os.environ` variables.
+- [Streams, Pipes & Redirection](/book/linux/05-streams-pipes-redirection) — understand `stdout`, `stderr`, and exit codes behind `subprocess.run`.
+
 ## Practice
 
 1. Build `wordcount.py` using `argparse` that accepts a filename and an optional `--lines` flag (`action="store_true"`).
 2. Write a script that checks `os.getenv("ENV", "dev")` and backs up all `.txt` files from `./inbox` to `./archive` using `pathlib` and `shutil.copy2`.
 3. Use `subprocess.run(["python", "--version"], capture_output=True, text=True, check=True)` and print the captured output.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Define a positional `filename` argument and a boolean `--lines` flag with `action="store_true"`:
+
+```python
+import argparse
+from pathlib import Path
+
+parser = argparse.ArgumentParser(description="Count words or lines in a file.")
+parser.add_argument("filename", type=Path)
+parser.add_argument("--lines", action="store_true", help="Count lines instead of words")
+args = parser.parse_args()
+
+text = args.filename.read_text(encoding="utf-8")
+count = len(text.splitlines()) if args.lines else len(text.split())
+print(count)
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Ensure the destination directory exists with `mkdir(parents=True, exist_ok=True)` and preserve metadata with `shutil.copy2`:
+
+```python
+import os
+import shutil
+from pathlib import Path
+
+env = os.getenv("ENV", "dev")
+print(f"Running backup in {env} mode")
+
+archive = Path("archive")
+archive.mkdir(parents=True, exist_ok=True)
+for file in Path("inbox").glob("*.txt"):
+    shutil.copy2(file, archive / file.name)
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+`capture_output=True` + `text=True` returns decoded strings in `result.stdout` and `result.stderr`:
+
+```python
+import subprocess
+
+result = subprocess.run(
+    ["python", "--version"],
+    capture_output=True,
+    text=True,
+    check=True,
+)
+print(result.stdout.strip() or result.stderr.strip())
+```
+
+</details>

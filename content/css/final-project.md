@@ -1,7 +1,7 @@
 ---
 title: "26. Final Project: Responsive Page"
 order: 26
-readTime: "12 min"
+readTime: "6 min"
 level: "Advanced"
 ---
 
@@ -125,8 +125,55 @@ Clean CSS follows a predictable rhythm: **Reset & Tokens → Typography → Layo
 
 Always inspect at `320px` width in DevTools! A single unbreakable long word, wide code snippet, or missing `min-width: 0` inside Grid causes sideways scrolling across the whole page.
 
+## Key Takeaways
+
+- Organizing a stylesheet into `@layer reset, tokens, layout, components` scales cleanly from a single portfolio page to full apps.
+- `width: min(100% - 2rem, 960px)` + `margin-inline: auto` creates a centered fluid container with automatic mobile side gutters in two lines.
+- Combining `repeat(auto-fit, minmax(260px, 1fr))` with semantic cards builds a responsive project showcase without extra breakpoints.
+- Accessible polish—a keyboard-reveal `.skip-link`, `font: inherit` on form fields, and high-contrast `:focus-visible` outlines—is essential before shipping.
+
+## Related Chapters
+
+- [Second Project: Dashboard & Component Library](/book/css/capstone-dashboard-ui)
+- [Semantic Layout (HTML)](/book/html/05-semantic-layout)
+- [Accessibility (HTML)](/book/html/10-accessibility)
+
 ## Practice
 
 1. Link this stylesheet to your HTML5 Final Project `index.html` and verify both `375px` mobile and `1280px` desktop widths.
 2. Add a `@media (prefers-color-scheme: light)` block under `@layer tokens` to support automatic light mode.
 3. Navigate the entire page with `Tab` to verify the skip link appears on focus and every interactive control shows a clear `:focus-visible` ring.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Add `<link rel="stylesheet" href="styles.css" />` inside `<head>` right after `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`. In DevTools Device Toolbar, test `375px` (cards stack in 1 column with `1rem` side gutters from `min(100% - 2rem, 960px)`) and `1280px` (3 cards sit cleanly across `960px`).
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Override the semantic tokens inside `@layer tokens` when the visitor's OS prefers light mode:
+
+```css
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Click the address bar or press `Tab` from the top of the page. The first `Tab` focuses `.skip-link`, moving it from `left: -9999px` to `position: fixed; top: 1rem; left: 1rem;`. Subsequent `Tab` presses cycle through `<nav>` links, project cards, inputs, and the submit button, each displaying the `2px solid #93c5fd` `:focus-visible` ring.
+
+</details>

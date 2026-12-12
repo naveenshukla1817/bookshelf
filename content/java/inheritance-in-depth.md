@@ -1,7 +1,7 @@
 ---
 title: "13. Inheritance in Depth"
 order: 13
-readTime: "11 min"
+readTime: "5 min"
 level: "Intermediate"
 ---
 
@@ -86,8 +86,94 @@ public record Cash(double amount) implements Payment {}
 
 Never call an overridable (non-`final`, non-`private`) method from a parent constructor! Subclass fields have **not** been initialized yet when `super(...)` runs, so the overridden method sees `0` or `null`.
 
+## Key Takeaways
+
+- Every class inherits from `java.lang.Object`; `abstract class` models shared state and partial behavior, while `super(...)` must be the first call in a subclass constructor.
+- Override `equals()` and `hashCode()` together using the same identifying fields so hash-based collections (`HashMap`, `HashSet`) behave consistently.
+- Java 17+ `sealed` classes and interfaces restrict permitted subtypes via `permits`, enabling compiler-verified exhaustive `switch` expressions.
+- Never call overridable methods from a constructor because subclass fields are still uninitialized when `super(...)` executes.
+
+## Related Chapters
+
+- [12. Inheritance & Interfaces](/book/java/06-inheritance-interfaces)
+- [10. Classes & Objects](/book/java/05-classes-objects)
+- [06. Inheritance & Polymorphism (C++)](/book/cpp/06-inheritance-polymorphism)
+
 ## Practice
 
 1. Build an `abstract class Employee` with `protected String name` and abstract `double monthlyPay()`, then implement `SalariedEmployee` and `HourlyEmployee`.
 2. Override `equals()` and `hashCode()` on a `Product(String sku, double price)` class using `instanceof` pattern matching and `Objects.hash`.
 3. Model a `sealed interface Result permits Success, Failure` with two `record` implementations.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```java
+public abstract class Employee {
+    protected final String name;
+    protected Employee(String name) { this.name = name; }
+    public abstract double monthlyPay();
+}
+
+public class SalariedEmployee extends Employee {
+    private final double annualSalary;
+    public SalariedEmployee(String name, double annualSalary) {
+        super(name);
+        this.annualSalary = annualSalary;
+    }
+    @Override public double monthlyPay() { return annualSalary / 12.0; }
+}
+
+public class HourlyEmployee extends Employee {
+    private final double rate, hours;
+    public HourlyEmployee(String name, double rate, double hours) {
+        super(name);
+        this.rate = rate; this.hours = hours;
+    }
+    @Override public double monthlyPay() { return rate * hours; }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```java
+public final class Product {
+    private final String sku;
+    private final double price;
+
+    public Product(String sku, double price) {
+        this.sku = sku;
+        this.price = price;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return (o instanceof Product other)
+            && Double.compare(price, other.price) == 0
+            && Objects.equals(sku, other.sku);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(sku, price);
+    }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Records are implicitly `final`, so they satisfy `sealed` subtype rules automatically:
+
+```java
+public sealed interface Result permits Success, Failure {}
+public record Success(String data) implements Result {}
+public record Failure(String error) implements Result {}
+```
+
+</details>

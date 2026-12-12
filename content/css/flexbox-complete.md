@@ -1,7 +1,7 @@
 ---
 title: "13. Flexbox Complete"
 order: 13
-readTime: "10 min"
+readTime: "5 min"
 level: "Intermediate"
 ---
 
@@ -12,6 +12,21 @@ Why does `justify-content` suddenly control *vertical* alignment when you switch
 ## The Mental Model: Main Axis vs. Cross Axis
 
 Flexbox isn't "left-right" vs. "up-down." It operates on a **Main Axis** (`flex-direction: row` or `column`) and a perpendicular **Cross Axis**. `justify-content` *always* aligns along the Main Axis; `align-items` *always* aligns along the Cross Axis!
+
+```diagram
+{
+  "type": "flow",
+  "title": "Flexbox Main Axis & Alignment Flow",
+  "caption": "flex-direction sets the Main Axis; justify-content distributes along that axis while align-items aligns perpendicular to it.",
+  "nodes": [
+    { "label": "Flex Container", "sub": "display: flex", "tone": "accent" },
+    { "label": "Main Axis", "sub": "row | column", "tone": "amber" },
+    { "label": "justify-content", "sub": "main-axis space", "tone": "emerald" },
+    { "label": "align-items", "sub": "cross-axis align", "tone": "default" }
+  ],
+  "edges": ["axis", "space", "cross"]
+}
+```
 
 ## Flex Container Properties (The Parent)
 
@@ -75,8 +90,65 @@ Flexbox isn't "left-right" vs. "up-down." It operates on a **Main Axis** (`flex-
 
 Because `flex-shrink` defaults to `1`, a fixed-size SVG icon next to a long heading gets squished into a thin oval! Add `flex-shrink: 0` on icons, avatars, and action buttons inside flex rows.
 
+## Key Takeaways
+
+- `justify-content` aligns along the **Main Axis** (`flex-direction`), while `align-items` aligns along the perpendicular **Cross Axis**.
+- `flex: grow shrink basis` controls negotiation: `flex: 0 0 56px` locks an avatar, while `flex: 1 1 0%` shares leftover space equally.
+- `margin-left: auto` on a flex child absorbs all remaining space on the main axis, cleanly splitting navbars without wrapper `<div>`s.
+- Always pair `flex-shrink: 0` on fixed icons/buttons and `min-width: 0` on fluid text siblings so text truncates cleanly without squishing icons.
+
+## Related Chapters
+
+- [Flexbox & Grid](/book/css/02-layout)
+- [Flexbox & Grid in Depth](/book/css/flex-grid-depth)
+- [Grid Complete](/book/css/grid-complete)
+
 ## Practice
 
 1. Build a responsive tag cloud with `flex-wrap: wrap`, `gap: 0.5rem`, and `align-content: flex-start`.
 2. Create a comment row with a fixed `48px` avatar (`flex: 0 0 48px`), fluid text body (`flex: 1; min-width: 0`), and centered timestamp (`align-self: center`).
 3. Build a navbar with brand left, two links next to it, and Sign In button pushed right via `margin-left: auto`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Set `flex-wrap: wrap` and `align-content: flex-start` so wrapped tag rows pack cleanly at the top instead of stretching vertically across the container:
+
+```css
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.5rem;
+}
+
+.tag { padding: 0.25rem 0.7rem; border-radius: 999px; background: #27272a; }
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Lock the avatar width with `flex: 0 0 48px`, allow the text column to grow and shrink safely with `min-width: 0`, and override vertical alignment on the timestamp alone:
+
+```css
+.comment-row { display: flex; align-items: flex-start; gap: 0.75rem; }
+.comment-avatar { flex: 0 0 48px; height: 48px; border-radius: 50%; }
+.comment-body { flex: 1 1 0%; min-width: 0; }
+.comment-time { flex-shrink: 0; align-self: center; font-size: 0.8rem; }
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+A single `margin-left: auto` on `.nav-signin` consumes all free space between the second link and the button:
+
+```css
+.navbar { display: flex; align-items: center; gap: 1.25rem; }
+.nav-signin { margin-left: auto; }
+```
+
+</details>

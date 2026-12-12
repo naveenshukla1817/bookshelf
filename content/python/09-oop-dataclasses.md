@@ -1,7 +1,7 @@
 ---
 title: "16. Classes, Inheritance & Dataclasses"
 order: 16
-readTime: "12 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -68,8 +68,92 @@ print(c1 == c2)  # True!
 
 Writing `tags: list[str] = []` inside a `@dataclass` raises `ValueError: mutable default`. Always use `tags: list[str] = field(default_factory=list)` so each instance gets its own fresh list.
 
+## Key Takeaways
+
+- Classes bundle data and behavior using `self` per instance; use `@property` for read-only or validated attribute access.
+- Use inheritance (`super().__init__(...)`) only for true *"is-a"* relationships, and prefer **composition** (*"has-a"*) for flexible design.
+- `@dataclass` auto-generates `__init__`, `__repr__`, and value-based `__eq__`, while `@dataclass(frozen=True)` makes instances immutable and hashable.
+- Always declare mutable defaults on dataclasses with `field(default_factory=list)` rather than `= []`.
+
+## Related Chapters
+
+- [OOP Part 2: Dunders, ABC & Enums](/book/python/oop-part-2) — explore operator overloading, abstract base classes, and MRO.
+- [Type Hints & Testing with pytest](/book/python/11-typing-testing) — combine dataclasses with `Protocol` and parameterized tests.
+- [Capstone: CLI Expense Tracker](/book/python/capstone-expense-tracker) — use a frozen `Expense` dataclass inside a real SQLite CLI app.
+
 ## Practice
 
 1. Build a `Rectangle` class with `width`, `height`, and read-only `@property` attributes `area` and `perimeter`.
 2. Convert a plain `Product` class (`name`, `price`, `tags`) into a `@dataclass` using `field(default_factory=list)`.
 3. Implement `__str__` vs `__repr__` on an `Account` class and check what `print(acc)` vs `print([acc])` displays.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Expose `area` and `perimeter` with `@property` without setters so they compute dynamically and stay read-only:
+
+```python
+class Rectangle:
+    def __init__(self, width: float, height: float) -> None:
+        self.width = width
+        self.height = height
+
+    @property
+    def area(self) -> float:
+        return self.width * self.height
+
+    @property
+    def perimeter(self) -> float:
+        return 2 * (self.width + self.height)
+
+r = Rectangle(4, 5)
+print(r.area, r.perimeter)  # 20 18
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Using `field(default_factory=list)` ensures every `Product` gets its own independent `tags` list:
+
+```python
+from dataclasses import dataclass, field
+
+@dataclass
+class Product:
+    name: str
+    price: float
+    tags: list[str] = field(default_factory=list)
+
+p1 = Product("Keyboard", 79.0)
+p2 = Product("Mouse", 39.0)
+p1.tags.append("wireless")
+print(p1, p2)  # p2.tags remains []
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+`print(acc)` calls `__str__` (human-friendly text), while printing a container like `print([acc])` calls `__repr__` (unambiguous developer representation) on each element:
+
+```python
+class Account:
+    def __init__(self, owner: str, balance: float) -> None:
+        self.owner = owner
+        self.balance = balance
+
+    def __str__(self) -> str:
+        return f"{self.owner}: ${self.balance:.2f}"
+
+    def __repr__(self) -> str:
+        return f"Account(owner={self.owner!r}, balance={self.balance!r})"
+
+acc = Account("Asha", 120.5)
+print(acc)    # Asha: $120.50
+print([acc])  # [Account(owner='Asha', balance=120.5)]
+```
+
+</details>

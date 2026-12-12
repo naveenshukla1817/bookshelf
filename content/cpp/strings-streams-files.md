@@ -1,7 +1,7 @@
 ---
 title: "04. Strings, Streams & Files"
 order: 4
-readTime: "10 min"
+readTime: "5 min"
 level: "Beginner"
 ---
 
@@ -94,8 +94,81 @@ int main() {
 
 Using `std::cin >> age;` leaves the trailing `'\n'` inside the input buffer. Calling `std::getline(std::cin, name)` right after reads an **empty string**! Always clear the leftover newline with `std::cin >> std::ws` or `std::cin.ignore()` before `std::getline`.
 
+## Key Takeaways
+
+- Standard console streams (`std::cin`/`std::cout`), string streams (`std::istringstream`), and file streams (`std::ifstream`/`std::ofstream`) share the same `<<`, `>>`, and `std::getline` interface.
+- File streams follow RAII and flush/close automatically when they go out of scope.
+- Combine `std::getline(iss, field, ',')` with `std::istringstream` to parse delimited records safely.
+- When mixing `std::cin >> x` with `std::getline`, clear the leftover newline using `std::cin >> std::ws` or `std::cin.ignore()`.
+
+## Related Chapters
+
+- [01. Getting Started with C++](/book/cpp/01-start)
+- [23. Chrono, Random & Filesystem](/book/cpp/chrono-random-filesystem)
+- [26. Capstone: Inventory System](/book/cpp/capstone-inventory-system)
+
 ## Practice
 
 1. Read a file line-by-line with `std::ifstream` and count total lines and characters.
 2. Parse `"item,qty,price"` strings using `std::istringstream` and `std::getline(iss, token, ',')`.
 3. Format a 3-row receipt table using `std::setw` / `std::setprecision` (or `std::format` if your compiler supports C++20 `<format>`).
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```cpp
+#include <fstream>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::ifstream in("notes.txt");
+    std::string line;
+    std::size_t lines = 0, chars = 0;
+    while (std::getline(in, line)) {
+        ++lines;
+        chars += line.size();
+    }
+    std::cout << "Lines: " << lines << ", Chars: " << chars << "\n";
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```cpp
+#include <iostream>
+#include <sstream>
+#include <string>
+
+int main() {
+    std::string row = "Notebook,3,4.50";
+    std::istringstream iss(row);
+    std::string item, qty_s, price_s;
+    if (std::getline(iss, item, ',') && std::getline(iss, qty_s, ',') && std::getline(iss, price_s)) {
+        std::cout << item << " total: " << (std::stoi(qty_s) * std::stod(price_s)) << "\n";
+    }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```cpp
+#include <iomanip>
+#include <iostream>
+
+int main() {
+    std::cout << std::left << std::setw(12) << "Item" << std::right << std::setw(8) << "Price\n";
+    std::cout << std::fixed << std::setprecision(2)
+              << std::left << std::setw(12) << "Pen" << std::right << std::setw(8) << 1.50 << "\n"
+              << std::left << std::setw(12) << "Book" << std::right << std::setw(8) << 24.99 << "\n"
+              << std::left << std::setw(12) << "Desk" << std::right << std::setw(8) << 199.00 << "\n";
+}
+```
+
+</details>

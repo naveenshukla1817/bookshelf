@@ -1,7 +1,7 @@
 ---
 title: "09. Classes & Objects"
 order: 9
-readTime: "12 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -53,8 +53,76 @@ In C++, `struct` and `class` are almost identical—the **only** difference is d
 1. Members always initialize in the **order declared inside the class**, NOT the order written in your initializer list! Keep both orders identical to prevent subtle bugs.
 2. Forgetting `const` on read-only getters (`double balance() const`) prevents callers from calling `.balance()` on `const Account &acc` parameters!
 
+## Key Takeaways
+
+- Constructors establish class invariants using member initializer lists, constructing fields directly instead of default-initializing and reassigning them.
+- Destructors (`~ClassName()`) execute deterministically when an object leaves scope, forming the backbone of RAII cleanup.
+- Mark read-only member functions `const` so they can be called on `const T&` parameters, and declare single-argument constructors `explicit` to prevent unintended implicit conversions.
+- Class members always initialize in their declaration order inside the class body, regardless of the order listed in the constructor initializer list.
+
+## Related Chapters
+
+- [10. Classes Part 2: Operators, Static & Friends](/book/cpp/classes-part-2)
+- [17. Smart Pointers & RAII](/book/cpp/09-smart-pointers)
+- [20. Rule of Zero/Five & Error Handling](/book/cpp/11-rule-of-five-exceptions)
+
 ## Practice
 
 1. Build a `Rectangle` class with `private` `width_`, `height_`, a member initializer list, and `const` `area()` / `perimeter()` methods.
 2. Add `explicit` to a single-argument constructor (`explicit Timer(int seconds)`) and test how it stops accidental implicit conversions like `Timer t = 5;`.
 3. Create a `ScopeLogger` class whose constructor prints `"Enter"` and destructor prints `"Exit"` to watch deterministic scope cleanup.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```cpp
+class Rectangle {
+    double width_;
+    double height_;
+public:
+    Rectangle(double w, double h) : width_(w), height_(h) {}
+    double area() const { return width_ * height_; }
+    double perimeter() const { return 2.0 * (width_ + height_); }
+};
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```cpp
+class Timer {
+    int seconds_;
+public:
+    explicit Timer(int seconds) : seconds_(seconds) {}
+};
+
+// Timer t1 = 5;  // Compile error: implicit conversion blocked by `explicit`
+Timer t2(5);      // OK: direct initialization
+Timer t3{5};      // OK: direct brace initialization
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```cpp
+#include <iostream>
+
+class ScopeLogger {
+public:
+    ScopeLogger() { std::cout << "Enter\n"; }
+    ~ScopeLogger() { std::cout << "Exit\n"; }
+};
+
+int main() {
+    {
+        ScopeLogger log;
+        std::cout << "Inside block\n";
+    }  // prints "Exit" deterministically here before main continues
+}
+```
+
+</details>

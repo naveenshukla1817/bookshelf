@@ -1,7 +1,7 @@
 ---
 title: "26. Capstone: Inventory System"
 order: 26
-readTime: "14 min"
+readTime: "5 min"
 level: "Advanced"
 ---
 
@@ -115,8 +115,86 @@ void Inventory::load_csv(const std::string &path) {
 
 Keep `std::cin` / `std::cout` inside `main.cpp` and have `Inventory` return `bool`, `std::optional`, or throw exceptions. That way you can plug `Inventory` directly into a GoogleTest suite or GUI without rewriting a single method!
 
+## Key Takeaways
+
+- Separate domain logic (`Inventory` class) from console I/O (`main.cpp`) so core methods can be unit-tested and reused directly.
+- Compose domain classes using standard STL containers (`std::unordered_map`) and RAII file streams (`std::ifstream` / `std::ofstream`) so cleanup is automatic.
+- Return `std::optional<T>` for lookups that may miss and throw typed exceptions for invariant violations like negative stock or unreadable files.
+- Manage multi-file headers and sources cleanly with `CMakeLists.txt`, `#pragma once`, and warning flags (`-Wall -Wextra`).
+
+## Related Chapters
+
+- [08. Namespaces, Headers & Multi-File Projects](/book/cpp/namespaces-headers-cmake)
+- [04. Strings, Streams & Files](/book/cpp/strings-streams-files)
+- [24. Testing & Debugging C++](/book/cpp/testing-debugging)
+
 ## Practice
 
 1. Write `src/main.cpp` to add 3 items, adjust stock, call `save_csv("stock.csv")`, reload into a fresh `Inventory`, and print total inventory value.
 2. Build and run the project with `-fsanitize=address,undefined` enabled in CMake to verify zero leaks or UB.
 3. Add a `low_stock(int threshold) const` method returning `std::vector<Item>` using `std::ranges` or `<algorithm>`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```cpp
+// src/main.cpp
+#include "inventory.h"
+#include <iostream>
+
+int main() {
+    Inventory inv;
+    inv.upsert({"SKU-1", "Keyboard", 10, 49.50});
+    inv.upsert({"SKU-2", "Mouse", 25, 19.99});
+    inv.upsert({"SKU-3", "Monitor", 4, 249.00});
+    inv.adjust_stock("SKU-1", -2);
+    inv.save_csv("stock.csv");
+
+    Inventory reloaded;
+    reloaded.load_csv("stock.csv");
+    for (const auto *sku : {"SKU-1", "SKU-2", "SKU-3"}) {
+        if (auto item = reloaded.find(sku)) {
+            std::cout << item->name << ": $" << (item->quantity * item->price) << "\n";
+        }
+    }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Update `CMakeLists.txt` with sanitizer flags (on GCC/Clang):
+
+```cmake
+target_compile_options(inventory_app PRIVATE -Wall -Wextra -g -O1 -fsanitize=address,undefined)
+target_link_options(inventory_app PRIVATE -fsanitize=address,undefined)
+```
+
+Then configure and run:
+
+```bash
+cmake -B build && cmake --build build && ./build/inventory_app
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```cpp
+#include <algorithm>
+#include <vector>
+
+std::vector<Item> Inventory::low_stock(int threshold) const {
+    std::vector<Item> out;
+    for (const auto &[sku, item] : items_) {
+        if (item.quantity <= threshold) out.push_back(item);
+    }
+    std::ranges::sort(out, {}, &Item::quantity);
+    return out;
+}
+```
+
+</details>

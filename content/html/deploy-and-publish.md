@@ -1,7 +1,7 @@
 ---
 title: "28. Deploy & Publish"
 order: 28
-readTime: "9 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -53,8 +53,42 @@ Before sharing your URL on a résumé, run **Lighthouse** in an **Incognito** Ch
 
 On Windows and macOS, `Images/Hero.PNG` and `images/hero.png` resolve to the same file—but Linux CDN servers powering GitHub Pages, Netlify, and Vercel are **case-sensitive**! A single uppercase mismatch works locally and explodes into a `404` in production. Use lowercase filenames everywhere.
 
+## Key Takeaways
+
+- Static hosts (GitHub Pages, Netlify, Vercel) distribute HTML, CSS, JS, and assets to global CDN edge nodes with automatic HTTPS.
+- Enforce HTTPS on custom domains (`A`/`ALIAS` + `CNAME` DNS records) because modern browser APIs like Service Workers and Clipboard require secure origins.
+- Always run Lighthouse audits in an **Incognito** window to avoid extension interference.
+- Use strictly lowercase filenames and relative paths, because Linux CDN servers are case-sensitive even when Windows/macOS work locally.
+
+## Related Chapters
+
+- [Web Workers & Publishing](/book/html/workers-publishing)
+- [Final Project: Portfolio Page](/book/html/13-final-project)
+- [GitHub Actions & CI/CD](/book/git/17-github-actions-cicd)
+
 ## Practice
 
 1. Push your project folder to a GitHub repository and enable **GitHub Pages** (or deploy via Netlify/Vercel) to get a live `https://` URL.
 2. Run a Lighthouse audit in Incognito mode across Performance, Accessibility, Best Practices, and SEO, and fix every flagged warning.
 3. Inspect your live site's **Network** tab to verify HTTPS status, gzip/brotli compression, and zero `404` asset errors.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Push `index.html` and assets to `main` on GitHub, then open **Settings -> Pages -> Deploy from a branch -> `main` / `/ (root)`**. Within ~1 minute GitHub publishes the site at `https://<username>.github.io/<repo>/` with TLS enabled.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Open an Incognito tab, load the live URL, open **DevTools -> Lighthouse**, and run a mobile audit. Common fixes include adding `width`/`height` on images to eliminate CLS, adding `<meta name="description">`, and fixing low-contrast text or missing `<label>` elements.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+In DevTools **Network** (with **Status**, **Protocol**, and **Content-Encoding** columns visible), confirm every request returns `200` (zero `404`s), uses `h2`/`https`, and text assets (`html`, `css`, `js`) show `Content-Encoding: br` or `gzip`.
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "03. Reading & Inspecting Files"
 order: 3
-readTime: "8 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -63,8 +63,57 @@ stat /etc/passwd
 
 Linux extensions like `.dat` or `.log` are only hints—any file can contain raw binary bytes. Running `cat` on a binary executable or compressed `.gz` archive floods your terminal with control characters and can garble your prompt. Always check unknown files with `file filename` first, and if your terminal ever gets scrambled, type `reset` and press Enter.
 
+## Key Takeaways
+
+- **Match tool to file size:** Use `cat` for tiny files and `less` to paginate multi-gigabyte files lazily without exhausting RAM.
+- **Sample logs fast:** Use `head -n` for headers, `tail -n` for recent events, and `tail -F` to follow rotating logs continuously.
+- **Inspect before printing:** Run `file` to check magic bytes and `stat` to view exact inode timestamps and byte sizes.
+- **Protect your terminal:** Never run `cat` on raw binaries or `.gz` archives; if your terminal garbles, run `reset`.
+
+## Related Chapters
+
+- [Files, Directories & Symlinks](/book/linux/02-files-directories-links)
+- [Streams, Redirection & Pipes](/book/linux/05-streams-pipes-redirection)
+- [Searching & Filtering: grep & find](/book/linux/06-search-grep-find)
+
 ## Practice
 
 1. Run `file /bin/ls` and `file /etc/hosts` to compare how Linux identifies an executable binary versus plain text.
 2. Count how many user accounts are listed in `/etc/passwd` using `wc -l`, then inspect only the first 5 and last 5 lines using `head` and `tail`.
 3. Open a large file in `/usr/share/dict/` or `/var/log/` with `less`, search forward for a word using `/`, jump to the bottom with `G`, and exit cleanly with `q`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```bash
+file /bin/ls
+file /etc/hosts
+```
+
+`file` reads the leading magic bytes rather than trusting filenames: `/bin/ls` reports `ELF 64-bit LSB pie executable` (or similar ELF binary), while `/etc/hosts` reports `ASCII text`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```bash
+wc -l /etc/passwd
+head -n 5 /etc/passwd
+tail -n 5 /etc/passwd
+```
+
+Each line in `/etc/passwd` represents one account, so `wc -l` gives the total account count; `head -n 5` shows system accounts like `root`, and `tail -n 5` shows the most recently added service or user accounts.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```bash
+less /var/log/syslog   # or: less /etc/services
+```
+
+Inside `less`, type `/error` (or `/http`) and press `Enter` to search forward (`n` for next match), press `G` (Shift+G) to jump straight to the end of the file, and press `q` to return cleanly to your prompt.
+
+</details>

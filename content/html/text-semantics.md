@@ -1,7 +1,7 @@
 ---
 title: "03. Text Semantics & Entities"
 order: 3
-readTime: "7 min"
+readTime: "3 min"
 level: "Beginner"
 ---
 
@@ -50,8 +50,57 @@ Because `<` and `&` start HTML tags and entities, write their escaped entity cod
 
 Use `<strong>` and `<em>` when emphasizing meaning. Reserve `<i>` only for idiomatic/technical terms (like species names or icons) and `<b>` for purely stylistic keywords without extra importance.
 
+## Key Takeaways
+
+- Choose `<strong>` (serious importance) and `<em>` (spoken stress) over purely visual `<b>` and `<i>`.
+- Use purpose-built inline semantics (`<mark>`, `<code>`, `<kbd>`, `<abbr title="...">`, `<time datetime="...">`, `<sub>`, `<sup>`) to preserve machine-readable context.
+- Escape reserved HTML characters (`&lt;`, `&gt;`, `&amp;`) when displaying literal tag syntax as text.
+
+## Related Chapters
+
+- [More Text Elements & Whitespace](/book/html/more-text-whitespace)
+- [Text, Links & Images](/book/html/02-text-links-images)
+- [Semantic Structure](/book/html/05-semantic-layout)
+
 ## Practice
 
 1. Write a short tutorial note using `<strong>`, `<em>`, `<code>`, `<kbd>`, and `<time datetime="...">`.
 2. Display the literal HTML snippet `<div>Hello & Welcome</div>` on a web page using entities (`&lt;`, `&gt;`, `&amp;`).
 3. Mark up a famous programming quote with `<blockquote>` and cite the author cleanly.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```html
+<p>
+  <strong>Warning:</strong> <em>Always</em> verify <code>git status</code> before
+  pressing <kbd>Enter</kbd> on your release before <time datetime="2026-12-31">year end</time>.
+</p>
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```html
+<p><code>&lt;div&gt;Hello &amp; Welcome&lt;/div&gt;</code></p>
+```
+
+Replacing `<`, `>`, and `&` with `&lt;`, `&gt;`, and `&amp;` prevents the browser from interpreting `<div>` as a live DOM element.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```html
+<figure>
+  <blockquote cite="https://mitp-content-server.mit.edu/">
+    <p>Programs must be written for people to read, and only incidentally for machines to execute.</p>
+  </blockquote>
+  <figcaption>— Harold Abelson, <cite>SICP</cite></figcaption>
+</figure>
+```
+
+</details>

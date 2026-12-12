@@ -1,7 +1,7 @@
 ---
 title: "04. More Text Elements & Whitespace"
 order: 4
-readTime: "7 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -65,8 +65,63 @@ HTML provides specialized inline and block elements for citations, document revi
 
 Never stack `<br><br><br>` or `&nbsp;&nbsp;&nbsp;` to create gaps between sections or indent paragraphs. That pollutes screen readers with awkward pauses and breaks responsive layouts on mobile—use CSS `margin` and `padding` instead, reserving `<br>` strictly for poetry or postal addresses.
 
+## Key Takeaways
+
+- HTML collapses consecutive spaces, tabs, and newlines into a single space; use `<pre><code>` when indentation and line breaks must be preserved.
+- Use `<q>` for short inline quotes, `<cite>` for titles of creative works, `<del>`/`<ins>` for editorial revisions, and `<s>` for outdated facts like old prices.
+- `<address>` marks contact details for the nearest `<article>` or `<body>`, while `<small>` represents legal fine print and copyrights.
+- Never stack `<br>` or `&nbsp;` for layout spacing—use CSS `margin` and `padding` instead.
+
+## Related Chapters
+
+- [Text Semantics](/book/html/text-semantics)
+- [Text, Links & Images](/book/html/02-text-links-images)
+- [Semantic Structure](/book/html/05-semantic-layout)
+
 ## Practice
 
 1. Build a changelog snippet showing an old price (`<s>`), a corrected date (`<del>` + `<ins>`), and a short quote (`<q>`) referencing a book title (`<cite>`).
 2. Add a `<pre><code>` block displaying an indented 4-line Python or JavaScript function and verify whitespace is preserved.
 3. Wrap your page's contact email and street location in `<address>` inside `<footer>`, plus a `<small>` copyright line.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```html
+<p>
+  Early-bird pass: <s>$99</s> <strong>$59</strong>.
+  Event moved from <del>June 10</del> <ins>June 24</ins>.
+  As <cite>Designing Web Interfaces</cite> reminds us, <q>clarity beats cleverness.</q>
+</p>
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```html
+<pre><code>def greet(user):
+    msg = f"Welcome, {user}"
+    print(msg)
+    return msg</code></pre>
+```
+
+Unlike `<p>`, `<pre>` keeps the 4-space indentation and line breaks intact in the rendered page.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```html
+<footer>
+  <address>
+    Contact <a href="mailto:team@example.com">team@example.com</a><br />
+    42 Web Lane, Bengaluru
+  </address>
+  <p><small>&copy; 2026 Example Studio. All rights reserved.</small></p>
+</footer>
+```
+
+</details>

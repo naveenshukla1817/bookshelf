@@ -1,7 +1,7 @@
 ---
 title: "20. Modern React 19 Features"
 order: 20
-readTime: "10 min"
+readTime: "5 min"
 level: "Advanced"
 ---
 
@@ -84,8 +84,65 @@ function CommentsList({ commentsPromise }) {
 
 Marking your top-level `Layout` or `Page` with `"use client"` turns every imported child below it into client JavaScript too! Keep `"use client"` pushed down to the smallest interactive leaf components (like `<LikeButton />` or `<CommentBox />`) so Server Components stay zero-bundle.
 
+## Key Takeaways
+
+- Server Components run on the server and ship zero component JavaScript; push `"use client"` down to small interactive leaf components.
+- `useActionState` pairs with `<form action={...}>` to manage pending states and returned validation results without manual `isSubmitting` boilerplate.
+- `useOptimistic` provides instant UI feedback during async actions, while `use(promise)` unwraps promises inside `<Suspense>`.
+
+## Related Chapters
+
+- [Forms: Controlled vs Uncontrolled](/book/react/09-forms-controlled-uncontrolled)
+- [Data Fetching, Loading & Race Conditions](/book/react/11-data-fetching-patterns)
+- [TypeScript with React & Next.js](/book/typescript/20-typescript-react-nextjs)
+
 ## Practice
 
 1. Build a `NewsletterForm` using `useActionState` that validates an email, disables the submit button with `isPending`, and displays returned error messages.
 2. Add `useOptimistic` to a todo toggle button so checking an item updates instantly while simulating a 600ms network delay.
 3. Wrap a `use(dataPromise)` consumer component inside `<Suspense fallback={<p>Loading...</p>}>` and observe streaming suspension.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Return `{ error, ok }` from the action function and bind `formAction` and `isPending` from `useActionState`:
+
+```jsx
+"use client";
+import { useActionState } from "react";
+
+async function subscribe(_prev, formData) {
+  const email = formData.get("email")?.toString().trim() ?? "";
+  if (!email.includes("@")) return { error: "Valid email required.", ok: false };
+  await new Promise((r) => setTimeout(r, 400));
+  return { error: null, ok: true };
+}
+
+export function NewsletterForm() {
+  const [state, formAction, isPending] = useActionState(subscribe, { error: null, ok: false });
+  return (
+    <form action={formAction}>
+      <input name="email" type="email" />
+      <button type="submit" disabled={isPending}>{isPending ? "Saving..." : "Join"}</button>
+      {state.error && <p role="alert">{state.error}</p>}
+      {state.ok && <p>Subscribed!</p>}
+    </form>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Call `addOptimistic(!todo.done)` inside the form action before `await toggleTodoAction(todo.id)` so the checkbox flips immediately while the 600ms request runs, and automatically reconciles once settled.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Create the promise outside the child component (e.g., in a Server Component or parent), pass it as a prop, and read it with `use(dataPromise)` inside `<Suspense fallback={<p>Loading...</p>}>` so React shows the fallback until the promise resolves.
+
+</details>

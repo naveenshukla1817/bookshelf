@@ -1,7 +1,7 @@
 ---
 title: "07. Queues, Deques & Circular Buffers"
 order: 7
-readTime: "7 min"
+readTime: "5 min"
 level: "Beginner"
 ---
 
@@ -79,8 +79,75 @@ def max_sliding_window(nums: list[int], k: int) -> list[int]:
 
 In Breadth-First Search (BFS) or task schedulers with $10^5$ items, `queue.pop(0)` on a standard list causes $O(n^2)$ runtime and timeouts. Always import `from collections import deque` and call `dq.popleft()`.
 
+## Key Takeaways
+
+- **Never use `list.pop(0)` for FIFO queues**: shifting elements costs $O(n)$ per dequeue and turns BFS into $O(n^2)$; use `collections.deque` for $O(1)$ ends.
+- **Circular buffers give $O(1)$ FIFO in fixed memory**: modular arithmetic `(head + size) % cap` wraps tail writes cleanly without reallocating.
+- **Monotonic deques unlock $O(n)$ Sliding Window Maximum**: evict expired indices from the front and strictly smaller values from the back.
+- **Keep deque invariants explicit**: store indices (not values) so you can test `dq[0] <= i - k` in $O(1)$.
+
+## Related Chapters
+
+- [Stacks & Monotonic Stacks](/book/dsa/06-stacks-monotonic) — one-ended LIFO monotonic ordering.
+- [Sliding Window Technique](/book/dsa/03-sliding-window) — general fixed and dynamic subarray windows.
+- [Graphs: Representations & BFS/DFS](/book/dsa/16-graphs-bfs-dfs) — why BFS relies on `deque.popleft()`.
+
 ## Practice
 
 1. Implement a `RecentCounter` class using `deque` that counts how many `ping(t)` calls happened in the inclusive window `[t - 3000, t]`.
 2. Add `front()`, `rear()`, and `is_full()` methods to `CircularQueue` without changing its $O(1)$ complexity.
 3. Explain why each element in `max_sliding_window` is pushed and popped at most once, proving the overall $O(n)$ time complexity.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Append each timestamp `t` to a `deque`, then `popleft()` all timestamps strictly smaller than `t - 3000`. Since `t` is strictly increasing, `len(q)` is the exact count in `[t - 3000, t]`.
+
+- **Time complexity**: $O(1)$ amortized per `ping`
+- **Space complexity**: $O(W)$ where $W \le 3001$ is the max pings in a 3000ms window
+
+```python
+from collections import deque
+
+class RecentCounter:
+    def __init__(self) -> None:
+        self.q: deque[int] = deque()
+
+    def ping(self, t: int) -> int:
+        self.q.append(t)
+        while self.q[0] < t - 3000:
+            self.q.popleft()
+        return len(self.q)
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Compute the rear index via `(self.head + self.size - 1) % self.cap` whenever `self.size > 0`.
+
+- **Time complexity**: $O(1)$ per method
+- **Space complexity**: $O(\text{cap})$ fixed buffer
+
+```python
+    def is_full(self) -> bool:
+        return self.size == self.cap
+
+    def front(self) -> int | None:
+        return None if self.size == 0 else self.buf[self.head]
+
+    def rear(self) -> int | None:
+        if self.size == 0:
+            return None
+        return self.buf[(self.head + self.size - 1) % self.cap]
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+In `max_sliding_window`, the outer `for` loop executes `dq.append(i)` exactly $n$ times—once per index `i`. Every index in `dq` can only be removed once, either via `dq.popleft()` (expired) or `dq.pop()` (dominated by a larger element). Therefore total pushes are $n$ and total pops are at most $n$, giving at most $2n$ deque operations $\implies O(n)$ time and $O(k)$ space.
+
+</details>

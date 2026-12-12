@@ -1,7 +1,7 @@
 ---
 title: "06. Error Handling & Problem Details"
 order: 6
-readTime: "9 min"
+readTime: "5 min"
 level: "Beginner"
 ---
 
@@ -97,8 +97,76 @@ export function errorHandler(err, req, res, _next) {
 
 Returning `err.stack` or Postgres errors like `duplicate key value violates unique constraint "users_email_key"` leaks your file paths, library versions, and database schema to attackers. Log the raw error internally with a `requestId` so support can look it up, while keeping the HTTP response clean and generic for `500`s.
 
+## Key Takeaways
+
+- **Throw domain errors, format once**: Services throw typed `AppError` subclasses (`NotFoundError`, `ConflictError`), and a single `errorHandler` formats every HTTP response.
+- **Standardize with RFC 9457**: Returning `application/problem+json` (`type`, `title`, `status`, `detail`, `requestId`) gives every client a predictable error contract.
+- **Separate operational errors from bugs**: Expected `4xx` failures surface safe `detail` messages, while unexpected exceptions log internally and return a generic `500`.
+- **Never leak internals**: Keep stack traces, file paths, and raw SQL constraint names out of HTTP bodies.
+
+## Related Chapters
+
+- [02. HTTP Methods, Idempotency & Status Codes](/book/rest-apis/02-methods-status-codes)
+- [05. Request Validation & Input Contracts](/book/rest-apis/05-validation-sanitization)
+- [18. Observability, Health Checks & Graceful Shutdown](/book/rest-apis/18-logging-metrics-health)
+
 ## Practice
 
 1. Create a `ForbiddenError` helper (`403`) extending `AppError` and throw it from a mock service function.
 2. Add a catch-all middleware before `errorHandler` that turns unmatched routes into an RFC 9457 `404` response instead of Express's default `Cannot GET /...` HTML.
 3. Verify that throwing `new Error("DB password invalid")` returns status `500` with zero stack trace in the JSON body.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```javascript
+export const ForbiddenError = (detail = "You do not have permission for this action.") =>
+  new AppError({
+    status: 403,
+    type: "urn:error:forbidden",
+    title: "Forbidden",
+    detail,
+  });
+
+// Inside a mock service:
+export function deleteOrganization(user) {
+  if (user.role !== "owner") throw ForbiddenError("Only workspace owners can delete.");
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Place a `notFound` middleware right after all route mounts and immediately before `errorHandler`:
+
+```javascript
+app.use((req, _res, next) => {
+  next(NotFoundError(`Route ${req.method} ${req.originalUrl} does not exist.`));
+});
+app.use(errorHandler);
+```
+
+Because it calls `next(NotFoundError(...))`, `errorHandler` formats it with `Content-Type: application/problem+json` and `requestId`.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+`new Error("DB password invalid")` is *not* an `AppError` (`isOperational` is undefined). When `errorHandler` catches it, it logs the full error object internally with `req.log?.error(...)` and sends only:
+
+```json
+{
+  "type": "urn:error:internal",
+  "title": "Internal Server Error",
+  "status": 500,
+  "detail": "An unexpected error occurred.",
+  "requestId": "req_..."
+}
+```
+
+Zero stack trace or `"DB password invalid"` string appears in the response body.
+
+</details>

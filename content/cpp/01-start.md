@@ -1,7 +1,7 @@
 ---
 title: "01. Getting Started with C++"
 order: 1
-readTime: "8 min"
+readTime: "3 min"
 level: "Beginner"
 ---
 
@@ -54,8 +54,66 @@ int main() {
 
 Avoid `using namespace std;` globally (and NEVER put it inside `.h` headers!). It dumps hundreds of names (`count`, `distance`, `move`, `max`) into global scope and causes sneaky name collisions. Writing `std::` is clean and unambiguous.
 
+## Key Takeaways
+
+- Compile with `-std=c++20 -Wall -Wextra` so the compiler catches type mismatches, unused variables, and subtle bugs before you run your binary.
+- Prefer `"\n"` over `std::endl` for normal line breaks; `std::endl` forces an immediate buffer flush on every call, which degrades I/O performance in loops.
+- Use `std::getline(std::cin, text)` when reading full lines with spaces, since `std::cin >>` stops at the first whitespace character.
+- Avoid `using namespace std;` globally or in headers so standard library names like `count`, `move`, or `max` never collide with your own identifiers.
+
+## Related Chapters
+
+- [02. Operators & Basic Control Flow](/book/cpp/operators-control-flow)
+- [03. Variables, Types & References](/book/cpp/02-variables-types)
+- [04. Strings, Streams & Files](/book/cpp/strings-streams-files)
+
 ## Practice
 
 1. Compile and run a C++20 program that reads your full name with `std::getline` and prints its `.size()`.
 2. Read two integers with `std::cin >> a >> b` and print their sum, difference, and exact `double` quotient.
 3. Explain why `"\n"` is usually preferred over `std::endl` inside loops.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string full_name;
+    std::cout << "Full name: ";
+    std::getline(std::cin, full_name);
+    std::cout << "Length: " << full_name.size() << "\n";
+}
+```
+
+Compile with `g++ -Wall -Wextra -std=c++20 main.cpp -o app` and run `./app`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Cast at least one operand to `double` before dividing; otherwise `a / b` performs truncating integer division.
+
+```cpp
+#include <iostream>
+
+int main() {
+    int a = 0, b = 0;
+    std::cin >> a >> b;
+    std::cout << "Sum: " << (a + b) << "\n"
+              << "Diff: " << (a - b) << "\n"
+              << "Quotient: " << (static_cast<double>(a) / b) << "\n";
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+`std::endl` outputs a newline character **and** calls `flush()` on the output stream buffer. Flushing on every iteration forces repeated OS write syscalls, making tight loops dramatically slower than buffering lines with `"\n"` and letting the stream flush in batches.
+
+</details>

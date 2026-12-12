@@ -1,7 +1,7 @@
 ---
 title: "02. HTML Foundations"
 order: 2
-readTime: "7 min"
+readTime: "3 min"
 level: "Beginner"
 ---
 
@@ -49,8 +49,60 @@ Most elements wrap content with an opening and closing tag (`<p>...</p>`). **Voi
 
 Never overlap tags like `<p><strong>Hello</p></strong>`. Think of tags like Russian nesting dolls—always close the **most recently opened** tag first (`<p><strong>Hello</strong></p>`).
 
+## Key Takeaways
+
+- `<!DOCTYPE html>` keeps browsers in modern **Standards Mode** instead of legacy Quirks Mode.
+- An HTML document splits into `<head>` (metadata, encoding, viewport, title) and `<body>` (visible content).
+- Most elements wrap children (`<p>...</p>`), while void elements (`<meta>`, `<br>`, `<hr>`, `<img>`) cannot have closing tags or children.
+- Always close nested tags in strict LIFO (last-in, first-out) order so the DOM tree matches your intent.
+
+## Related Chapters
+
+- [01. Tooling & How Browsers Render](/book/html/00-tooling-rendering)
+- [Block, Inline & Global Attributes](/book/html/block-inline-attributes)
+- [CSS Foundations](/book/css/01-foundations)
+
 ## Practice
 
 1. Create an `index.html` file with a proper `<!DOCTYPE html>`, `lang`, `UTF-8` meta tag, and viewport meta tag.
 2. Add one `<h1>` heading and two `<p>` paragraphs introducing yourself, then open the file in a browser.
 3. Inspect the page using browser DevTools (`Right-click → Inspect`) and watch how the DOM tree matches your tags.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Me</title>
+  </head>
+  <body></body>
+</html>
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Inside `<body>`, place one main `<h1>` and two `<p>` elements:
+
+```html
+<body>
+  <h1>Hi, I am Asha</h1>
+  <p>I am learning semantic HTML and browser fundamentals.</p>
+  <p>My goal is to build fast, accessible web applications.</p>
+</body>
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Right-click the heading and choose **Inspect** to open the **Elements** panel. Expand `<html>` -> `<body>` to see the live DOM hierarchy: `<h1>` and the two `<p>` nodes sit as sibling children of `<body>`, proving the browser parsed your tags into a tree.
+
+</details>

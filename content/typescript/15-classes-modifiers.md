@@ -1,7 +1,7 @@
 ---
 title: "15. Classes, Modifiers & Abstract Classes"
 order: 15
-readTime: "9 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -82,8 +82,81 @@ class Invoice extends DocumentItem {
 
 A TypeScript `private balance` property is still accessible in plain JS or via `(acct as any).balance`! If you are writing a library that must hide sensitive tokens or internal state even from untrusted JS callers, use native `#balance` fields.
 
+## Key Takeaways
+
+- Parameter properties (`constructor(public readonly id: string, private secret: string)`) declare and assign fields in a single step.
+- `private` and `protected` enforce encapsulation only at compile time, whereas `#field` enforces hard privacy at runtime.
+- Use `implements` to verify interface conformance and `abstract` classes to share base methods while requiring subclasses to define abstract hooks.
+
+## Related Chapters
+
+- [08. interface vs type Aliases](/book/typescript/08-interface-vs-type)
+- [12. Generic Interfaces, Defaults & infer](/book/typescript/12-generic-classes-infer)
+- [21. Error Handling & Branded Types](/book/typescript/21-error-handling-patterns)
+
 ## Practice
 
 1. Refactor a verbose 10-line `User` class (`id`, `name`, `passwordHash`) into concise TypeScript parameter properties (`readonly` and `private`).
 2. Define `interface Serializable { toJSON(): string }` and have a `Session` class `implements Serializable`.
 3. Create an `abstract class Notifier` with a concrete `notifyAll()` helper and an `abstract send(msg: string): void` method implemented by `EmailNotifier`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```typescript
+class User {
+  constructor(
+    public readonly id: string,
+    public name: string,
+    private passwordHash: string
+  ) {}
+
+  verifyPassword(hash: string): boolean {
+    return this.passwordHash === hash;
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```typescript
+interface Serializable {
+  toJSON(): string;
+}
+
+class Session implements Serializable {
+  constructor(public readonly token: string) {}
+
+  toJSON(): string {
+    return JSON.stringify({ token: this.token });
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```typescript
+abstract class Notifier {
+  abstract send(msg: string): void;
+
+  notifyAll(messages: readonly string[]): void {
+    for (const msg of messages) {
+      this.send(msg);
+    }
+  }
+}
+
+class EmailNotifier extends Notifier {
+  send(msg: string): void {
+    console.log("Email:", msg);
+  }
+}
+```
+
+</details>

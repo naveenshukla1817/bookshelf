@@ -1,7 +1,7 @@
 ---
 title: "15. API Versioning & OpenAPI Docs"
 order: 15
-readTime: "9 min"
+readTime: "5 min"
 level: "Advanced"
 ---
 
@@ -62,8 +62,75 @@ Libraries like `zod-to-openapi` (Node) or FastAPI's built-in `/openapi.json` gen
 
 Markdown docs written in a wiki fall out of sync within two sprints. Generate your OpenAPI spec from your **validation schemas** (single source of truth) and fail CI if the generated spec changes unexpectedly without a version bump.
 
+## Key Takeaways
+
+- **Prefer additive, backward-compatible evolution**: Add optional fields or new endpoints instead of breaking existing response shapes.
+- **Use explicit URL major versions (`/v1/`, `/v2/`)**: Reserve new versions for unavoidable breaking changes and advertise retirement dates with `Deprecation` and `Sunset` headers.
+- **Generate OpenAPI 3.1 from validation schemas**: Use `zod-to-openapi` or FastAPI so schemas, validation, Swagger UI, and SDKs share a single source of truth.
+- **Catch accidental breaks in CI**: Diff the generated OpenAPI spec in pull requests to catch unintended contract changes before deployment.
+
+## Related Chapters
+
+- [03. RESTful Resource & Endpoint Design](/book/rest-apis/03-restful-resource-design)
+- [05. Request Validation & Input Contracts](/book/rest-apis/05-validation-sanitization)
+- [Capstone: Typed API Client (TypeScript)](/book/typescript/22-capstone-typed-api-client)
+
 ## Practice
 
 1. Classify each change as breaking or non-breaking: renaming `fullName` to `name`, adding `createdAt` to responses, changing `id` from integer to UUID string, and adding an optional `?tag=` filter.
 2. Write an OpenAPI 3.1 path block for `POST /v1/bookmarks` documenting `201`, `401`, and `422` responses.
 3. Add a middleware that sets `Deprecation: true` and `Sunset` headers on all `/v1/old-route` responses.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+- Renaming `fullName` to `name`: **Breaking** (existing clients reading `fullName` receive `undefined`).
+- Adding `createdAt` to responses: **Non-breaking** (additive).
+- Changing `id` from integer to UUID string: **Breaking** (type change breaks typed parsers/schemas).
+- Adding an optional `?tag=` filter: **Non-breaking** (existing callers without `?tag=` behave identically).
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```yaml
+paths:
+  /v1/bookmarks:
+    post:
+      summary: Create a bookmark
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url, title]
+              properties:
+                url: { type: string, format: uri }
+                title: { type: string, maxLength: 120 }
+      responses:
+        "201": { description: Bookmark created }
+        "401": { description: Missing or invalid bearer token }
+        "422": { description: Validation error (application/problem+json) }
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```javascript
+export function deprecateRoute(sunsetHttpDate) {
+  return (_req, res, next) => {
+    res.setHeader("Deprecation", "true");
+    res.setHeader("Sunset", sunsetHttpDate);
+    next();
+  };
+}
+
+app.use("/v1/old-route", deprecateRoute("Wed, 01 Jul 2027 00:00:00 GMT"), oldRouter);
+```
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "03. Inspecting History & Diffs"
 order: 3
-readTime: "7 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -69,8 +69,61 @@ git blame -L 10,30 server.js
 
 `git blame` isn't for blaming coworkers—it's for finding **context**. Pairing `git blame -L` with `git show <hash>` reveals the commit message and PR context explaining *why* a weird workaround was written before you accidentally delete it.
 
+## Key Takeaways
+
+- `git diff` compares Working Tree vs. Staging Area, whereas `git diff --staged` compares Staging Area vs. `HEAD` (what your next commit will record).
+- `git log --oneline --graph --decorate --all` condenses commit history into a compact visual tree with branch and tag pointers.
+- `git show <hash>` inspects a single commit's author, message, and exact diff patch.
+- Pairing `git blame -L <start>,<end> <file>` with `git show <hash>` reveals *why* a line was written before you refactor or delete it.
+
+## Related Chapters
+
+- [02. Initializing & First Commits](/book/git/02-init-staging-commits)
+- [08. Undoing Mistakes Locally](/book/git/08-undoing-mistakes)
+- [18. Advanced Git Forensics](/book/git/18-git-forensics)
+
 ## Practice
 
 1. Modify a tracked file, run `git diff`, then stage it with `git add` and observe how `git diff` becomes empty while `git diff --staged` displays your change.
 2. Run `git log --oneline --graph --decorate` in your repo and inspect the most recent commit using `git show HEAD`.
 3. Run `git blame` on a file with at least 10 lines, pick one commit hash from the output, and view its full details with `git show <hash>`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Once `git add` copies your edits into the Staging Area, the Working Tree and Staging Area match, so plain `git diff` outputs nothing while `git diff --staged` shows the queued diff against `HEAD`:
+
+```bash
+echo "console.log('hi');" >> index.js
+git diff              # Shows +console.log('hi');
+git add index.js
+git diff              # Empty output
+git diff --staged     # Shows +console.log('hi');
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+`git log --oneline --graph --decorate` lists abbreviated hashes and commit titles with branch pointers, and `git show HEAD` prints the full patch for the tip commit:
+
+```bash
+git log --oneline --graph --decorate
+git show HEAD
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Annotate lines with `git blame`, copy a short commit hash from the left column, and inspect the commit's full context:
+
+```bash
+git blame -L 1,10 README.md
+# Copy a hash like 4e8a1b2 from the output, then run:
+git show 4e8a1b2
+```
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "23. JavaScript Design Patterns"
 order: 23
-readTime: "11 min"
+readTime: "5 min"
 level: "Advanced"
 ---
 
@@ -80,8 +80,101 @@ console.log(calculateTotal(100, "vip")); // 65
 
 If a UI component subscribes to an event bus on mount and never calls its unsubscribe function when removed, the bus keeps a strong reference to that dead component forever. Always return and invoke an `unsubscribe()` cleanup function!
 
+## Key Takeaways
+
+- ES Modules and factory closures implement the **Module** pattern cleanly with private state and minimal boilerplate.
+- An **Observer / Pub-Sub** event bus decouples publishers from subscribers—always return and call an `unsubscribe()` cleanup function to prevent memory leaks.
+- **Strategy** object maps replace long `if / else` or `switch` chains with extensible function lookups.
+- **Factory** functions centralize object creation behind one uniform interface.
+
+## Related Chapters
+
+- [Functions & Arrow Functions](/book/javascript/02-functions)
+- [Prototypes, Classes & this](/book/javascript/10-oop-prototypes-classes)
+- [ES Modules & Modern Tooling](/book/javascript/08-modules-tooling)
+
 ## Practice
 
 1. Extend `createEventBus()` with a `.once(event, handler)` method that automatically unsubscribes right after firing the first time.
 2. Replace a 5-branch `switch` statement for shipping cost calculation (`"standard"`, `"express"`, `"overnight"`) with a **Strategy** object map.
 3. Build a `createNotifier(type)` **Factory** returning email, SMS, or push notification objects sharing a uniform `.send(msg)` interface.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```javascript
+function createEventBus() {
+  const listeners = new Map();
+
+  const on = (event, handler) => {
+    if (!listeners.has(event)) listeners.set(event, new Set());
+    listeners.get(event).add(handler);
+    return () => listeners.get(event)?.delete(handler);
+  };
+
+  const once = (event, handler) => {
+    const off = on(event, (payload) => {
+      off();
+      handler(payload);
+    });
+    return off;
+  };
+
+  const emit = (event, payload) => {
+    for (const h of [...(listeners.get(event) ?? [])]) {
+      h(payload);
+    }
+  };
+
+  return { on, once, emit };
+}
+```
+
+Cloning `[...(listeners.get(event) ?? [])]` before iterating ensures unsubscribing inside `.once()` is safe during `emit`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```javascript
+const shippingStrategies = {
+  standard: (weightKg) => 5 + weightKg * 1.5,
+  express: (weightKg) => 15 + weightKg * 3,
+  overnight: (weightKg) => 30 + weightKg * 6,
+  pickup: () => 0,
+  digital: () => 0,
+};
+
+function getShippingCost(method, weightKg) {
+  const calc = shippingStrategies[method];
+  if (!calc) throw new Error(`Unknown shipping method: ${method}`);
+  return calc(weightKg);
+}
+```
+
+Adding a new tier only requires adding one entry to `shippingStrategies`.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```javascript
+function createNotifier(type) {
+  const channels = {
+    email: { send: (msg) => console.log(`[Email] ${msg}`) },
+    sms: { send: (msg) => console.log(`[SMS] ${msg}`) },
+    push: { send: (msg) => console.log(`[Push] ${msg}`) },
+  };
+  const notifier = channels[type];
+  if (!notifier) throw new Error(`Unsupported notifier: ${type}`);
+  return notifier;
+}
+
+createNotifier("email").send("Chapter completed!");
+```
+
+Callers depend only on `.send(msg)` without caring which channel object was constructed.
+
+</details>

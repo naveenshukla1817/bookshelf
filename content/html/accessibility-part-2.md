@@ -1,7 +1,7 @@
 ---
 title: "21. Accessibility Part 2: WCAG, ARIA Errors & Testing"
 order: 21
-readTime: "10 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -64,8 +64,55 @@ Automated tools catch ~30–40% of issues fast; manual testing catches the rest:
 
 Never write `<div role="button" tabindex="0">Save</div>` when `<button type="button">Save</button>` exists. A `<div>` still lacks `Space`/`Enter` key activation, form submission behavior, and disabled states unless you re-implement them in JavaScript. First rule of ARIA: **use native HTML whenever possible**.
 
+## Key Takeaways
+
+- WCAG rests on four **POUR** principles: Perceivable, Operable, Understandable, and Robust.
+- Wire form validation errors programmatically using `aria-invalid="true"`, `aria-describedby` pointing to error IDs, and `role="alert"` for instant screen-reader feedback.
+- Maintain at least **4.5:1** color contrast for normal text and explicitly move `.focus()` after dynamic panel opens or deletions.
+- Pair automated scans (axe DevTools / Lighthouse) with manual keyboard-only and screen-reader testing (NVDA / VoiceOver).
+
+## Related Chapters
+
+- [Accessibility Foundations](/book/html/10-accessibility)
+- [Form Validation & Uploads](/book/html/09-form-validation)
+- [Modern HTML Elements](/book/html/modern-html-elements)
+
 ## Practice
 
 1. Wire a form field with an instructional hint (`aria-describedby`) and a live error message (`aria-invalid="true"` + `role="alert"`) toggled via JavaScript on submit.
 2. Install the **axe DevTools** browser extension and scan one of your previous pages, fixing every reported Critical or Serious issue.
 3. Enable VoiceOver or NVDA and navigate a form using only the keyboard to verify every error message is spoken clearly.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```html
+<label for="pwd">Password</label>
+<input id="pwd" type="password" aria-describedby="pwd-hint pwd-err" />
+<p id="pwd-hint">Minimum 8 characters.</p>
+<p id="pwd-err" role="alert" hidden>Password must be at least 8 characters.</p>
+<script>
+  form.addEventListener("submit", (e) => {
+    const invalid = pwd.value.length < 8;
+    pwd.setAttribute("aria-invalid", String(invalid));
+    err.hidden = !invalid;
+    if (invalid) { e.preventDefault(); pwd.focus(); }
+  });
+</script>
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Open DevTools -> **axe DevTools** -> **Scan ALL of my page**. Typical Critical/Serious fixes include adding missing `<label>` elements, fixing contrast below `4.5:1`, giving `<iframe>` a `title`, and ensuring `<h1>`–`<h3>` order is unbroken. Re-scan until Critical and Serious counts equal `0`.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+With NVDA or VoiceOver active, press `Tab` into the invalid input. The screen reader announces the `<label>`, `"invalid entry"`, and reads the `aria-describedby` hint and error text, while `role="alert"` announces the error message immediately on failed submission.
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "08. Database Persistence & Query Patterns"
 order: 8
-readTime: "10 min"
+readTime: "5 min"
 level: "Intermediate"
 ---
 
@@ -15,7 +15,7 @@ Opening a fresh TCP + TLS + Postgres authentication connection per HTTP request 
 
 ## Connection Pools & Parameterized Repositories
 
-Never concatenate user input into SQL strings (`\`WHERE id = ${id}\``)—always pass bound parameters (`$1`, `$2`) inside a dedicated repository module:
+Never concatenate user input into SQL strings (`` `WHERE id = ${id}` ``)—always pass bound parameters (`$1`, `$2`) inside a dedicated repository module:
 
 ```javascript
 // src/db/pool.js
@@ -99,8 +99,72 @@ const { rows: tagRows } = await pool.query(
 
 If an error skips `client.release()` outside a `finally` block, each failed transaction permanently leaks one connection from your pool. After 15 errors, your entire API hangs waiting forever for `pool.connect()`.
 
+## Key Takeaways
+
+- **Reuse pooled connections**: A bounded `pg.Pool` eliminates 20–50 ms TCP/TLS/auth overhead per request and prevents database memory exhaustion.
+- **Always parameterize queries**: Use bound placeholders (`$1`, `$2`) inside repository functions so user input can never alter SQL syntax.
+- **Run transactions on one checked-out client**: Acquire `const client = await pool.connect()`, wrap `BEGIN`/`COMMIT`/`ROLLBACK` in `try/catch`, and call `client.release()` in `finally`.
+- **Batch reads to avoid N+1 queries**: Replace per-row queries inside loops with `WHERE id = ANY($1::uuid[])` or SQL `JOIN`s.
+
+## Related Chapters
+
+- [03. RESTful Resource & Endpoint Design](/book/rest-apis/03-restful-resource-design)
+- [SQL Joins: INNER & LEFT](/book/sql/09-joins-inner-left)
+- [Transactions & ACID Guarantees (SQL)](/book/sql/16-transactions-acid)
+- [SQL Injection & App Integration](/book/sql/19-sql-injection-app-integration)
+
 ## Practice
 
 1. Convert a string-interpolated SQL `SELECT` query into a parameterized `$1, $2` repository function.
 2. Refactor a loop that queries `SELECT * FROM comments WHERE post_id = $1` per post into a single `WHERE post_id = ANY($1)` query grouped in a `Map`.
 3. Trace what happens if `BEGIN` runs on `pool.query()` instead of a dedicated `client = await pool.connect()`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```javascript
+export async function findBookmarksByTag(userId, tag) {
+  const { rows } = await pool.query(
+    `SELECT id, url, title
+     FROM bookmarks
+     WHERE user_id = $1 AND tag = $2
+     ORDER BY created_at DESC`,
+    [userId, tag]
+  );
+  return rows;
+}
+```
+
+The database driver sends the SQL template and `[userId, tag]` separately, neutralizing SQL injection even if `tag` contains quotes or semicolons.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```javascript
+const postIds = posts.map((p) => p.id);
+const { rows: commentRows } = await pool.query(
+  "SELECT id, post_id, body FROM comments WHERE post_id = ANY($1::uuid[])",
+  [postIds]
+);
+
+const byPost = new Map();
+for (const row of commentRows) {
+  if (!byPost.has(row.post_id)) byPost.set(row.post_id, []);
+  byPost.get(row.post_id).push(row);
+}
+
+const enriched = posts.map((p) => ({ ...p, comments: byPost.get(p.id) || [] }));
+```
+
+This reduces `1 + N` database round-trips down to `2` total queries.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Each `pool.query()` call checks out any arbitrary idle connection from the pool and immediately returns it. `BEGIN` may run on Connection #3, your `INSERT` on Connection #7 (outside any transaction!), and `COMMIT` on Connection #1—silently breaking atomicity and leaving Connection #3 stuck in an open transaction.
+
+</details>

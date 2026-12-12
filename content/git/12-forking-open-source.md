@@ -1,7 +1,7 @@
 ---
 title: "12. Forking & Open Source Workflow"
 order: 12
-readTime: "8 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -70,8 +70,67 @@ git push -u origin fix/readme-typo
 
 If you commit directly to your fork's `main` branch and open a PR from it, you won't be able to start a second independent PR without mixing both features together—and syncing `upstream/main` will cause ugly merge conflicts. Always branch off a clean `main`.
 
+## Key Takeaways
+
+- Open-source contributions use two remotes: `origin` (your writable fork on GitHub) and `upstream` (the original maintainer's repository).
+- Running `git remote set-url --push upstream DISABLE` protects you from accidentally trying to push directly to the upstream repo.
+- Keep your fork's `main` strictly as a clean mirror of `upstream/main`, and build every PR on its own dedicated feature branch.
+- Reading `CONTRIBUTING.md`, running tests locally, and scoping diffs tightly make maintainers far more likely to merge your PR quickly.
+
+## Related Chapters
+
+- [10. Remotes & GitHub Setup](/book/git/10-remotes-github-setup)
+- [11. Pull Requests & Code Review](/book/git/11-pull-requests-reviews)
+- [20. Capstone: End-to-End Feature & CI Pipeline](/book/git/20-capstone-oss-workflow)
+
 ## Practice
 
 1. Fork any small public sandbox repository (or a second repo you own), clone your fork, and configure `upstream` pointing to the original repo.
 2. Run `git remote -v` and `git remote set-url --push upstream DISABLE` to verify you cannot push to `upstream` by mistake.
 3. Sync `main` with `upstream/main`, create a branch `docs/practice`, commit a tiny improvement, and push it to `origin`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Clone your fork first (creating `origin`), then register the original repository as `upstream`:
+
+```bash
+git clone git@github.com:your-user/sandbox-repo.git
+cd sandbox-repo
+git remote add upstream git@github.com:original-org/sandbox-repo.git
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Disabling the push URL for `upstream` leaves `fetch` working while causing any accidental `git push upstream` to fail safely:
+
+```bash
+git remote set-url --push upstream DISABLE
+git remote -v
+# upstream  git@github.com:original-org/sandbox-repo.git (fetch)
+# upstream  DISABLE (push)
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Fast-forward your local `main` to `upstream/main`, push that sync to `origin`, then branch cleanly for your PR:
+
+```bash
+git fetch upstream
+git switch main
+git merge --ff-only upstream/main
+git push origin main
+
+git switch -c docs/practice
+echo "Practice contribution" >> README.md
+git add README.md && git commit -m "docs: add practice note"
+git push -u origin docs/practice
+```
+
+</details>

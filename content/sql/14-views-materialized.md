@@ -1,7 +1,7 @@
 ---
 title: "14. Views & Materialized Views"
 order: 14
-readTime: "7 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -68,8 +68,62 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY daily_sales_mv;
 
 Nesting View A inside View B inside View C looks tidy, but tricks teams into calling massive multi-way joins for a two-column lookup. Keep views shallow (one layer over base tables) and inspect `EXPLAIN ANALYZE` if a view suddenly slows down.
 
+## Key Takeaways
+
+- A standard `VIEW` stores no row data; it acts as a reusable, security-friendly query alias that always reflects live underlying tables.
+- A `MATERIALIZED VIEW` caches query results physically on disk for fast dashboard reads and supports indexes directly on the cached output.
+- Materialized views stay point-in-time until updated with `REFRESH MATERIALIZED VIEW [CONCURRENTLY]`.
+- Avoid deep chains of nested views, which obscure expensive joins from callers and hinder query optimization.
+
+## Related Chapters
+
+- [11. Subqueries & Common Table Expressions (CTEs)](/book/sql/11-subqueries-ctes)
+- [13. Database Design & Normalization](/book/sql/13-schema-design-normalization)
+- [15. Indexes & Query Performance](/book/sql/15-indexes-query-plans)
+
 ## Practice
 
 1. Create a `VIEW active_customers_v` that exposes `id`, `full_name`, and `country` while hiding `email` and `password_hash`.
 2. Write a `MATERIALIZED VIEW` summarizing total units sold and revenue per `product_id`, plus a `UNIQUE INDEX` on `product_id`.
 3. Explain why `REFRESH MATERIALIZED VIEW CONCURRENTLY` requires a `UNIQUE INDEX` and when a standard `VIEW` is the better choice.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```sql
+CREATE OR REPLACE VIEW active_customers_v AS
+SELECT id, full_name, country
+FROM customers
+WHERE is_active = TRUE;
+```
+
+Granting analysts `SELECT` access on `active_customers_v` without direct access to `customers` protects PII (`email`) and credentials (`password_hash`).
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```sql
+CREATE MATERIALIZED VIEW product_sales_mv AS
+SELECT
+    oi.product_id,
+    SUM(oi.quantity)                       AS total_units,
+    SUM(oi.quantity * oi.unit_price_cents) AS total_revenue_cents
+FROM order_items AS oi
+JOIN orders AS o ON o.id = oi.order_id
+WHERE o.status = 'paid'
+GROUP BY oi.product_id;
+
+CREATE UNIQUE INDEX idx_product_sales_mv_pid
+ON product_sales_mv (product_id);
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Without a `UNIQUE INDEX`, PostgreSQL cannot diff old vs. new rows in-place to apply incremental changes while readers query the view—so `CONCURRENTLY` would fail. Choose a standard `VIEW` whenever data must be strictly real-time (e.g., live inventory counts) or the underlying query is already fast via indexes; choose a `MATERIALIZED VIEW` when aggregating millions of rows for dashboards that tolerate slight staleness.
+
+</details>

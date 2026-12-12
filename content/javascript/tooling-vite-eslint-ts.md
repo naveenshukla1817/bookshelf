@@ -1,7 +1,7 @@
 ---
 title: "18. Tooling: Vite, ESLint, Prettier & TypeScript Intro"
 order: 18
-readTime: "10 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -59,8 +59,69 @@ function formatTitle(book: Book): string {
 
 Never push `node_modules/` (thousands of megabytes!) to Git—it belongs in `.gitignore`. Likewise, avoid adding ESLint formatting rules that contradict Prettier, which creates infinite save-loop diffs.
 
+## Key Takeaways
+
+- **Vite** serves native ES Modules during `npm run dev` for instant Hot Module Replacement and uses Rollup in `npm run build` to bundle and minify `dist/`.
+- **ESLint** catches logic bugs and anti-patterns while **Prettier** handles mechanical formatting—pair them with `eslint-config-prettier` so rules never clash.
+- Always commit `package-lock.json` and ignore `node_modules/`, `dist/`, and `.env` in `.gitignore`.
+- **TypeScript** adds static type checks over JavaScript that catch typos and missing properties before code ever runs.
+
+## Related Chapters
+
+- [ES Modules & Modern Tooling](/book/javascript/08-modules-tooling)
+- [Node.js & npm](/book/javascript/nodejs-npm)
+- [TypeScript Setup & tsc](/book/typescript/01-setup-tsc)
+
 ## Practice
 
 1. Scaffold a vanilla JS app with `npm create vite@latest`, run `npm run build`, and inspect the minified output in `dist/`.
 2. Create a `.gitignore` file ignoring `node_modules/`, `dist/`, and `.env`, then inspect `git status`.
 3. Take a JavaScript function accepting a user object and rewrite its parameter and return types in a `.ts` file using a `User` `interface`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```bash
+npm create vite@latest my-vite-app -- --template vanilla
+cd my-vite-app
+npm install
+npm run build
+```
+
+Inspecting `dist/assets/` reveals hashed filenames (for long-term browser caching) and minified, tree-shaken JavaScript bundles.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```gitignore
+node_modules/
+dist/
+.env
+```
+
+After saving `.gitignore`, run `git status`—`node_modules/`, `dist/`, and `.env` no longer appear under untracked files, keeping secrets and generated artifacts out of Git history.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```typescript
+interface User {
+  id: number;
+  name: string;
+  role?: "admin" | "reader";
+}
+
+function formatUserBadge(user: User): string {
+  return `${user.name} (${user.role ?? "reader"})`;
+}
+
+console.log(formatUserBadge({ id: 1, name: "Asha" }));
+```
+
+TypeScript checks both required properties (`id`, `name`) and the return type (`string`) at compile time.
+
+</details>

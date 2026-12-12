@@ -1,7 +1,7 @@
 ---
 title: "01. What Are Databases & Setup"
 order: 1
-readTime: "6 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -61,8 +61,75 @@ In `sqlite3`, turn on readable column headers and box formatting once per sessio
 
 In `sqlite3` and `psql`, pressing `Enter` without ending your statement in `;` makes the prompt switch to `...>` because the shell thinks you are still typing a multi-line query. Type `;` and press `Enter` to execute it—or `\q` in `psql` (`.quit` in `sqlite3`) to exit cleanly.
 
+## Key Takeaways
+
+- Relational databases (RDBMS) enforce strict column types, constraints, and safe concurrent access across millions of rows where spreadsheets break down.
+- **SQLite** stores an entire database in a single local `.db` file with zero setup, while **PostgreSQL** runs as a client-server engine built for production concurrency.
+- Every SQL statement inside `sqlite3` or `psql` must end with a semicolon (`;`) to execute.
+- `AS` aliases give computed expressions and selected columns clear, self-documenting names in query results.
+
+## Related Chapters
+
+- [02. Creating Tables & Data Types](/book/sql/02-creating-tables-types)
+- [03. Primary Keys, Foreign Keys & Constraints](/book/sql/03-keys-constraints)
+- [02. Init, Staging & Commits (Git)](/book/git/02-init-staging-commits)
+
 ## Practice
 
 1. Install or open `sqlite3` in your terminal, create a `practice.db` file, and run `.headers on` and `.mode box`.
 2. Run a `SELECT` query that outputs your name, today's year, and the result of `365 * 24` with meaningful `AS` column aliases.
 3. Intentionally omit the `;` on a query to see the continuation prompt (`...>`), then finish it with `;` and exit cleanly with `.quit`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Launch SQLite targeting a new file, then configure readable tabular output for the session:
+
+```bash
+sqlite3 practice.db
+```
+
+```sql
+.headers on
+.mode box
+```
+
+`practice.db` is created on disk automatically once you write data (or run `VACUUM;`).
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Use string literals, numeric expressions, and `AS` aliases in a table-less `SELECT` statement:
+
+```sql
+SELECT
+    'Asha Rao' AS developer_name,
+    2026       AS current_year,
+    365 * 24   AS hours_in_year;
+```
+
+Output: `hours_in_year` evaluates to `8760`.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Pressing Enter without `;` leaves the statement open on the `...>` prompt:
+
+```text
+sqlite> SELECT 1 + 1
+   ...> ;
+┌───────┐
+│ 1 + 1 │
+├───────┤
+│ 2     │
+└───────┘
+sqlite> .quit
+```
+
+Adding `;` completes the SQL statement, and `.quit` (or `.exit`) closes the SQLite shell cleanly.
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "04. Lists, Keys & Conditional Rendering"
 order: 4
-readTime: "8 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -68,8 +68,59 @@ React renders numbers like `0` literally, while skipping `false`, `null`, `undef
 
 Never pass `key={Math.random()}` or `key={crypto.randomUUID()}` inline during render. A brand-new key on every render forces React to destroy and recreate every DOM node from scratch, wiping out focus, scroll position, and CSS transitions.
 
+## Key Takeaways
+
+- Keys give React a stable identity per list item across renders; never use array index or `Math.random()` for dynamic lists.
+- Place `key` on the outermost JSX element returned inside `.map()`, not on inner child tags.
+- Avoid `{count && <Comp />}` when `count` can be `0`—use `{count > 0 ? <Comp /> : null}` or an explicit boolean check.
+
+## Related Chapters
+
+- [JSX & Component Fundamentals](/book/react/02-jsx-components)
+- [Updating Objects & Arrays Immutably](/book/react/07-state-immutability)
+- [Arrays & Objects in JavaScript](/book/javascript/03-arrays-objects)
+
 ## Practice
 
 1. Render an array of `{ id, name, price }` products with `.map()`, showing `"Out of stock"` via a ternary when `stock === 0`.
 2. Fix a buggy `{notifications.length && <Bell />}` expression so zero notifications renders nothing instead of `0`.
 3. Build a list with an `<input>` inside each row, switch `key` from `index` to `item.id`, and observe how deleting the first row preserves the right inputs.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Attach `key={product.id}` to the outermost `<li>` and use a ternary inside it for the stock status:
+
+```jsx
+function ProductList({ products }) {
+  return (
+    <ul>
+      {products.map((product) => (
+        <li key={product.id}>
+          {product.name} — {product.stock === 0 ? "Out of stock" : `$${product.price}`}
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+In JavaScript, `0 && <Bell />` evaluates to `0`, which React renders as text. Make the left side a boolean or use a ternary:
+
+```jsx
+{notifications.length > 0 ? <Bell count={notifications.length} /> : null}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+With `key={index}`, removing index `0` causes old index `1` to inherit index `0`'s uncontrolled `<input>` DOM state. Switching to `key={item.id}` tells React to unmount the deleted item's `<li>` and keep each remaining `<input>` paired with its true `item.id`.
+
+</details>

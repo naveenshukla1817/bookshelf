@@ -1,7 +1,7 @@
 ---
 title: "01. Getting Started with C"
 order: 1
-readTime: "8 min"
+readTime: "3 min"
 level: "Beginner"
 ---
 
@@ -53,8 +53,67 @@ int main(void) {
 
 In Python, variables always hold a known value. In C, writing `int x;` without `= 0` leaves **random garbage bytes** from previous RAM inside `x`! Always initialize variables when declaring them.
 
+## Key Takeaways
+
+- C compiles directly into native CPU machine code via `gcc` or `clang`, with `main()` as the OS entry point.
+- Always compile with `-Wall -Wextra -std=c17` so the compiler flags uninitialized variables, bad format specifiers, and type mismatches early.
+- Initialize every variable upon declaration (`int x = 0;`)—uninitialized local variables hold unpredictable stack garbage.
+- Check the return value of `scanf()` to verify how many fields were actually parsed before using them.
+
+## Related Chapters
+
+- [Variables, Types & Operators](/book/c/02-variables-types)
+- [`printf` & `scanf` in Depth](/book/c/printf-scanf-depth)
+- [Preprocessor & Compilation](/book/c/10-preprocessor-compilation)
+
 ## Practice
 
 1. Write and compile a `hello.c` program using `-Wall -Wextra -std=c17` that prints your name and current year.
 2. Read two integers with `scanf` and print their sum and product—verify the return value of `scanf` equals `2`.
 3. Declare an uninitialized `int x;` vs initialized `int y = 0;` and observe the compiler warning when `-Wall` is turned on.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Save as `hello.c` and compile with `gcc -Wall -Wextra -std=c17 hello.c -o hello`:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    printf("Name: Ada Lovelace, Year: %d\n", 2026);
+    return 0;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+`scanf("%d %d", &a, &b)` returns the count of successfully matched items (`2`). If the user enters non-numeric text, it returns `< 2`:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int a = 0, b = 0;
+    printf("Enter two integers: ");
+    if (scanf("%d %d", &a, &b) == 2) {
+        printf("Sum = %d, Product = %d\n", a + b, a * b);
+    } else {
+        fprintf(stderr, "Invalid input.\n");
+        return 1;
+    }
+    return 0;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Printing an uninitialized `int x;` causes `gcc -Wall` to emit `warning: 'x' is used uninitialized [-Wuninitialized]`. Initializing `int y = 0;` eliminates both the warning and random garbage output.
+
+</details>

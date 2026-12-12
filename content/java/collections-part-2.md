@@ -1,7 +1,7 @@
 ---
 title: "17. Collections Part 2"
 order: 17
-readTime: "10 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -63,8 +63,69 @@ while (it.hasNext()) {
 1. `Collections.binarySearch(list, x)` assumes ascending order—on an unsorted list it silently returns a wrong index!
 2. Iterating a `PriorityQueue` with `for (var x : pq)` does **not** visit elements in sorted order! Only repeated `.poll()` drains elements in priority order.
 
+## Key Takeaways
+
+- Choose `PriorityQueue` ($O(\log n)$ push/pop) for priority scheduling, `TreeMap` ($O(\log n)$) for sorted keys and range queries like `floorEntry`, and `LinkedList` when implementing both `List` and `Deque`.
+- Iterating a `PriorityQueue` with `for-each` does **not** guarantee sorted order—always drain it via repeated `.poll()`.
+- Use `Iterator.remove()` (or `.removeIf()`) when removing elements during traversal, and sort a `List` before calling `Collections.binarySearch()`.
+- `List.copyOf(...)` creates an immutable snapshot, whereas `Collections.unmodifiableList(...)` only wraps a live view of the backing list.
+
+## Related Chapters
+
+- [16. Collections](/book/java/08-collections)
+- [11. Enums, EnumSet & EnumMap](/book/java/enums-enummap)
+- [14. Heaps & Priority Queues (DSA)](/book/dsa/14-heaps-priority-queues)
+
 ## Practice
 
 1. Build a task scheduler using `PriorityQueue<Task>` ordered by urgency (`1` = highest), then drain it with `while (!pq.isEmpty()) pq.poll()`.
 2. Use a `TreeMap<Integer, String>` grade scale (`0->"F"`, `60->"D"`, `70->"C"`, `80->"B"`, `90->"A"`) and `floorEntry(score)` to grade scores.
 3. Sort a list of words with `Collections.sort`, search for a word with `Collections.binarySearch`, and count duplicates with `Collections.frequency`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Model `Task` as a `record` and supply `Comparator.comparingInt(Task::urgency)`:
+
+```java
+record Task(String name, int urgency) {}
+
+PriorityQueue<Task> pq = new PriorityQueue<>(Comparator.comparingInt(Task::urgency));
+pq.add(new Task("Docs", 3));
+pq.add(new Task("Outage", 1));
+pq.add(new Task("Review", 2));
+
+while (!pq.isEmpty()) {
+    System.out.println(pq.poll()); // Outage (1), Review (2), Docs (3)
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+`floorEntry(score)` returns the greatest key less than or equal to `score`:
+
+```java
+TreeMap<Integer, String> scale = new TreeMap<>();
+scale.put(0, "F"); scale.put(60, "D"); scale.put(70, "C");
+scale.put(80, "B"); scale.put(90, "A");
+
+System.out.println(scale.floorEntry(85).getValue()); // "B"
+System.out.println(scale.floorEntry(55).getValue()); // "F"
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```java
+List<String> words = new ArrayList<>(List.of("java", "api", "java", "stream"));
+Collections.sort(words);                              // [api, java, java, stream]
+int idx = Collections.binarySearch(words, "stream");  // 3
+int count = Collections.frequency(words, "java");     // 2
+```
+
+</details>

@@ -1,7 +1,7 @@
 ---
 title: "17. Automated Integration Testing"
 order: 17
-readTime: "10 min"
+readTime: "3 min"
 level: "Advanced"
 ---
 
@@ -78,8 +78,80 @@ Never call real Stripe or Slack URLs in CI. Use **Mock Service Worker (`msw`)** 
 
 Tests that depend on a seed record created by an *earlier* `it()` block fail randomly when run in parallel or individually. Reset tables in `beforeEach` (or wrap each test in a rolled-back transaction), and always write negative tests for `401`, `403`/IDOR, `409` duplicates, and `422` validation failures.
 
+## Key Takeaways
+
+- **Test the real HTTP pipeline**: Use Vitest + Supertest against `createApp()` and a real test database to verify routing, Zod validation, SQL queries, and middleware together.
+- **Mock only external boundaries**: Intercept third-party HTTP calls (Stripe, Slack) with `msw` or `nock` while keeping your own serialization intact.
+- **Keep every test isolated**: Reset database state in `beforeEach` (or rolled-back transactions) so tests pass in any order or in parallel.
+- **Always write negative security tests**: Assert `401`, `403`/`404` IDOR isolation, `409` conflicts, and `422` validation failures alongside happy paths.
+
+## Related Chapters
+
+- [04. Building Your First API Server](/book/rest-apis/04-building-first-server)
+- [10. Authorization, RBAC & Stopping IDOR](/book/rest-apis/10-authorization-rbac-idor)
+- [GitHub Actions CI/CD (Git)](/book/git/17-github-actions-cicd)
+
 ## Practice
 
 1. Write integration tests covering `201 Created`, `422` invalid URL, and `409` duplicate URL on `POST /v1/bookmarks`.
 2. Add an `afterAll` hook closing your database pool and verify Vitest exits cleanly with zero hanging handles.
 3. Mock an outbound `https://api.stripe.com/v1/charges` call returning `503` using `msw` or `vi.stubGlobal("fetch", ...)` and assert your endpoint handles it gracefully.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```javascript
+it("handles 201, 422, and 409 on POST /v1/bookmarks", async () => {
+  const token = await registerAndLogin(app, "dev@example.com");
+
+  const ok = await request(app)
+    .post("/v1/bookmarks")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ url: "https://vitest.dev", title: "Vitest" });
+  expect(ok.status).toBe(201);
+
+  const badUrl = await request(app)
+    .post("/v1/bookmarks")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ url: "not-a-url", title: "Bad" });
+  expect(badUrl.status).toBe(422);
+
+  const dup = await request(app)
+    .post("/v1/bookmarks")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ url: "https://vitest.dev", title: "Vitest Again" });
+  expect(dup.status).toBe(409);
+});
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```javascript
+afterAll(async () => {
+  await pool.end();
+  await redis.quit();
+});
+```
+
+Closing both the Postgres pool and Redis client ensures Node's event loop has zero remaining open TCP sockets, allowing `vitest run` to exit immediately with code `0`.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```javascript
+import { vi } from "vitest";
+
+it("returns 502 when upstream Stripe API returns 503", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
+  const res = await request(app).post("/v1/charges").set("Authorization", `Bearer ${token}`).send({ amount: 500 });
+  expect(res.status).toBe(502);
+  vi.unstubAllGlobals();
+});
+```
+
+</details>

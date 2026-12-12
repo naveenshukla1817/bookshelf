@@ -1,7 +1,7 @@
 ---
 title: "07. Pointers, Arrays & new/delete"
 order: 7
-readTime: "11 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -50,6 +50,35 @@ single = nullptr;
 arr = nullptr;
 ```
 
+```diagram
+{
+  "type": "memory",
+  "title": "Stack Object vs Raw new Heap Memory",
+  "caption": "Stack variables like `x` and pointer variables `p`/`arr` auto-free at scope exit, while heap blocks created with `new` and `new[]` live until matching `delete` or `delete[]`.",
+  "regions": [
+    {
+      "name": "Stack (Auto Free)",
+      "cells": [
+        { "id": "s1", "addr": "0x7ff0", "label": "int x", "value": "42", "tone": "emerald" },
+        { "id": "s2", "addr": "0x7ff4", "label": "int *p", "value": "0x1040", "tone": "amber" },
+        { "id": "s3", "addr": "0x7ffc", "label": "int *arr", "value": "0x2080", "tone": "accent" }
+      ]
+    },
+    {
+      "name": "Heap (Manual delete)",
+      "cells": [
+        { "id": "h1", "addr": "0x1040", "label": "new int", "value": "25", "tone": "amber" },
+        { "id": "h2", "addr": "0x2080", "label": "new int[5]", "value": "{1, 2, 0..}", "tone": "accent" }
+      ]
+    }
+  ],
+  "pointers": [
+    { "from": "s2", "to": "h1", "label": "delete p" },
+    { "from": "s3", "to": "h2", "label": "delete[] arr" }
+  ]
+}
+```
+
 ## C-Style Arrays Decay to Pointers
 
 When you pass `int nums[5]` into a function `void print(int *p, std::size_t n)`, the array **decays** into a pointer to its first element (`&nums[0]`), losing its size! That's why modern C++ prefers `std::array<int, 5>` (fixed size) and `std::vector<int>` (dynamic size) over raw C-arrays.
@@ -60,8 +89,63 @@ When you pass `int nums[5]` into a function `void print(int *p, std::size_t n)`,
 2. **Mismatched `delete`**: calling `delete arr;` instead of `delete[] arr;` corrupts heap metadata.
 3. **Use-after-free**: always set raw pointers to `nullptr` after `delete`, or better yet, graduate to `std::unique_ptr` and `std::vector` (Chapter 17).
 
+## Key Takeaways
+
+- Pointers (`T*`) store memory addresses, can be `nullptr`, and can be reseated, unlike references (`T&`).
+- Stack memory is fast and automatically freed at scope exit, while heap allocations (`new` / `new[]`) persist until manually freed with matching `delete` / `delete[]`.
+- C-style arrays decay to raw pointers when passed to functions, losing length info—prefer `std::array` or `std::vector`.
+- In production modern C++, wrap heap ownership inside `std::unique_ptr` or STL containers instead of raw `new` / `delete`.
+
+## Related Chapters
+
+- [17. Smart Pointers & RAII](/book/cpp/09-smart-pointers)
+- [C: Pointers & Addresses](/book/c/06-pointers)
+- [C: Dynamic Memory Allocation](/book/c/08-memory-allocation)
+
 ## Practice
 
 1. Write a `swap_ptrs(int *a, int *b)` function that swaps two integers only if neither pointer is `nullptr`.
 2. Dynamically allocate an `int[n]` array with `new[]`, fill it with squares `i * i`, print them, and free with `delete[]`.
 3. Explain why `int *make_bad() { int x = 5; return &x; }` produces garbage or crashes when dereferenced.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```cpp
+void swap_ptrs(int *a, int *b) {
+    if (a == nullptr || b == nullptr) return;
+    int tmp = *a;
+    *a = *b;
+    *b = tmp;
+}
+```
+
+Checking `nullptr` first prevents dereferencing an invalid address.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```cpp
+#include <iostream>
+
+int main() {
+    int n = 5;
+    int *arr = new int[n];
+    for (int i = 0; i < n; ++i) arr[i] = i * i;
+    for (int i = 0; i < n; ++i) std::cout << arr[i] << " ";
+    std::cout << "\n";
+    delete[] arr;
+    arr = nullptr;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+`x` is a local stack variable whose lifetime ends the moment `make_bad()` returns. The returned pointer points into reclaimed stack memory (a dangling pointer), so dereferencing it is **Undefined Behavior**.
+
+</details>

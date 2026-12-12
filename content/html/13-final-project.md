@@ -1,7 +1,7 @@
 ---
 title: "29. Final Project: Portfolio Page"
 order: 29
-readTime: "15 min"
+readTime: "8 min"
 level: "Advanced"
 ---
 
@@ -183,8 +183,49 @@ Build a single-page developer portfolio (`index.html`) that satisfies all six te
 
 Testing in plain HTML without CSS reveals broken `src` filenames, missing `alt` attributes, and missing `<label>` links immediately. Fix every W3C validator error and keyboard trap here before styling in the **CSS3** book!
 
+## Key Takeaways
+
+- Prove document semantics, landmark structure, and keyboard navigation **before** writing CSS so aesthetics sit on a rock-solid skeleton.
+- A production HTML5 page integrates `<head>` SEO + JSON-LD, semantic landmarks, responsive `<picture>`, captioned `<video>`, `<canvas>` visuals, native `<dialog>`/`<details>`, and accessible `<form>` controls.
+- Validating with W3C Nu Checker and Lighthouse catches broken asset paths, missing labels, and focus traps early.
+
+## Related Chapters
+
+- [Deploy & Publish](/book/html/deploy-and-publish)
+- [Accessibility Part 2: WCAG & Testing](/book/html/accessibility-part-2)
+- [CSS Foundations](/book/css/01-foundations)
+
 ## Practice
 
 1. Save this code as `index.html`, create placeholder assets (`demo-captions.vtt`, `demo-poster.jpg`, `codeshelf-800.webp`), and run it on Live Server.
 2. Add two more project `<article>` cards with their own `<dialog>` case-study modals and customize the `<canvas>` chart with your own skills.
 3. Run the **W3C Nu Validator** and **Lighthouse** in Chrome DevTools, score yourself against the rubric above, and deploy the finished page live!
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Place `index.html` and the placeholder assets in the same folder, launch **Live Server** (`http://127.0.0.1:5500/`), and verify in DevTools **Network** that all assets return `200 OK` (and `demo-captions.vtt` serves valid `WEBVTT` text).
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Duplicate the project `<article>` block for each new project, give each `<dialog>` a unique `id` (e.g., `project-2-dialog`), and wire each button via a `data-dialog` attribute:
+
+```js
+document.querySelectorAll("[data-dialog]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.getElementById(btn.dataset.dialog).showModal();
+  });
+});
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Submit your rendered HTML at `validator.w3.org/nu/` until it shows **Document checking completed. No errors or warnings to show.** Then run Chrome DevTools **Lighthouse** in Incognito and verify Accessibility and SEO scores reach `95–100` before pushing to GitHub Pages, Netlify, or Vercel.
+
+</details>

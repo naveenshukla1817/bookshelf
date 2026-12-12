@@ -1,7 +1,7 @@
 ---
 title: "21. Debugging & Profiling"
 order: 21
-readTime: "11 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -71,8 +71,73 @@ python -m cProfile -s cumtime slow_script.py | head -n 20
 
 Forgetting a `breakpoint()` in deployed code hangs automated tests or web workers waiting for interactive stdin! Run `PYTHONBREAKPOINT=0 python app.py` in CI/production to disable all breakpoints globally, and let `ruff` flag leftover `breakpoint()` calls before committing.
 
+## Key Takeaways
+
+- Read Python tracebacks **bottom-up**: start with the exception type and crashing line, then trace upward to see which caller supplied bad state.
+- Use `breakpoint()` to drop into `pdb` (`n`, `s`, `c`, `p expr`, `q`), and set `PYTHONBREAKPOINT=0` in CI/production so forgotten breakpoints never hang.
+- Always **measure before optimizing**: use `timeit` for micro-benchmarks and `python -m cProfile -s cumtime` to locate real CPU bottlenecks.
+
+## Related Chapters
+
+- [Exceptions, Modules & Virtual Environments](/book/python/08-exceptions-modules) — understand exception types and how stack frames unwind.
+- [Lists, Tuples, Sets & Dictionaries](/book/python/05-data-structures) — see why switching `list` membership to `set` slashes lookup runtime.
+- [Big-O Complexity](/book/dsa/01-big-o-complexity) — reason about algorithmic scaling alongside `timeit` measurements.
+
 ## Practice
 
 1. Write a buggy function with an off-by-one loop error, insert `breakpoint()`, and inspect variables with `p` and `n` in `pdb`.
 2. Use `timeit` to compare joining 1,000 strings with `"".join(...)` vs `+=` inside a loop.
 3. Run `python -m cProfile -s tottime` on a script with two helper functions and identify which function consumes the most CPU time.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Insert `breakpoint()` just before the suspect index access; in `pdb`, run `p i` and `p items[i]` and step with `n` to spot `range(len(items) + 1)` going past the last valid index:
+
+```python
+def sum_items(items: list[int]) -> int:
+    total = 0
+    for i in range(len(items) + 1):  # BUG: off-by-one!
+        if i == len(items):
+            breakpoint()  # Inspect `p i` and `p len(items)` here
+        total += items[i]
+    return total
+```
+
+Fixing `range(len(items) + 1)` to `range(len(items))` (or iterating `for x in items:`) resolves the `IndexError`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+`"".join(...)` allocates the final string once, whereas repeated `+=` can allocate intermediate strings:
+
+```python
+import timeit
+
+join_time = timeit.timeit(
+    '"".join(str(i) for i in range(1000))',
+    number=1000,
+)
+plus_time = timeit.timeit(
+    's = ""\nfor i in range(1000): s += str(i)',
+    number=1000,
+)
+print(f"join: {join_time:.4f}s vs +=: {plus_time:.4f}s")
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Write two helpers (`fast_work` and `heavy_work`) in `profile_demo.py` and run `cProfile` sorted by `tottime` (time spent directly inside each function, excluding subcalls):
+
+```bash
+python -m cProfile -s tottime profile_demo.py
+```
+
+Look at the top rows under `tottime`—`heavy_work` will sit near the top with the highest self-time and cumulative time.
+
+</details>

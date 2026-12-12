@@ -1,7 +1,7 @@
 ---
 title: "26. Capstone: Student Record Manager"
 order: 26
-readTime: "15 min"
+readTime: "5 min"
 level: "Advanced"
 ---
 
@@ -96,8 +96,85 @@ clean:
 
 Never run `fwrite(node, sizeof(Student), 1, fp)` when a struct contains a `next` pointer! Reloading that raw pointer address in a future run causes an immediate segfault. Always serialize fields individually (or zero `next` and rebuild links on load).
 
+## Key Takeaways
+
+- Real C applications separate data modeling/persistence (`student.h`, `student.c`), CLI orchestration (`main.c`), and automated builds (`Makefile`).
+- Never serialize structs containing raw pointers (`next`) directly with `fwrite`—write fields individually and rebuild links when loading.
+- Always pair binary persistence (`.dat`) with explicit `free_list()` cleanup and AddressSanitizer/`valgrind` verification.
+- Using `Student **head` lets insert/delete helpers update the caller's list head cleanly, including deleting the first node.
+
+## Related Chapters
+
+- [Linked Lists, Debugging & Build Tools](/book/c/12-data-structures-debugging)
+- [Advanced File I/O](/book/c/advanced-file-io)
+- [Libraries & Build Flags](/book/c/libraries-build-flags)
+
 ## Practice
 
 1. Split the code above into `student.h`, `student.c`, and `main.c`, adding `load_binary()` and `find_by_id()`.
 2. Add a `delete_by_id(Student **head, int id)` function that unlinks and frees a matching node cleanly.
 3. Build with `make`, insert 5 students, export CSV, reload from `students.dat`, and verify zero memory leaks under AddressSanitizer or `valgrind`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Read fixed-order fields back until `fread(&id, ...)` returns `0` and push each reconstructed record onto the list:
+
+```c
+const Student *find_by_id(const Student *head, int id) {
+    for (const Student *cur = head; cur; cur = cur->next) {
+        if (cur->id == id) return cur;
+    }
+    return NULL;
+}
+
+Student *load_binary(const char *path) {
+    FILE *fp = fopen(path, "rb");
+    if (!fp) return NULL;
+    Student *head = NULL;
+    int id;
+    char name[64];
+    double gpa;
+    while (fread(&id, sizeof(id), 1, fp) == 1 &&
+           fread(name, sizeof(name), 1, fp) == 1 &&
+           fread(&gpa, sizeof(gpa), 1, fp) == 1) {
+        head = add_student(head, id, name, gpa);
+    }
+    fclose(fp);
+    return head;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Using a double pointer `Student **cur = head` handles deleting either the head node or any interior node without a special-case branch:
+
+```c
+#include <stdbool.h>
+
+bool delete_by_id(Student **head, int id) {
+    Student **cur = head;
+    while (*cur) {
+        if ((*cur)->id == id) {
+            Student *victim = *cur;
+            *cur = victim->next;
+            free(victim);
+            return true;
+        }
+        cur = &(*cur)->next;
+    }
+    return false;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Run `make`, run `./records`, call `free_list(head)` before exiting `main()`, and inspect stdout/stderr. Because `Makefile` compiles with `-fsanitize=address,undefined`, LeakSanitizer runs automatically on process exit and exits with status `0` and zero leak reports when every node is freed and every `FILE *` is closed.
+
+</details>

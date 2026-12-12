@@ -1,7 +1,7 @@
 ---
 title: "05. Functions & Scope"
 order: 5
-readTime: "11 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -84,8 +84,74 @@ users.sort(key=lambda u: u[1])
 print(users)  # [('Ravi', 19), ('Kiran', 22), ('Asha', 24)]
 ```
 
+## Key Takeaways
+
+- Functions encapsulate logic with clear inputs and `return` outputs (returning `None` implicitly if no `return` is reached).
+- `*args` packs extra positional arguments into a `tuple`, while `**kwargs` packs extra keyword arguments into a `dict`.
+- Python resolves names via the **LEGB** rule: **L**ocal → **E**nclosing → **G**lobal → **B**uilt-in.
+- Default arguments evaluate once at `def` time—use `None` as the sentinel instead of mutable defaults like `[]` or `{}`.
+
+## Related Chapters
+
+- [Functions Deep Dive](/book/python/functions-deep-dive) — explore closures, `nonlocal`, higher-order functions, and recursion.
+- [Control Flow & Loops](/book/python/03-control-flow) — combine loops and conditionals inside reusable helper functions.
+- [Type Hints & Testing with pytest](/book/python/11-typing-testing) — annotate parameters and verify edge cases automatically.
+
 ## Practice
 
 1. Write `summarize_order(customer, *items, discount=0)` that returns a formatted summary string.
 2. Reproduce the mutable default bug in Python and verify that switching to `None` fixes it.
 3. Sort a list of dictionaries `[{"name": "JS", "chapters": 12}, {"name": "C", "chapters": 12}]` by `"name"` using a `lambda`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+`*items` captures any number of item names as a tuple, and `discount=0` provides a keyword-friendly default:
+
+```python
+def summarize_order(customer: str, *items: str, discount: float = 0) -> str:
+    joined = ", ".join(items) if items else "no items"
+    return f"{customer} ordered [{joined}] (discount: {discount}%)"
+
+print(summarize_order("Asha", "Notebook", "Pen", discount=10))
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Calling `bad_append` twice without passing `bucket` mutates the exact same list object; using `bucket=None` creates a fresh list on every call:
+
+```python
+def bad_append(item, bucket=[]):
+    bucket.append(item)
+    return bucket
+
+print(bad_append("a"))  # ['a']
+print(bad_append("b"))  # ['a', 'b']  <-- leaked from first call!
+
+def safe_append(item, bucket=None):
+    if bucket is None:
+        bucket = []
+    bucket.append(item)
+    return bucket
+
+print(safe_append("a"))  # ['a']
+print(safe_append("b"))  # ['b']
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Pass `key=lambda book: book["name"]` to `.sort()` or `sorted()`:
+
+```python
+books = [{"name": "JS", "chapters": 12}, {"name": "C", "chapters": 12}]
+books.sort(key=lambda book: book["name"])
+print(books)  # [{'name': 'C', 'chapters': 12}, {'name': 'JS', 'chapters': 12}]
+```
+
+</details>

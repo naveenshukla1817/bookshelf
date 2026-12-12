@@ -1,7 +1,7 @@
 ---
 title: "15. Packages & Project Structure"
 order: 15
-readTime: "11 min"
+readTime: "5 min"
 level: "Intermediate"
 ---
 
@@ -74,8 +74,78 @@ uv run pytest
 
 If `a.py` imports `b.py` at top level and `b.py` imports `a.py`, Python raises `ImportError: cannot import name ... (partially initialized module)`. Fix circular imports by extracting shared code into a third module or moving the import inside a function. Also never run `python src/my_app/cli.py` directly when it uses relative imports—run `python -m my_app.cli` from the project root instead!
 
+## Key Takeaways
+
+- Placing code inside a **`src/` layout** ensures `pytest` imports the installed package cleanly rather than shadowing it with local files.
+- `__init__.py` marks a folder as a package and lets you curate its public surface with `__all__`.
+- `pyproject.toml` unifies package metadata, dependencies, Python version constraints, and `[project.scripts]` CLI entry points.
+- Install packages locally in editable mode (`pip install -e .` or `uv add` / `uv run`) and run module entry points with `python -m pkg.mod`.
+
+## Related Chapters
+
+- [Exceptions, Modules & Virtual Environments](/book/python/08-exceptions-modules) — review `.venv` isolation and `if __name__ == "__main__":`.
+- [Type Hints & Testing with pytest](/book/python/11-typing-testing) — structure `tests/` alongside `src/` for clean test discovery.
+- [.gitignore & Untracking](/book/git/04-gitignore-untracking) — exclude `dist/`, `*.egg-info/`, and `.venv/` from Git commits.
+
 ## Practice
 
 1. Create a `src/calc/` package with `ops.py` (`add`, `mul`) and `__init__.py` re-exporting both functions.
 2. Add a minimal `pyproject.toml` with `[project]` metadata and `[project.scripts]` pointing to a `main()` function.
 3. Install the package in editable mode (`pip install -e .` or `uv pip install -e .`) and verify importing `calc` works from outside the repo folder.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Create `src/calc/ops.py` and re-export the public functions via relative import in `src/calc/__init__.py`:
+
+```python
+# src/calc/ops.py
+def add(a: float, b: float) -> float:
+    return a + b
+
+def mul(a: float, b: float) -> float:
+    return a * b
+```
+
+```python
+# src/calc/__init__.py
+from .ops import add, mul
+
+__all__ = ["add", "mul"]
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Declare `setuptools` as the build backend so `src/` discovery works cleanly out of the box:
+
+```toml
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "calc"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[project.scripts]
+calc-cli = "calc.cli:main"
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Installing with `-e .` writes an editable `.pth`/finder hook into `.venv/site-packages`, so Python resolves `import calc` from any working directory:
+
+```bash
+pip install -e .
+cd ..
+python -c "import calc; print(calc.add(2, 3))"
+```
+
+</details>

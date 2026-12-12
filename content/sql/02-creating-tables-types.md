@@ -1,7 +1,7 @@
 ---
 title: "02. Creating Tables & Data Types"
 order: 2
-readTime: "7 min"
+readTime: "5 min"
 level: "Beginner"
 ---
 
@@ -64,8 +64,65 @@ DROP TABLE IF EXISTS products_old;
 
 In PostgreSQL, plain `TIMESTAMP` discards time-zone offsets, turning `"2026-05-01 09:00+05:30"` into a naive wall-clock time that breaks for global users. Always choose `TIMESTAMPTZ` (`TIMESTAMP WITH TIME ZONE`), which normalizes timestamps to UTC internally and renders them accurately in any client zone.
 
+## Key Takeaways
+
+- Choose exact `NUMERIC(p, s)` or integer cents (`INTEGER`) for financial amounts—never binary floating-point types (`FLOAT`/`REAL`).
+- Add `NOT NULL` and `DEFAULT` constraints directly in `CREATE TABLE` so incomplete or malformed records are rejected at the storage layer.
+- Use `TIMESTAMPTZ` instead of naive `TIMESTAMP` so dates remain unambiguous across time zones.
+- `ALTER TABLE ... ADD COLUMN` evolves existing tables, though adding `NOT NULL` to populated tables requires a `DEFAULT` value.
+
+## Related Chapters
+
+- [01. What Are Databases & Setup](/book/sql/01-databases-setup)
+- [03. Primary Keys, Foreign Keys & Constraints](/book/sql/03-keys-constraints)
+- [13. Database Design & Normalization](/book/sql/13-schema-design-normalization)
+
 ## Practice
 
 1. Write a `CREATE TABLE users` statement with `id`, `email` (`NOT NULL`), `full_name` (`NOT NULL`), `is_admin` (`BOOLEAN` defaulting to `FALSE`), and `created_at` (`TIMESTAMPTZ` defaulting to `CURRENT_TIMESTAMP`).
 2. Add a `bio TEXT` column to `users` using `ALTER TABLE`, and verify why `NOT NULL` without a `DEFAULT` fails if rows already exist.
 3. Create an `invoices` table that stores `subtotal` and `tax` using `NUMERIC(12, 2)`—and explain why `REAL` would be dangerous here.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```sql
+CREATE TABLE users (
+    id         INTEGER PRIMARY KEY,
+    email      TEXT NOT NULL,
+    full_name  TEXT NOT NULL,
+    is_admin   BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+Setting `NOT NULL DEFAULT FALSE` on `is_admin` ensures every user starts as a non-admin even when omitted from `INSERT`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```sql
+ALTER TABLE users ADD COLUMN bio TEXT;
+```
+
+If `users` already contains rows, `ALTER TABLE users ADD COLUMN bio TEXT NOT NULL;` fails because the database has no value to populate `bio` on those existing rows—violating `NOT NULL` immediately. Supplying a `DEFAULT ''` (or making it nullable first, backfilling, then adding `NOT NULL`) solves it.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```sql
+CREATE TABLE invoices (
+    id         INTEGER PRIMARY KEY,
+    subtotal   NUMERIC(12, 2) NOT NULL,
+    tax        NUMERIC(12, 2) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+`REAL` uses binary IEEE-754 floating point, which cannot represent base-10 fractions like `0.10` or `0.20` exactly (`0.1 + 0.2 = 0.30000000000000004`). Over thousands of invoices, rounding drift breaks ledger reconciliations; `NUMERIC(12, 2)` stores exact base-10 decimals.
+
+</details>

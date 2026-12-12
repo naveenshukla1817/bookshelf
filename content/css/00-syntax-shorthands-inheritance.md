@@ -1,7 +1,7 @@
 ---
 title: "01. Syntax, Shorthands & Inheritance"
 order: 1
-readTime: "8 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -66,8 +66,69 @@ button, input {
 
 Writing `background: #18181b;` on `.card:hover` resets `background-image`, `background-position`, and `background-size` back to defaults! Always use longhands (`background-color: #27272a`) when overriding a single aspect of a shorthand.
 
+## Key Takeaways
+
+- Typographic properties (`color`, `font-family`, `line-height`) inherit automatically from parent to child, whereas box-model properties (`margin`, `padding`, `border`, `background`) do not.
+- Clockwise shorthands follow **Top → Right → Bottom → Left** (1 to 4 values), and omitted sub-properties are silently reset to defaults.
+- Explicit keywords (`inherit`, `initial`, `unset`, `revert`) let you opt form controls into parent typography or roll elements back to user-agent defaults.
+- Logical properties like `padding-block` and `padding-inline` adapt cleanly across left-to-right and right-to-left writing modes.
+
+## Related Chapters
+
+- [CSS Foundations](/book/css/01-foundations)
+- [Selectors, Cascade & Specificity](/book/css/selectors-cascade)
+- [Text, Fonts & Web Fonts](/book/css/text-fonts-webfonts)
+
 ## Practice
 
 1. Write a `.pill` class using 2-value `padding` shorthand (`6px 14px`) and inspect all four computed sides in DevTools.
 2. Add `font: inherit` to a `<button>` inside a custom-font `<section>` and compare before/after typography.
 3. Apply `all: revert` to a nested element and observe how it differs from `all: initial`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+With two values, the first sets top and bottom (`6px`) and the second sets left and right (`14px`):
+
+```css
+.pill {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+```
+
+In DevTools' **Computed** pane, `padding-top` and `padding-bottom` resolve to `6px`, while `padding-left` and `padding-right` resolve to `14px`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+User-agent stylesheets explicitly set `font` on form controls like `<button>`, which blocks inheritance from `<body>` or `<section>`. Adding `font: inherit` restores the parent's `font-family`, `font-size`, and `line-height`:
+
+```css
+section {
+  font-family: "Georgia", serif;
+  font-size: 1.125rem;
+}
+
+section button {
+  font: inherit;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+`all: initial` wipes every property back to the CSS specification's raw initial values (turning block elements like `<ul>` or `<div>` into `display: inline` and stripping list bullets/margins). `all: revert` rolls back author styles to the **browser's built-in user-agent stylesheet**, preserving native `display: block`, list markers, and default spacing:
+
+```css
+.raw-list {
+  all: revert; /* keeps <ul> bullets and block layout */
+}
+```
+
+</details>

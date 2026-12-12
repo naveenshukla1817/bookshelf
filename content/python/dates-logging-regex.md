@@ -1,7 +1,7 @@
 ---
 title: "13. Dates, Logging & Regex"
 order: 13
-readTime: "12 min"
+readTime: "4 min"
 level: "Intermediate"
 ---
 
@@ -77,8 +77,73 @@ redacted = EMAIL_RE.sub("[REDACTED]", log_line)
 
 In Python 3.12+, `datetime.utcnow()` is **deprecated** because it returns a naive datetime—always use `datetime.now(timezone.utc)`. In regex, `*` and `+` are **greedy**: `r"<.*>"` on `"<b>hi</b>"` matches the entire string instead of just `"<b>"`. Add `?` (`r"<.*?>"`) to make quantifiers lazy!
 
+## Key Takeaways
+
+- Always generate backend timestamps in **UTC** with `datetime.now(timezone.utc)` (never deprecated naive `datetime.utcnow()`) and convert to local `ZoneInfo` only at display time.
+- Prefer `logging` over `print()` in production so messages carry severity levels, timestamps, and configurable file/console handlers.
+- Write regex patterns with raw strings (`r"..."`), precompile hot patterns via `re.compile()`, and use lazy quantifiers (`*?`, `+?`) to prevent over-matching.
+
+## Related Chapters
+
+- [Strings in Depth](/book/python/strings-in-depth) — understand raw strings `r"..."` and formatting specifiers.
+- [File I/O, pathlib & JSON](/book/python/07-files-json) — route logs and parsed records cleanly to files.
+- [Debugging & Profiling](/book/python/debugging-profiling) — pair structured logging with interactive debugging and profiling.
+
 ## Practice
 
 1. Parse `"2026-11-15T09:30:00+00:00"` with `datetime.fromisoformat()` and convert it to `"America/New_York"`.
 2. Configure `logging` with both a console `StreamHandler` and a `FileHandler("app.log")` at `INFO` level.
 3. Write a compiled regex to extract all `#hashtags` from a social post string using `re.findall`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+`datetime.fromisoformat()` parses ISO-8601 strings with offsets into an aware `datetime`, which `.astimezone()` converts to New York time:
+
+```python
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+dt_utc = datetime.fromisoformat("2026-11-15T09:30:00+00:00")
+dt_ny = dt_utc.astimezone(ZoneInfo("America/New_York"))
+print(dt_ny.isoformat())  # 2026-11-15T04:30:00-05:00
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Pass both `StreamHandler()` and `FileHandler("app.log", encoding="utf-8")` to `logging.basicConfig(handlers=...)`:
+
+```python
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    handlers=[
+        logging.StreamHandler(),
+        logging.FileHandler("app.log", encoding="utf-8"),
+    ],
+)
+logging.info("Service started cleanly")
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Match `#` followed by one or more word characters (`\w+`), optionally anchored after start-of-string or whitespace:
+
+```python
+import re
+
+HASHTAG_RE = re.compile(r"#(\w+)")
+post = "Shipping #Python 3.13 tools with #pytest and #ruff!"
+tags = HASHTAG_RE.findall(post)
+print(tags)  # ['Python', 'pytest', 'ruff']
+```
+
+</details>

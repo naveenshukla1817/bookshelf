@@ -1,7 +1,7 @@
 ---
 title: "05. Text, Links & Images"
 order: 5
-readTime: "8 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -64,8 +64,72 @@ Setting `width` and `height` lets the browser reserve exact space *before* the i
 - Never write `alt="image"` or `alt="photo.jpg"`. Describe what the image conveys (or set `alt=""` if it is purely decorative).
 - Never write `<a href="...">Click here</a>`—write descriptive link text like `<a href="...">Read the Python chapter</a>` so screen readers make sense out of context.
 
+## Key Takeaways
+
+- Maintain a logical heading outline (`<h1>` -> `<h2>` -> `<h3>`) without skipping levels so both readers and screen readers can scan the document.
+- Always pair `target="_blank"` on external `<a>` links with `rel="noopener noreferrer"` and use descriptive link text instead of "Click here".
+- Every meaningful `<img>` needs descriptive `alt` text (or `alt=""` if purely decorative) plus explicit `width` and `height` to prevent Cumulative Layout Shift (CLS).
+
+## Related Chapters
+
+- [Paths & Special Links](/book/html/paths-links)
+- [Responsive Images](/book/html/08-responsive-images)
+- [Text Semantics](/book/html/text-semantics)
+
 ## Practice
 
 1. Create a mini article with one `<h1>`, two `<h2>` sections, and a jump link at the top that scrolls straight to the second section.
 2. Wrap an `<img>` inside `<figure>` with explicit `width`, `height`, meaningful `alt`, and a `<figcaption>`.
 3. Add an external link that opens safely in a new tab using `rel="noopener noreferrer"`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Give the second `<h2>` an `id` and point a fragment anchor (`href="#part-two"`) at it:
+
+```html
+<article>
+  <h1>Web Typography Basics</h1>
+  <p><a href="#part-two">Jump to Line Length</a></p>
+
+  <h2>Choosing a Scale</h2>
+  <p>Keep heading steps consistent from h1 down to h3.</p>
+
+  <h2 id="part-two">Line Length</h2>
+  <p>Aim for 55 to 75 characters per line for comfortable reading.</p>
+</article>
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```html
+<figure>
+  <img
+    src="images/dom-tree.png"
+    alt="Tree diagram showing html branching into head and body nodes"
+    width="640"
+    height="360"
+  />
+  <figcaption>Figure 1: Every tag becomes a node in the DOM tree.</figcaption>
+</figure>
+```
+
+Explicit `width` and `height` let the browser reserve the `16:9` aspect ratio box before the image loads.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```html
+<a href="https://html.spec.whatwg.org/" target="_blank" rel="noopener noreferrer">
+  Read the WHATWG HTML Living Standard
+</a>
+```
+
+`rel="noopener noreferrer"` severs `window.opener` access so the external page cannot redirect or inspect your original tab.
+
+</details>

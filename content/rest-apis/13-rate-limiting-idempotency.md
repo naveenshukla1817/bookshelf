@@ -1,7 +1,7 @@
 ---
 title: "13. Rate Limiting & Idempotency Keys"
 order: 13
-readTime: "10 min"
+readTime: "5 min"
 level: "Advanced"
 ---
 
@@ -37,6 +37,22 @@ export async function checkRateLimit(redis, clientKey, limit = 100, windowSec = 
 
 When `allowed` is `false`, return **`429 Too Many Requests`** with `Retry-After` and standard `RateLimit-*` headers so polite SDKs know exactly when to back off.
 
+```diagram
+{
+  "type": "flow",
+  "title": "Rate Limiting Token Bucket Flow",
+  "caption": "Each request refills tokens based on elapsed time up to bucket capacity, rejects with 429 if empty, or atomically consumes 1 token in Redis.",
+  "nodes": [
+    { "id": "req", "label": "1. Client Req", "sub": "Extract IP / Key", "tone": "default" },
+    { "id": "refill", "label": "2. Refill Bucket", "sub": "min(cap, t + dt*r)", "tone": "amber" },
+    { "id": "gate", "label": "3. Token Gate", "sub": "0 -> 429 Retry-After", "tone": "rose" },
+    { "id": "deduct", "label": "4. Deduct 1 Token", "sub": "Atomic Redis Tx", "tone": "accent" },
+    { "id": "headers", "label": "5. Route + Headers", "sub": "RateLimit-Remaining", "tone": "emerald" }
+  ],
+  "edges": ["lookup key", "compute tokens", "tokens >= 1", "allow"]
+}
+```
+
 ## Safe `POST` Retries With `Idempotency-Key`
 
 Mobile networks drop connections right *after* the server commits a payment but *before* the client receives `201 Created`. Have the client send a UUID in `Idempotency-Key`, and store `(user_id, key, request_hash, status_code, response_body)` in Postgres or Redis:
@@ -68,8 +84,55 @@ app.post("/v1/charges", requireAuth, async (req, res) => {
 
 Behind Nginx, Cloudflare, or AWS ALB, `req.ip` is often the *load balancer's* internal IP (`10.0.0.5`), meaning one abusive user triggers `429` for every customer on Earth! Configure `app.set("trust proxy", 1)` accurately—and rate-limit `/login` by **both IP and account email** to stop credential stuffing.
 
+## Key Takeaways
+
+- **Eliminate boundary bursts**: Sliding windows (Redis `ZSET`) and token buckets smooth out traffic spikes that bypass fixed-minute counters.
+- **Return helpful `429` headers**: Always send `Retry-After` and `RateLimit-*` headers so well-behaved clients back off cleanly.
+- **Make `POST` retries safe with `Idempotency-Key`**: Cache `(reqHash, status, body)` per `(userId, key)` and reject mismatched payload reuse with `422`.
+- **Configure `trust proxy` accurately**: Without `app.set("trust proxy", 1)`, rate limiters see the load balancer's IP and throttle all users together.
+
+## Related Chapters
+
+- [02. HTTP Methods, Idempotency & Status Codes](/book/rest-apis/02-methods-status-codes)
+- [12. Caching: HTTP Headers, ETag & Redis](/book/rest-apis/12-caching-etag-redis)
+- [16. API Security & OWASP Top 10](/book/rest-apis/16-api-security-owasp)
+
 ## Practice
 
 1. Explain the fixed-window boundary burst bug and how a sliding window or token bucket fixes it.
 2. Add `Retry-After: 60` and `X-RateLimit-Remaining` headers to a middleware returning `429`.
 3. Why must an idempotency store compare a hash of the request payload when replaying a saved response?
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+With a fixed 1-minute window (`12:00` and `12:01`) and a limit of `100 req/min`, an attacker can send `100` requests at `12:00:59` and `100` more at `12:01:01`—achieving `200` requests in 2 seconds. A **sliding window** tracks exact timestamps over the rolling past 60 seconds, while a **token bucket** enforces a steady refill rate $r$ and maximum burst capacity $C$, preventing boundary double-bursts.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```javascript
+export function rateLimitMiddleware(limit = 100, windowSec = 60) {
+  return async (req, res, next) => {
+    const { allowed, remaining } = await checkRateLimit(redis, req.ip, limit, windowSec);
+    res.setHeader("X-RateLimit-Limit", limit);
+    res.setHeader("X-RateLimit-Remaining", remaining);
+    if (!allowed) {
+      res.setHeader("Retry-After", String(windowSec));
+      return res.status(429).json({ title: "Too Many Requests", status: 429 });
+    }
+    next();
+  };
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+If a buggy client reuses the same `Idempotency-Key` for two *different* operations (e.g., charging `10 USD` then accidentally reusing the key to charge `99 USD`), silently returning the first receipt would mask a serious bug and mislead the caller. Comparing `reqHash` catches key reuse with different payloads and fails loudly with `422`.
+
+</details>

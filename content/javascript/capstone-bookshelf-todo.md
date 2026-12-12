@@ -1,7 +1,7 @@
 ---
 title: "26. Capstone: Interactive Bookshelf & Todo App"
 order: 26
-readTime: "14 min"
+readTime: "7 min"
 level: "Advanced"
 ---
 
@@ -159,8 +159,93 @@ loadRecommendedBooks();
 
 If you built `<li>${todo.text}</li>` with `innerHTML`, typing `<img src=x onerror=alert(1)>` into your own todo box executes arbitrary JavaScript! Always render user-entered strings with `textContent` and `createElement`.
 
+## Key Takeaways
+
+- Structure browser apps around a single `state` source of truth with a unidirectional `action -> update state -> persist -> render()` cycle.
+- Split persistence (`storage.js`) and UI orchestration (`app.js`) into clean ES Modules.
+- Combine event delegation (`closest()`), `AbortSignal.timeout()` on `fetch()`, and `createElement` + `textContent` for safe, responsive UIs.
+- Never interpolate user-entered todo text into `innerHTML`.
+
+## Related Chapters
+
+- [DOM & Events](/book/javascript/04-dom-events)
+- [ES Modules & Modern Tooling](/book/javascript/08-modules-tooling)
+- [HTTP, Fetch & CORS](/book/javascript/http-fetch-cors)
+
 ## Practice
 
 1. Add a filter bar (`All` / `Active` / `Completed`) backed by `URLSearchParams` (`?filter=active`) so refreshing preserves the active filter.
 2. Add a live search `<input>` debounced by 250ms to filter recommended books by title.
 3. Add an `aria-live` status banner showing `"3 of 5 tasks completed"` that updates automatically after every `renderTodos()`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```javascript
+function getActiveFilter() {
+  return new URLSearchParams(location.search).get("filter") ?? "all";
+}
+
+function setFilter(nextFilter) {
+  const url = new URL(location.href);
+  url.searchParams.set("filter", nextFilter);
+  history.replaceState({}, "", url);
+  renderTodos();
+}
+
+// Inside renderTodos():
+const filter = getActiveFilter();
+const visibleTodos = todos.filter((t) =>
+  filter === "active" ? !t.done : filter === "completed" ? t.done : true
+);
+```
+
+Using `URLSearchParams` with `history.replaceState` keeps the active filter in the URL across refreshes.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```javascript
+function debounce(fn, ms = 250) {
+  let id;
+  return (...args) => {
+    clearTimeout(id);
+    id = setTimeout(() => fn(...args), ms);
+  };
+}
+
+let cachedBooks = [];
+const searchInput = document.querySelector("#book-search");
+
+searchInput.addEventListener(
+  "input",
+  debounce((e) => {
+    const q = e.target.value.trim().toLowerCase();
+    const filtered = cachedBooks.filter((b) => b.title.toLowerCase().includes(q));
+    renderShelf(filtered);
+  }, 250)
+);
+```
+
+Debouncing avoids re-rendering the book shelf on every rapid keystroke.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```javascript
+const statusBanner = document.querySelector("#todo-status");
+// HTML: <p id="todo-status" aria-live="polite"></p>
+
+function updateStatusBanner() {
+  const completed = todos.filter((t) => t.done).length;
+  statusBanner.textContent = `${completed} of ${todos.length} tasks completed`;
+}
+```
+
+Call `updateStatusBanner()` at the end of `renderTodos()` so screen readers and sighted users always see the live count.
+
+</details>

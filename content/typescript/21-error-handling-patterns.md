@@ -1,7 +1,7 @@
 ---
 title: "21. Error Handling & Branded Types"
 order: 21
-readTime: "10 min"
+readTime: "4 min"
 level: "Advanced"
 ---
 
@@ -81,8 +81,67 @@ deleteUser(uid); // OK!
 
 `throw` is invisible in a function's return type (`parsePort(raw: string): number` hides that it can fail!). Use `Result<T, E>` for expected validation, network, and domain failures, and reserve `throw` for truly unrecoverable bugs.
 
+## Key Takeaways
+
+- Treat `catch (err)` as `unknown` and narrow with `err instanceof Error` before reading `.message`.
+- Model recoverable domain and network failures with a discriminated `Result<T, E>` union so callers cannot ignore errors.
+- Attach a phantom `unique symbol` brand (`Brand<string, "UserId">`) to prevent structurally identical IDs from being mixed up at zero runtime cost.
+
+## Related Chapters
+
+- [06. Type Narrowing & Discriminated Unions](/book/typescript/06-narrowing-type-guards)
+- [16. Async TypeScript & Typed Fetch](/book/typescript/16-async-typed-fetch)
+- [22. Capstone: Type-Safe Book & Task Client](/book/typescript/22-capstone-typed-api-client)
+
 ## Practice
 
 1. Write an `async function safeJsonParse<T>(raw: string): Promise<Result<unknown, string>>` (or synchronous `Result<unknown, string>`) using `try/catch` and `getErrorMessage`.
 2. Create branded types `Cents = Brand<number, "Cents">` and `Dollars = Brand<number, "Dollars">` with a `dollarsToCents(d: Dollars): Cents` converter.
 3. Verify `tsc` rejects passing a raw `"123"` string or a `BookId` into a function expecting `UserId`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```typescript
+function safeJsonParse(raw: string): Result<unknown, string> {
+  try {
+    return { ok: true, value: JSON.parse(raw) as unknown };
+  } catch (err: unknown) {
+    return { ok: false, error: getErrorMessage(err) };
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```typescript
+type Cents = Brand<number, "Cents">;
+type Dollars = Brand<number, "Dollars">;
+
+const asDollars = (n: number): Dollars => n as Dollars;
+
+function dollarsToCents(d: Dollars): Cents {
+  return Math.round(d * 100) as Cents;
+}
+
+const total = dollarsToCents(asDollars(12.99)); // 1299 as Cents
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```typescript
+function lookupUser(id: UserId): string {
+  return `User ${id}`;
+}
+
+// lookupUser("123"); // TS2345: Argument of type 'string' is not assignable to parameter of type 'UserId'.
+// lookupUser(bid);   // TS2345: Argument of type 'BookId' is not assignable to parameter of type 'UserId'.
+```
+
+</details>

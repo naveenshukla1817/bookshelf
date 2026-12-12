@@ -1,7 +1,7 @@
 ---
 title: "02. Python Foundations"
 order: 2
-readTime: "7 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -68,8 +68,58 @@ print(f"Next year you will be {age + 1}.")
 
 If you press `Tab` on one line and 4 spaces on the next, Python raises `IndentationError` or `TabError`. Configure your editor to insert 4 spaces automatically whenever you press Tab.
 
+## Key Takeaways
+
+- Python groups code blocks with **4-space indentation** instead of curly braces `{}`—indentation is part of the syntax.
+- Variables act as **name tags** bound to values at runtime rather than fixed-size memory boxes.
+- `input()` always returns a `str`, so convert numeric responses explicitly with `int()` or `float()` before doing math.
+
+## Related Chapters
+
+- [Setup & Tooling](/book/python/00-setup-tooling) — verify your Python installation, REPL, and `ruff` formatter.
+- [Variables, Types & Operators](/book/python/02-variables-and-types) — explore `int`, `float`, `str`, `bool`, slicing, and truthiness.
+- [Control Flow & Loops](/book/python/03-control-flow) — iterate over sequences with `for`, `while`, and `enumerate()`.
+
 ## Practice
 
 1. Ask the user for their name and favorite language using `input()`, then print `"Hi <name>, <language> is awesome!"`.
 2. Write a short temperature check: print `"Hot"` if `temp >= 30`, `"Pleasant"` if `temp >= 18`, otherwise `"Cold"`.
 3. Intentionally misalign one `print` inside an `if` block to see the exact `IndentationError` Python shows, then fix it.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Use `input()` to capture both strings and an f-string to format the greeting cleanly:
+
+```python
+name = input("What is your name? ")
+language = input("Favorite programming language? ")
+print(f"Hi {name}, {language} is awesome!")
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Order conditions from highest threshold to lowest so `elif temp >= 18` only runs when `temp < 30`:
+
+```python
+temp = int(input("Temperature (°C): "))
+
+if temp >= 30:
+    print("Hot")
+elif temp >= 18:
+    print("Pleasant")
+else:
+    print("Cold")
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Misaligning a statement (e.g., 2 spaces on one line and 4 on the next inside the same `if` block) produces an `IndentationError: unindent does not match any outer indentation level` (or `unexpected indent`) **before** any code executes, because Python checks indentation during parsing. Restoring uniform 4-space indentation fixes it.
+
+</details>

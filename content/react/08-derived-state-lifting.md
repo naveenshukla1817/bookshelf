@@ -1,7 +1,7 @@
 ---
 title: "08. Derived State & Lifting State Up"
 order: 8
-readTime: "8 min"
+readTime: "5 min"
 level: "Beginner"
 ---
 
@@ -69,7 +69,7 @@ export default function Accordion() {
 
 | Smell | Fix |
 | :--- | :--- |
-| `const [fullName, setFullName] = useState(first + " " + last)` | Compute `const fullName = `${first} ${last}`` during render |
+| `const [fullName, setFullName] = useState(first + " " + last)` | Compute ``const fullName = `${first} ${last}` `` during render |
 | Duplicated state in two sibling components | Lift state to closest shared parent |
 | Storing selected object `{ id, name }` when `items` array already exists | Store only `selectedId`, then derive `items.find(i => i.id === selectedId)` |
 
@@ -77,8 +77,78 @@ export default function Accordion() {
 
 Writing `const [price, setPrice] = useState(props.price)` freezes `price` at the initial mount value—later updates to `props.price` from the parent are silently ignored! Either use `props.price` directly, or let the parent control the value.
 
+## Key Takeaways
+
+- Keep a single source of truth: derive filtered lists, counts, and formatted labels during render instead of duplicating them in `useState`.
+- When sibling components must stay synchronized, lift the shared state up to their closest common parent and pass values/callbacks down as props.
+- Store minimal identifiers (like `selectedId`) rather than duplicate object copies that can fall out of sync with the main list.
+
+## Related Chapters
+
+- [Props & Component Composition](/book/react/03-props-composition)
+- [State Fundamentals & Snapshots](/book/react/06-usestate-snapshots)
+- [Context API & Avoiding Prop Drilling](/book/react/14-context-api)
+
 ## Practice
 
 1. Refactor a component that stores `items`, `completedCount`, and `remainingCount` in three `useState` calls down to a single `items` state.
 2. Lift `celsius` state into a parent `<TemperatureConverter>` so two sibling `<TempInput>` components stay synchronized in Celsius and Fahrenheit.
 3. Replace a `selectedUser` object state with `selectedUserId` and derive the active user with `.find()`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Compute `completedCount` and `remainingCount` directly from `items` during render so they can never drift out of sync:
+
+```jsx
+function TaskSummary({ initialItems }) {
+  const [items, setItems] = useState(initialItems);
+  const completedCount = items.filter((t) => t.done).length;
+  const remainingCount = items.length - completedCount;
+
+  return <p>{completedCount} done, {remainingCount} left</p>;
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Hold `celsius` in `<TemperatureConverter>` and convert to/from Fahrenheit when passing props to the second `<TempInput>`:
+
+```jsx
+function TempInput({ scale, value, onChange }) {
+  return (
+    <label>
+      {scale}: <input type="number" value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </label>
+  );
+}
+
+function TemperatureConverter() {
+  const [celsius, setCelsius] = useState(20);
+  const fahrenheit = (celsius * 9) / 5 + 32;
+
+  return (
+    <div>
+      <TempInput scale="°C" value={celsius} onChange={setCelsius} />
+      <TempInput scale="°F" value={fahrenheit} onChange={(f) => setCelsius(((f - 32) * 5) / 9)} />
+    </div>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+Storing only `selectedUserId` ensures edits to the `users` array immediately reflect in the detail panel:
+
+```jsx
+const [selectedUserId, setSelectedUserId] = useState(null);
+const selectedUser = users.find((u) => u.id === selectedUserId) ?? null;
+```
+
+</details>

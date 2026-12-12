@@ -1,7 +1,7 @@
 ---
 title: "01. Setup & How React Thinks"
 order: 1
-readTime: "8 min"
+readTime: "5 min"
 level: "Beginner"
 ---
 
@@ -70,12 +70,75 @@ export default function App() {
 
 You never call `document.querySelector("h1").textContent = ...`. Clicking the button updates `unreadCount`, and React reconciles just the text inside `<h1>`.
 
+```diagram
+{
+  "type": "flow",
+  "title": "Trigger -> Render -> Commit Lifecycle",
+  "caption": "State changes trigger a pure render pass to build a Virtual DOM tree, which React diffs and commits minimally to the browser DOM.",
+  "nodes": [
+    { "label": "1. Trigger", "sub": "Mount or setState", "tone": "amber" },
+    { "label": "2. Render", "sub": "Call App() -> VDOM", "tone": "accent" },
+    { "label": "3. Reconcile", "sub": "Diff prev vs next", "tone": "default" },
+    { "label": "4. Commit", "sub": "Patch real DOM", "tone": "emerald" }
+  ],
+  "edges": ["schedules", "produces", "minimal diff"]
+}
+```
+
 ## Watch Out: Calling Components Like Regular Functions
 
 Never write `App()` directly inside JSX or render code—always use `<App />`. Calling `App()` as a plain function bypasses React's fiber tree, breaking hooks (`useState`, `useEffect`) and reconciliation boundaries.
+
+## Key Takeaways
+
+- React models interfaces declaratively as `UI = f(state)`, replacing manual DOM mutations with predictable re-renders.
+- Components are capitalized JavaScript functions rendered as `<Component />`, never called directly as `Component()`.
+- After each trigger, React renders a Virtual DOM snapshot, diffs it against the previous tree, and commits only minimal DOM patches.
+
+## Related Chapters
+
+- [JSX & Component Fundamentals](/book/react/02-jsx-components)
+- [State Fundamentals & Snapshots](/book/react/06-usestate-snapshots)
+- [DOM & Events in JavaScript](/book/javascript/04-dom-events)
 
 ## Practice
 
 1. Scaffold a new React project with `npm create vite@latest` and inspect `index.html` and `src/main.jsx`.
 2. Edit `src/App.jsx` so a button toggles a `isOnline` boolean between `"Online"` and `"Offline"`.
 3. Open React DevTools in your browser and watch the component tree highlight only the text node that updates on click.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+Running `npm create vite@latest my-react-app -- --template react` generates an `index.html` containing a single `<div id="root"></div>` mount point and a `src/main.jsx` that calls `createRoot(document.getElementById("root")).render(<StrictMode><App /></StrictMode>)`.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+Store `isOnline` with `useState(true)` and flip it using the functional updater:
+
+```jsx
+import { useState } from "react";
+
+export default function App() {
+  const [isOnline, setIsOnline] = useState(true);
+
+  return (
+    <main>
+      <p>Status: {isOnline ? "Online" : "Offline"}</p>
+      <button onClick={() => setIsOnline((prev) => !prev)}>Toggle Status</button>
+    </main>
+  );
+}
+```
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+In React DevTools Components tab, enable **"Highlight updates when components render"**. Clicking the toggle button flashes the `<App />` outline while the browser Elements inspector highlights only the updated text node inside `<p>`—demonstrating surgical reconciliation rather than rebuilding the whole DOM.
+
+</details>

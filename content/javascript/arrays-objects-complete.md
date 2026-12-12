@@ -1,7 +1,7 @@
 ---
 title: "08. Arrays & Objects Complete"
 order: 8
-readTime: "11 min"
+readTime: "4 min"
 level: "Beginner"
 ---
 
@@ -75,8 +75,71 @@ console.log(others); // ["Dana"]
 
 Calling `items.splice(0, 1)` or `items.sort()` edits `items` in place—which silently breaks callers still holding a reference to `items`. Use `.slice()`, `[...items].sort()`, or ES2023 `.toSorted()` and `.toSpliced()` when you want a fresh copy.
 
+## Key Takeaways
+
+- Prefer non-mutating methods (`.find()`, `.some()`, `.every()`, `.slice()`, `.at()`, `.toSorted()`) over in-place mutators like `.splice()` and `.sort()` when deriving UI state.
+- Use `Object.entries(obj)` to map or filter objects as `[key, value]` pairs, then convert back with `Object.fromEntries()`.
+- Array destructuring (`const [first, , third, ...rest] = arr`) unpacks positional values cleanly without mutating the source array.
+
+## Related Chapters
+
+- [Arrays & Objects](/book/javascript/03-arrays-objects)
+- [Map, Set, Iterators & Generators](/book/javascript/11-iterators-generators-sets-maps)
+- [Operators, Conditionals & Loops](/book/javascript/operators-conditionals-loops)
+
 ## Practice
 
 1. Given an array of users with `{ id, name, active }`, use `.find()`, `.some()`, and `.every()` to check status and locate a specific user by `id`.
 2. Use `Object.entries()` and `Object.fromEntries()` to convert an object of `{ item: celsiusTemp }` values into Fahrenheit.
 3. Extract the first two items and the remaining tail of a leaderboard array using array destructuring and `...rest`.
+
+<details>
+<summary>Solution 1 — Explanation & Answer</summary>
+
+```javascript
+const users = [
+  { id: 1, name: "Asha", active: true },
+  { id: 2, name: "Ravi", active: false },
+];
+
+const target = users.find((u) => u.id === 2);      // { id: 2, name: "Ravi", active: false }
+const hasInactive = users.some((u) => !u.active);  // true
+const allActive = users.every((u) => u.active);    // false
+```
+
+`.some()` and `.every()` short-circuit early as soon as the result is known.
+
+</details>
+
+<details>
+<summary>Solution 2 — Explanation & Answer</summary>
+
+```javascript
+const celsius = { kitchen: 22, serverRoom: 18, patio: 30 };
+
+const fahrenheit = Object.fromEntries(
+  Object.entries(celsius).map(([room, c]) => [room, Math.round((c * 9) / 5 + 32)])
+);
+
+console.log(fahrenheit); // { kitchen: 72, serverRoom: 64, patio: 86 }
+```
+
+Converting to entries lets you use standard array `.map()` and rebuild a fresh object cleanly.
+
+</details>
+
+<details>
+<summary>Solution 3 — Explanation & Answer</summary>
+
+```javascript
+const leaderboard = ["Maya", "Liam", "Noah", "Zoe"];
+const [firstPlace, secondPlace, ...runnersUp] = leaderboard;
+
+console.log(firstPlace);  // "Maya"
+console.log(secondPlace); // "Liam"
+console.log(runnersUp);   // ["Noah", "Zoe"]
+```
+
+The rest element `...runnersUp` always collects remaining items into a new array without modifying `leaderboard`.
+
+</details>
