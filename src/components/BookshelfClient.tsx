@@ -256,6 +256,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                           {rowIndex === 0 ? <ShelfPothos align="left" /> : <ShelfBookend side="left" />}
                           {row.books.map((book, index) => {
                             const doneSlugs = progress[book.slug] || [];
+                            const doneCount = book.chapters.filter((c) => doneSlugs.includes(c.slug)).length;
                             const resume = getResumeChapter(book, doneSlugs);
                             return (
                               <BookSpine
@@ -266,6 +267,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                                 expanded={selectedSlug === book.slug}
                                 onSelect={() => setSelectedSlug((prev) => (prev === book.slug ? null : book.slug))}
                                 resumeSlug={resume.slug}
+                                doneCount={doneCount}
                               />
                             );
                           })}

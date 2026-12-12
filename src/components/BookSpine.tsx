@@ -174,6 +174,7 @@ export function BookSpine({
   expanded,
   onSelect,
   resumeSlug,
+  doneCount = 0,
 }: {
   book: Book;
   index: number;
@@ -181,10 +182,14 @@ export function BookSpine({
   expanded: boolean;
   onSelect: () => void;
   resumeSlug: string;
+  doneCount?: number;
 }) {
   const router = useRouter();
   const itemRef = useRef<HTMLDivElement | null>(null);
   const targetHref = `/book/${book.slug}/${resumeSlug}`;
+  const totalChapters = book.chapters.length;
+  const pct = totalChapters > 0 ? Math.min(100, Math.round((doneCount / totalChapters) * 100)) : 0;
+  const isComplete = totalChapters > 0 && doneCount >= totalChapters;
   const style = SPINE_STYLES[book.slug] ?? {
     shortTitle: book.title,
     tagline: book.category,
@@ -260,7 +265,7 @@ export function BookSpine({
           onTouchStart={prefetchBook}
           aria-expanded={expanded}
           aria-label={`Preview ${book.title}`}
-          title={`${book.title}: ${book.chapters.length} chapters`}
+          title={`${book.title}: ${doneCount}/${totalChapters} chapters completed`}
           className={`relative flex h-full w-full flex-col items-center overflow-hidden rounded-md bg-gradient-to-b ${style.gradient} px-1 pb-2.5 pt-3.5 shadow-[-6px_4px_14px_rgba(0,0,0,0.52)] transition duration-200 hover:brightness-110 active:scale-[0.98] ${
             style.darkInk ? "text-zinc-950" : "text-white [text-shadow:0_1px_2px_rgb(0_0_0/.4)]"
           } ${lean ? "hover:-translate-y-1" : "hover:-translate-y-3"}`}
@@ -270,6 +275,12 @@ export function BookSpine({
           {/* Subtle top/bottom hardcover groove lines */}
           <span className="pointer-events-none absolute inset-x-0 top-2 h-px bg-black/20" />
           <span className="pointer-events-none absolute inset-x-0 bottom-8 h-px bg-black/20" />
+          {isComplete && (
+            <span
+              aria-label="Book completed"
+              className="pointer-events-none absolute right-1.5 top-3 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-zinc-950/60 shadow-[0_0_8px_rgba(52,211,153,0.85)]"
+            />
+          )}
 
           {/* Designer geometric cover motif on spine */}
           <SpineArtwork motif={style.motif} darkInk={style.darkInk} />
@@ -291,6 +302,27 @@ export function BookSpine({
             <span className="h-1 w-1 rounded-full bg-current" />
             <span className="h-1 w-1 rounded-full bg-current" />
             <span className="h-1 w-1 rounded-full bg-current" />
+          </span>
+
+          {/* Subtle 2px bottom reading progress strip */}
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] ${
+              style.darkInk ? "bg-black/15" : "bg-black/30"
+            }`}
+          >
+            {pct > 0 && (
+              <span
+                className={`block h-full transition-all duration-300 ${
+                  isComplete
+                    ? "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.75)]"
+                    : style.darkInk
+                      ? "bg-zinc-900/85"
+                      : "bg-white/90"
+                }`}
+                style={{ width: `${pct}%` }}
+              />
+            )}
           </span>
         </button>
       )}
