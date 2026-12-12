@@ -62,11 +62,24 @@ export function BookshelfClient({ books }: { books: Book[] }) {
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [progress, setProgress] = useState<Record<string, string[]>>({});
+  const [lastRead, setLastRead] = useState<{ bookSlug: string; chapterSlug?: string } | null>(null);
 
   useEffect(() => {
-    try {
-      setProgress(JSON.parse(localStorage.getItem("codeshelf_progress") || "{}"));
-    } catch {}
+    const syncStorage = () => {
+      try {
+        setProgress(JSON.parse(localStorage.getItem("codeshelf_progress") || "{}"));
+      } catch {}
+      try {
+        const raw = localStorage.getItem("codeshelf_last_read");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.bookSlug === "string") {
+            setLastRead({ bookSlug: parsed.bookSlug, chapterSlug: parsed.chapterSlug });
+          }
+        }
+      } catch {}
+    };
+    syncStorage();
     const keyHandler = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -78,7 +91,15 @@ export function BookshelfClient({ books }: { books: Book[] }) {
       }
     };
     window.addEventListener("keydown", keyHandler);
-    return () => window.removeEventListener("keydown", keyHandler);
+    window.addEventListener("codeshelf-last-read", syncStorage);
+    window.addEventListener("codeshelf-progress", syncStorage);
+    window.addEventListener("storage", syncStorage);
+    return () => {
+      window.removeEventListener("keydown", keyHandler);
+      window.removeEventListener("codeshelf-last-read", syncStorage);
+      window.removeEventListener("codeshelf-progress", syncStorage);
+      window.removeEventListener("storage", syncStorage);
+    };
   }, []);
 
   useEffect(() => {
@@ -127,6 +148,21 @@ export function BookshelfClient({ books }: { books: Book[] }) {
 
   const selectedDone = selectedBook ? progress[selectedBook.slug] || [] : [];
   const selectedResume = selectedBook ? getResumeChapter(selectedBook, selectedDone) : null;
+
+  const lastBook = useMemo(() => {
+    const matched = lastRead ? books.find((b) => b.slug === lastRead.bookSlug) : undefined;
+    if (matched) {
+      const hasChapter = lastRead?.chapterSlug && matched.chapters.some((c) => c.slug === lastRead.chapterSlug);
+      const chSlug = hasChapter ? lastRead!.chapterSlug! : getResumeChapter(matched, progress[matched.slug] || []).slug;
+      return { title: matched.title, href: `/book/${matched.slug}/${chSlug}` };
+    }
+    const inProgress = books.find((b) => (progress[b.slug] || []).length > 0);
+    if (inProgress) {
+      const resume = getResumeChapter(inProgress, progress[inProgress.slug] || []);
+      return { title: inProgress.title, href: `/book/${inProgress.slug}/${resume.slug}` };
+    }
+    return null;
+  }, [books, lastRead, progress]);
 
   const results = useMemo(
     () =>
@@ -271,7 +307,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                               />
                             );
                           })}
-                          {rowIndex === 1 ? <ShelfDeskProps /> : <ShelfBookend side="right" />}
+                          {rowIndex === 1 ? <ShelfDeskProps lastBook={lastBook} /> : <ShelfBookend side="right" />}
                         </div>
                         <div className="wood-plank relative h-3.5 rounded-full">
                           <span className="pointer-events-none absolute inset-x-4 top-0 h-px bg-amber-200/20" />

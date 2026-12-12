@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Check, ChevronDown } from "lucide-react";
 import { useProgress } from "./useProgress";
@@ -52,6 +52,22 @@ export function ReaderSidebar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const currentIndex = Math.max(0, chapters.findIndex((c) => c.slug === current));
   const currentTitle = chapters[currentIndex]?.title || "Chapters";
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "codeshelf_last_read",
+        JSON.stringify({
+          bookSlug,
+          bookTitle: title,
+          chapterSlug: current,
+          chapterTitle: currentTitle,
+          at: Date.now(),
+        })
+      );
+      window.dispatchEvent(new Event("codeshelf-last-read"));
+    } catch {}
+  }, [bookSlug, title, current, currentTitle]);
 
   return (
     <aside className="border-b border-zinc-800 bg-[#101012] lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r">

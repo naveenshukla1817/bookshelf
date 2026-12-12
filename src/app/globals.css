@@ -58,6 +58,19 @@ body {
 @keyframes cs-fade { from { fill-opacity: 0; } to { fill-opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cs-logo, .cs-logo * { animation: none !important; } }
 
+@keyframes cup-steam {
+  0% { transform: translateY(2px) scaleX(0.94); opacity: 0; }
+  30% { opacity: 0.42; }
+  75% { opacity: 0.2; }
+  100% { transform: translateY(-10px) scaleX(1.08); opacity: 0; }
+}
+.cup-steam-1 { animation: cup-steam 3.2s ease-in-out infinite; }
+.cup-steam-2 { animation: cup-steam 3.2s ease-in-out 1.05s infinite; }
+.cup-steam-3 { animation: cup-steam 3.2s ease-in-out 2.1s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cup-steam-1, .cup-steam-2, .cup-steam-3 { animation: none; opacity: 0.22; }
+}
+
 /* Reader typography + syntax colours (highlight.js classes) */
 .prose-code h2 { font-size: 1.5rem; }
 .prose-code ul { list-style: disc; padding-left: 1.4rem; }

@@ -1,3 +1,5 @@
+import { BookLink } from "./BookLink";
+
 export function SunlightOverlay() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
@@ -95,19 +97,95 @@ export function ShelfPothos({ align = "left" }: { align?: "left" | "right" }) {
   );
 }
 
-export function ShelfDeskProps() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none ml-3 hidden shrink-0 select-none items-end gap-2.5 lg:flex"
-    >
-      {/* Small stacked hardcover reference books + matte ceramic mug */}
-      <div className="flex flex-col items-center drop-shadow-[-5px_4px_10px_rgba(0,0,0,0.55)]">
-        {/* Minimal ceramic mug resting on stacked books */}
-        <div className="relative mb-0.5 flex items-center">
-          <div className="h-6 w-6 rounded-b-md rounded-t-sm border border-zinc-600/40 bg-[#d8d3c8] shadow-[inset_-3px_0_6px_rgba(0,0,0,0.2)]" />
+export function ShelfDeskProps({
+  lastBook,
+}: {
+  lastBook?: { title: string; href: string } | null;
+}) {
+  const cupInner = (
+    <>
+      {/* Dark matte label revealed cleanly on hover/focus */}
+      <div
+        role="tooltip"
+        className="pointer-events-none absolute bottom-full right-0 mb-3 origin-bottom-right translate-y-1 rounded-lg border border-zinc-700/80 bg-[#18181b]/95 px-2.5 py-1.5 text-left opacity-0 shadow-[0_10px_24px_rgba(0,0,0,0.65)] backdrop-blur-sm transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+      >
+        <span className="block text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+          {lastBook ? "Last opened" : "Coffee break"}
+        </span>
+        <span className="mt-0.5 block max-w-[180px] truncate whitespace-nowrap text-xs font-bold text-zinc-100">
+          {lastBook ? lastBook.title : "Open any book"}
+        </span>
+      </div>
+
+      {/* Contact shadow under mug shrinks when cup lifts */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-1/2 h-1 w-5 -translate-x-1/2 rounded-full bg-black/55 blur-[1px] transition-all duration-300 group-hover:scale-75 group-hover:opacity-35 group-focus-visible:scale-75 group-focus-visible:opacity-35"
+      />
+
+      {/* Lifting ceramic mug + subtle brew steam */}
+      <div className="relative flex flex-col items-center transition-transform duration-300 ease-out group-hover:-translate-y-2.5 group-hover:-rotate-[4deg] group-focus-visible:-translate-y-2.5 group-focus-visible:-rotate-[4deg]">
+        <svg
+          viewBox="0 0 28 18"
+          aria-hidden="true"
+          className="pointer-events-none -mb-0.5 h-4 w-6 overflow-visible"
+          fill="none"
+        >
+          <path
+            d="M8 16C6.5 12.5 9.5 10 8 6.5C7 4 8.5 2 9.5 1"
+            stroke="#e7e1d5"
+            strokeWidth="1.15"
+            strokeLinecap="round"
+            className="cup-steam-1"
+          />
+          <path
+            d="M14 16C15.5 12.5 12.5 9.5 14 6C15 3.5 13.5 1.8 12.8 0.8"
+            stroke="#e7e1d5"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            className="cup-steam-2"
+          />
+          <path
+            d="M20 16C18.8 13 21 10.5 19.8 7.2C19 5 20.2 3 21 1.5"
+            stroke="#e7e1d5"
+            strokeWidth="1.1"
+            strokeLinecap="round"
+            className="cup-steam-3"
+          />
+        </svg>
+
+        <div className="relative flex items-center">
+          <div className="relative h-6 w-6 overflow-hidden rounded-b-md rounded-t-sm border border-zinc-600/40 bg-[#d8d3c8] shadow-[inset_-3px_0_6px_rgba(0,0,0,0.2)]">
+            {/* Subtle dark roast brew edge at the rim */}
+            <span className="absolute inset-x-0.5 top-0.5 h-[2px] rounded-full bg-[#3b2618]/75" />
+          </div>
           <div className="-ml-0.5 h-3.5 w-2 rounded-r-full border-2 border-l-0 border-[#c9c3b6]" />
         </div>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="ml-3 hidden shrink-0 select-none items-end gap-2.5 lg:flex">
+      {/* Small stacked hardcover reference books + interactive ceramic mug */}
+      <div className="flex flex-col items-center drop-shadow-[-5px_4px_10px_rgba(0,0,0,0.55)]">
+        {lastBook ? (
+          <BookLink
+            href={lastBook.href}
+            aria-label={`Resume last opened book: ${lastBook.title}`}
+            className="group relative mb-0.5 flex cursor-pointer items-end focus:outline-none"
+          >
+            {cupInner}
+          </BookLink>
+        ) : (
+          <div
+            tabIndex={0}
+            aria-label="No recent book opened"
+            className="group relative mb-0.5 flex cursor-default items-end focus:outline-none"
+          >
+            {cupInner}
+          </div>
+        )}
         {/* Stacked book 1 */}
         <div className="h-3.5 w-20 rounded-sm border border-white/10 bg-[#3a4a3f] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]" />
         {/* Stacked book 2 */}
