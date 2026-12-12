@@ -9,6 +9,40 @@ import { BookSpine, preloadCover } from "./BookSpine";
 import { CodeShelfLogo } from "./CodeShelfLogo";
 import { LanguageLogo } from "./LanguageLogo";
 
+const SHELF_TIERS = [
+  {
+    id: "foundations",
+    label: "Web & Core Languages",
+    slugs: new Set(["git", "python", "html", "css", "javascript", "typescript", "react"]),
+  },
+  {
+    id: "systems",
+    label: "Backend, Systems & DSA",
+    slugs: new Set(["sql", "rest-apis", "linux", "c", "java", "cpp", "dsa"]),
+  },
+];
+
+function ShelfBookend({ side }: { side: "left" | "right" }) {
+  const isLeft = side === "left";
+  return (
+    <div
+      aria-hidden="true"
+      className={`hidden shrink-0 items-end sm:flex ${isLeft ? "mr-1 flex-row" : "ml-1 flex-row-reverse"}`}
+    >
+      <div className="relative h-40 w-3 rounded-t-[3px] border border-zinc-700/70 bg-gradient-to-b from-zinc-700 via-zinc-900 to-zinc-950 shadow-[0_8px_18px_rgba(0,0,0,0.6)]">
+        <span className="absolute inset-y-2 left-0.5 w-px bg-white/15" />
+        <span className="absolute left-1/2 top-2.5 h-1 w-1 -translate-x-1/2 rounded-full bg-zinc-500/80" />
+        <span className="absolute bottom-2.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-zinc-500/80" />
+      </div>
+      <div
+        className={`h-1.5 w-4 border-y border-zinc-700/70 bg-gradient-to-r from-zinc-800 to-zinc-950 ${
+          isLeft ? "-ml-px rounded-r-sm border-r" : "-mr-px rounded-l-sm border-l"
+        }`}
+      />
+    </div>
+  );
+}
+
 function getResumeChapter(book: Book, doneSlugs: string[]) {
   if (!book.chapters.length) return { slug: "01-start", index: 0, isResume: false };
   const nextIdx = book.chapters.findIndex((c) => !doneSlugs.includes(c.slug));
@@ -75,6 +109,23 @@ export function BookshelfClient({ books }: { books: Book[] }) {
     () => visible.find((b) => b.slug === selectedSlug) ?? null,
     [visible, selectedSlug]
   );
+
+  const shelfRows = useMemo(() => {
+    if (category !== "All") {
+      return [{ id: category.toLowerCase(), label: category, books: visible }];
+    }
+    const tiers = SHELF_TIERS.map((tier) => ({
+      id: tier.id,
+      label: tier.label,
+      books: visible.filter((b) => tier.slugs.has(b.slug)),
+    }));
+    const assigned = new Set(tiers.flatMap((t) => t.books.map((b) => b.slug)));
+    const remaining = visible.filter((b) => !assigned.has(b.slug));
+    if (remaining.length > 0 && tiers.length > 0) {
+      tiers[tiers.length - 1].books.push(...remaining);
+    }
+    return tiers.filter((t) => t.books.length > 0);
+  }, [category, visible]);
 
   const selectedDone = selectedBook ? progress[selectedBook.slug] || [] : [];
   const selectedResume = selectedBook ? getResumeChapter(selectedBook, selectedDone) : null;
@@ -186,69 +237,96 @@ export function BookshelfClient({ books }: { books: Book[] }) {
           </div>
 
           {viewMode === "shelves" ? (
-            <>
-              <div className="overflow-x-auto pb-2 pt-5">
-                <div className="w-max min-w-full">
-                  <div className="flex items-end gap-[7px] px-2">
-                    {visible.map((book, index) => {
-                      const doneSlugs = progress[book.slug] || [];
-                      const resume = getResumeChapter(book, doneSlugs);
-                      return (
-                        <BookSpine
-                          key={book.slug}
-                          book={book}
-                          index={index}
-                          lean={visible.length > 1 && index === visible.length - 1}
-                          expanded={selectedSlug === book.slug}
-                          onSelect={() => setSelectedSlug((prev) => (prev === book.slug ? null : book.slug))}
-                          resumeSlug={resume.slug}
-                        />
-                      );
-                    })}
-                  </div>
-                  <div className="wood-plank h-3.5 rounded-full" />
-                </div>
-              </div>
+            <div className="space-y-8 rounded-3xl border border-zinc-800/80 bg-gradient-to-b from-[#161412]/85 via-[#121110]/85 to-[#0c0c0e]/90 px-3 pb-6 pt-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_24px_60px_rgba(0,0,0,0.6)] sm:px-6">
+              {shelfRows.map((row) => {
+                const rowSelected =
+                  selectedBook && row.books.some((b) => b.slug === selectedBook.slug) ? selectedBook : null;
+                return (
+                  <div key={row.id} className="relative">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-4 left-1/2 h-56 w-[92%] -translate-x-1/2 bg-[radial-gradient(ellipse_70%_75%_at_50%_0%,rgba(255,198,130,0.12),rgba(232,70,35,0.035)_45%,transparent_78%)]"
+                    />
 
-              {selectedBook && selectedResume && (
-                <div className="mt-4 flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 shadow-xl backdrop-blur sm:flex-row sm:items-center">
-                  <div className="min-w-0">
-                    <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
-                      <LanguageLogo slug={selectedBook.slug} className="h-5 w-5 shrink-0" />
-                      <span className="inline-flex items-center gap-1 font-semibold text-blue-400">
-                        <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
-                        Beginner → Advanced
-                      </span>
-                      <span className="text-zinc-700">•</span>
-                      <span>{selectedBook.chapters.length} chapters</span>
-                      <span className="text-zinc-700">•</span>
-                      <span>
-                        {selectedDone.length}/{selectedBook.chapters.length} done
-                      </span>
+                    <div className="relative z-10 mb-2 flex items-center justify-center">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-zinc-700/70 bg-zinc-950/90 px-3.5 py-1 shadow-[0_2px_10px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-amber-400/85" />
+                        <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-300">
+                          {row.label}
+                        </span>
+                        <span className="text-[10px] font-medium text-zinc-500">· {row.books.length}</span>
+                      </div>
                     </div>
-                    <h3 className="text-xl font-extrabold tracking-tight text-white">{selectedBook.title}</h3>
-                    <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">{selectedBook.description}</p>
+
+                    <div className="relative z-10 overflow-x-auto pb-2 pt-3">
+                      <div className="mx-auto w-max min-w-full">
+                        <div className="flex items-end justify-center gap-[7px] px-2">
+                          <ShelfBookend side="left" />
+                          {row.books.map((book, index) => {
+                            const doneSlugs = progress[book.slug] || [];
+                            const resume = getResumeChapter(book, doneSlugs);
+                            return (
+                              <BookSpine
+                                key={book.slug}
+                                book={book}
+                                index={index}
+                                lean={row.books.length > 1 && index === row.books.length - 1}
+                                expanded={selectedSlug === book.slug}
+                                onSelect={() => setSelectedSlug((prev) => (prev === book.slug ? null : book.slug))}
+                                resumeSlug={resume.slug}
+                              />
+                            );
+                          })}
+                          <ShelfBookend side="right" />
+                        </div>
+                        <div className="wood-plank relative h-3.5 rounded-full">
+                          <span className="pointer-events-none absolute inset-x-4 top-0 h-px bg-amber-200/15" />
+                        </div>
+                      </div>
+                    </div>
+
+                    {rowSelected && selectedResume && (
+                      <div className="relative z-10 mt-4 flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800 bg-zinc-950/85 p-5 shadow-xl backdrop-blur sm:flex-row sm:items-center">
+                        <div className="min-w-0">
+                          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                            <LanguageLogo slug={rowSelected.slug} className="h-5 w-5 shrink-0" />
+                            <span className="inline-flex items-center gap-1 font-semibold text-blue-400">
+                              <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
+                              Beginner → Advanced
+                            </span>
+                            <span className="text-zinc-700">•</span>
+                            <span>{rowSelected.chapters.length} chapters</span>
+                            <span className="text-zinc-700">•</span>
+                            <span>
+                              {selectedDone.length}/{rowSelected.chapters.length} done
+                            </span>
+                          </div>
+                          <h3 className="text-xl font-extrabold tracking-tight text-white">{rowSelected.title}</h3>
+                          <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">{rowSelected.description}</p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <BookLink
+                            href={`/book/${rowSelected.slug}/${selectedResume.slug}`}
+                            className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-blue-500 hover:bg-blue-500"
+                          >
+                            {selectedResume.isResume ? `Continue Ch. ${selectedResume.index + 1}` : "Start reading"}{" "}
+                            <ArrowUpRight size={16} />
+                          </BookLink>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedSlug(null)}
+                            aria-label="Close book preview"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 transition hover:border-zinc-600 hover:text-white"
+                          >
+                            <X size={16} />
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <BookLink
-                      href={`/book/${selectedBook.slug}/${selectedResume.slug}`}
-                      className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-blue-500 hover:bg-blue-500"
-                    >
-                      {selectedResume.isResume ? `Continue Ch. ${selectedResume.index + 1}` : "Start reading"}{" "}
-                      <ArrowUpRight size={16} />
-                    </BookLink>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedSlug(null)}
-                      aria-label="Close book preview"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-400 transition hover:border-zinc-600 hover:text-white"
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </>
+                );
+              })}
+            </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((book) => {

@@ -18,8 +18,8 @@ body {
 ::-webkit-scrollbar-track { background: #0c0c0c; }
 ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 8px; }
 .wood-plank {
-  background: linear-gradient(180deg, #80552f 0%, #583719 48%, #2d1b0d 100%);
-  box-shadow: 0 14px 28px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.18);
+  background: linear-gradient(180deg, #8a5c33 0%, #5c3a1b 46%, #2b190c 100%);
+  box-shadow: 0 14px 28px rgba(0,0,0,.72), 0 3px 0 #211208, inset 0 1px 0 rgba(255,215,170,.22);
 }
 .prose-code code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88rem; }
 .prose-code :not(pre) > code { color: #93c5fd; background: #18181b; padding: .15rem .35rem; border-radius: 5px; }
