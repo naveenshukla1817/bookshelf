@@ -515,8 +515,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                       </div>
                       <BookLink
                         href={`/book/${book.slug}/${resume.slug}`}
-                        style={{ color: accent.textHex }}
-                        className="mt-3 inline-flex w-fit items-center gap-1 text-xs font-semibold hover:underline"
+                        className="mt-3 inline-flex w-fit items-center gap-1 text-xs font-semibold text-blue-400 hover:text-blue-300"
                       >
                         {resume.isResume ? `Continue Ch. ${resume.index + 1}` : "Open book"} <ArrowUpRight size={14} />
                       </BookLink>
@@ -608,8 +607,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                     <BookLink
                       href={`/book/${book.slug}/${resume.slug}`}
                       onClick={(e) => e.stopPropagation()}
-                      style={{ color: accent.textHex }}
-                      className="inline-flex items-center gap-1 font-semibold hover:underline"
+                      className="inline-flex items-center gap-1 font-semibold text-blue-400 hover:text-blue-300"
                     >
                       Open <ArrowUpRight size={13} />
                     </BookLink>
