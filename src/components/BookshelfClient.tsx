@@ -149,13 +149,9 @@ export function BookshelfClient({ books }: { books: Book[] }) {
     <main className="min-h-screen">
       <nav className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#121213]/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link href="/" className="relative flex items-center gap-2 text-lg font-black tracking-tight">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-x-3 -inset-y-1 rounded-full bg-white/[0.07] blur-lg"
-            />
-            <Code2 className="relative text-[#FF9500] drop-shadow-[0_0_8px_rgba(255,149,0,0.22)]" />
-            <span className="relative text-white [text-shadow:0_0_14px_rgba(255,255,255,0.18)]">
+          <Link href="/" className="flex items-center gap-2 text-lg font-black tracking-tight">
+            <Code2 className="text-[#FF9500]" />
+            <span>
               Code<span className="text-blue-400">Shelf</span>
             </span>
           </Link>

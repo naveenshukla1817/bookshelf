@@ -14,17 +14,12 @@ const DELAY = {
 export function CodeShelfLogo({ className = "" }: { className?: string }) {
   return (
     <div className={`flex justify-center ${className}`}>
-      <div className="relative inline-flex justify-center">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-8 inset-y-3 rounded-full bg-white/[0.06] blur-3xl"
-        />
-        <svg
-          viewBox="218 262 1100 450"
-          role="img"
-          aria-label="Code Shelf logo"
-          className="cs-logo relative h-auto w-full max-w-lg drop-shadow-[0_0_22px_rgba(255,255,255,0.13)]"
-        >
+      <svg
+        viewBox="218 262 1100 450"
+        role="img"
+        aria-label="Code Shelf logo"
+        className="cs-logo h-auto w-full max-w-lg"
+      >
         <g className="cs-b1"><rect x="358" y="456" width="51" height="121" rx="4" fill="#1450dc" /></g>
         <g className="cs-b2"><rect x="425" y="462" width="54" height="115" rx="4" fill="#4b9bff" /></g>
         <g className="cs-b3drop" style={{ animationDelay: DELAY.b3drop }}>
@@ -43,8 +38,7 @@ export function CodeShelfLogo({ className = "" }: { className?: string }) {
         <text className="cs-word cs-w2" style={{ animationDelay: DELAY.w2 }} x="752" y="635" fontFamily="Outfit, Poppins, Segoe UI, Arial, sans-serif" fontWeight={700} fontSize={190} fill="#4b9bff">
           {"Shelf".split("").map((ch, i) => <tspan key={i} className="cs-letter" style={{ animationDelay: `calc(${DELAY.w2} + ${i} * 0.08s)` }}>{ch}</tspan>)}
         </text>
-        </svg>
-      </div>
+      </svg>
     </div>
   );
 }
