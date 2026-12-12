@@ -275,12 +275,6 @@ export function BookSpine({
           {/* Subtle top/bottom hardcover groove lines */}
           <span className="pointer-events-none absolute inset-x-0 top-2 h-px bg-black/20" />
           <span className="pointer-events-none absolute inset-x-0 bottom-8 h-px bg-black/20" />
-          {isComplete && (
-            <span
-              aria-label="Book completed"
-              className="pointer-events-none absolute right-1.5 top-3 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-zinc-950/60 shadow-[0_0_8px_rgba(52,211,153,0.85)]"
-            />
-          )}
 
           {/* Designer geometric cover motif on spine */}
           <SpineArtwork motif={style.motif} darkInk={style.darkInk} />
