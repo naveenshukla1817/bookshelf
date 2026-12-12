@@ -149,8 +149,8 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
               >{body}</ReactMarkdown>
             </div>
           </div>
-          <div className="mt-10"><ProgressButton bookSlug={book.slug} chapterSlug={chapter.slug} /></div>
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-800 pt-6">
+          <div className="mt-10 flex justify-end"><ProgressButton bookSlug={book.slug} chapterSlug={chapter.slug} /></div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-800 pt-6">
             {prevHref ? (
               <Link href={prevHref} prefetch={true} className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white">
                 <ArrowLeft size={16} /> Previous <kbd className="hidden rounded border border-zinc-700 px-1.5 py-0.5 font-mono text-xs text-zinc-400 sm:inline">←</kbd>
