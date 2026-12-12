@@ -215,7 +215,7 @@ export function BookSpine({
     >
       {expanded && book.cover ? (
         <div
-          className={`group relative h-full w-full overflow-hidden rounded-md bg-gradient-to-b ${style.gradient} shadow-[0_18px_40px_rgba(0,0,0,0.75)] ring-1 ring-white/20 transition-transform duration-300`}
+          className={`group relative h-full w-full overflow-hidden rounded-md bg-gradient-to-b ${style.gradient} shadow-[-12px_10px_28px_rgba(0,0,0,0.75)] ring-1 ring-white/20 transition-transform duration-300`}
         >
           <BookLink
             href={targetHref}
@@ -261,7 +261,7 @@ export function BookSpine({
           aria-expanded={expanded}
           aria-label={`Preview ${book.title}`}
           title={`${book.title}: ${book.chapters.length} chapters`}
-          className={`relative flex h-full w-full flex-col items-center overflow-hidden rounded-md bg-gradient-to-b ${style.gradient} px-1 pb-2.5 pt-3.5 transition duration-200 hover:brightness-110 active:scale-[0.98] ${
+          className={`relative flex h-full w-full flex-col items-center overflow-hidden rounded-md bg-gradient-to-b ${style.gradient} px-1 pb-2.5 pt-3.5 shadow-[-6px_4px_14px_rgba(0,0,0,0.52)] transition duration-200 hover:brightness-110 active:scale-[0.98] ${
             style.darkInk ? "text-zinc-950" : "text-white [text-shadow:0_1px_2px_rgb(0_0_0/.4)]"
           } ${lean ? "hover:-translate-y-1" : "hover:-translate-y-3"}`}
         >

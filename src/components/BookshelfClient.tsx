@@ -8,6 +8,7 @@ import { BookLink } from "./BookLink";
 import { BookSpine, preloadCover } from "./BookSpine";
 import { CodeShelfLogo } from "./CodeShelfLogo";
 import { LanguageLogo } from "./LanguageLogo";
+import { ShelfDeskProps, ShelfPothos, SunlightOverlay, UnderShelfBrackets } from "./ShelfProps";
 
 const SHELF_TIERS = [
   {
@@ -242,16 +243,17 @@ export function BookshelfClient({ books }: { books: Book[] }) {
           </div>
 
           {viewMode === "shelves" ? (
-            <div className="space-y-8 rounded-3xl border border-zinc-800/80 bg-[#141416] px-3 pb-7 pt-6 shadow-[0_24px_60px_rgba(0,0,0,0.65)] sm:px-6">
-              {shelfRows.map((row) => {
+            <div className="relative space-y-6 overflow-hidden rounded-3xl border border-zinc-800/80 bg-[#141416] px-3 pb-7 pt-6 shadow-[0_24px_60px_rgba(0,0,0,0.65)] sm:px-6">
+              <SunlightOverlay />
+              {shelfRows.map((row, rowIndex) => {
                 const rowSelected =
                   selectedBook && row.books.some((b) => b.slug === selectedBook.slug) ? selectedBook : null;
                 return (
-                  <div key={row.id} className="relative">
-                    <div className="overflow-x-auto pb-2 pt-3">
+                  <div key={row.id} className="relative z-10">
+                    <div className="overflow-x-auto pb-1 pt-3">
                       <div className="mx-auto w-max min-w-full">
                         <div className="flex items-end justify-center gap-[7px] px-2">
-                          <ShelfBookend side="left" />
+                          {rowIndex === 0 ? <ShelfPothos align="left" /> : <ShelfBookend side="left" />}
                           {row.books.map((book, index) => {
                             const doneSlugs = progress[book.slug] || [];
                             const resume = getResumeChapter(book, doneSlugs);
@@ -267,11 +269,12 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                               />
                             );
                           })}
-                          <ShelfBookend side="right" />
+                          {rowIndex === 1 ? <ShelfDeskProps /> : <ShelfBookend side="right" />}
                         </div>
                         <div className="wood-plank relative h-3.5 rounded-full">
-                          <span className="pointer-events-none absolute inset-x-4 top-0 h-px bg-amber-200/15" />
+                          <span className="pointer-events-none absolute inset-x-4 top-0 h-px bg-amber-200/20" />
                         </div>
+                        <UnderShelfBrackets />
                       </div>
                     </div>
 
