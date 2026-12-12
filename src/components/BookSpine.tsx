@@ -213,7 +213,7 @@ export function BookSpine({
   return (
     <div
       ref={itemRef}
-      className={`relative shrink-0 transition-[width,height,margin,transform] duration-300 ease-out ${
+      className={`relative shrink-0 transition-[width,height,margin,transform] duration-200 ease-out ${
         expanded
           ? "w-[216px] h-[324px] mx-2"
           : `w-16 ${HEIGHTS[index % HEIGHTS.length]} ${lean ? "ml-14 mr-2 origin-bottom-left -rotate-[9deg]" : ""}`
@@ -221,7 +221,7 @@ export function BookSpine({
     >
       {expanded && book.cover ? (
         <div
-          className={`group relative h-full w-full overflow-hidden rounded-md bg-gradient-to-b ${style.gradient} shadow-[-12px_10px_28px_rgba(0,0,0,0.75)] ring-1 ring-white/20 transition-transform duration-300`}
+          className={`group relative h-full w-full overflow-hidden rounded-md bg-gradient-to-b ${style.gradient} shadow-[-12px_10px_28px_rgba(0,0,0,0.75)] ring-1 ring-white/20 transition-transform duration-200`}
         >
           <BookLink
             href={targetHref}
@@ -233,9 +233,10 @@ export function BookSpine({
               alt={`${book.title} cover`}
               width={440}
               height={660}
-              sizes="216px"
-              priority
-              className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+              unoptimized
+              loading="eager"
+              decoding="sync"
+              className="h-full w-full object-cover transition duration-200 group-hover:scale-[1.02]"
             />
             <span className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-[linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.18)_45%,transparent)]" />
             <span className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center opacity-0 transition duration-200 group-hover:opacity-100">

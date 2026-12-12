@@ -494,7 +494,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                           alt={`${book.title} cover`}
                           width={440}
                           height={660}
-                          sizes="75px"
+                          unoptimized
                           className="h-full w-full object-cover"
                         />
                       </button>
