@@ -69,21 +69,24 @@ export function ShelfLamp() {
       aria-pressed={lit}
       aria-label={lit ? "Turn shelf lamp off" : "Turn shelf lamp on"}
       title={lit ? "Click to switch lamp off" : "Click to switch lamp on"}
-      className="group relative -mr-2 hidden h-44 w-20 shrink-0 cursor-pointer select-none items-end justify-center focus:outline-none lg:flex"
+      className="group relative flex h-44 w-20 shrink-0 cursor-pointer select-none items-end justify-center focus:outline-none"
     >
-      {/* Conical downward warm light beam (clipped to shade angle, zero neon slop) */}
+      {/* Conical downward warm light beam (outer blur avoids hard clip edge) */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute left-[16%] top-[53px] h-32 w-24 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute left-[14%] top-[52px] h-32 w-24 blur-[7px] transition-opacity duration-300 ${
           lit ? "opacity-100" : "opacity-0"
         }`}
-        style={{
-          clipPath: "polygon(36% 0%, 64% 0%, 100% 100%, 0% 100%)",
-          background:
-            "linear-gradient(180deg, rgba(255,212,140,0.22) 0%, rgba(255,194,108,0.09) 52%, rgba(255,180,90,0.025) 86%, transparent 100%)",
-          filter: "blur(6px)",
-        }}
-      />
+      >
+        <span
+          className="block h-full w-full"
+          style={{
+            clipPath: "polygon(36% 0%, 64% 0%, 100% 100%, 0% 100%)",
+            background:
+              "linear-gradient(180deg, rgba(255,212,140,0.24) 0%, rgba(255,194,108,0.10) 52%, rgba(255,180,90,0.03) 86%, transparent 100%)",
+          }}
+        />
+      </span>
 
       {/* Warm light pool resting on top of the walnut plank */}
       <span

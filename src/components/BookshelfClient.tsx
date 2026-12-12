@@ -288,8 +288,14 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                   <div key={row.id} className="relative z-10">
                     <div className="overflow-x-auto pb-1 pt-3">
                       <div className="mx-auto w-max min-w-full">
-                        <div className="flex items-end justify-center gap-[7px] px-2">
-                          {rowIndex === 0 ? <ShelfLamp /> : <ShelfBookend side="left" />}
+                        <div className="relative flex items-end justify-center gap-[7px] px-2">
+                          {rowIndex === 0 ? (
+                            <div className="absolute bottom-0 left-5 z-20 hidden lg:block xl:left-10">
+                              <ShelfLamp />
+                            </div>
+                          ) : (
+                            <ShelfBookend side="left" />
+                          )}
                           {row.books.map((book, index) => {
                             const doneSlugs = progress[book.slug] || [];
                             const doneCount = book.chapters.filter((c) => doneSlugs.includes(c.slug)).length;
