@@ -8,7 +8,7 @@ import { BookLink } from "./BookLink";
 import { BookSpine, preloadCover } from "./BookSpine";
 import { CodeShelfLogo } from "./CodeShelfLogo";
 import { LanguageLogo } from "./LanguageLogo";
-import { ShelfDeskProps, ShelfPothos, SunlightOverlay, UnderShelfBrackets } from "./ShelfProps";
+import { ShelfDeskProps, ShelfLamp, ShelfPothos, SunlightOverlay, UnderShelfBrackets } from "./ShelfProps";
 
 const SHELF_TIERS = [
   {
@@ -289,7 +289,14 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                     <div className="overflow-x-auto pb-1 pt-3">
                       <div className="mx-auto w-max min-w-full">
                         <div className="flex items-end justify-center gap-[7px] px-2">
-                          {rowIndex === 0 ? <ShelfPothos align="left" /> : <ShelfBookend side="left" />}
+                          {rowIndex === 0 ? (
+                            <div className="hidden shrink-0 items-end lg:flex">
+                              <ShelfLamp />
+                              <ShelfPothos align="left" />
+                            </div>
+                          ) : (
+                            <ShelfBookend side="left" />
+                          )}
                           {row.books.map((book, index) => {
                             const doneSlugs = progress[book.slug] || [];
                             const doneCount = book.chapters.filter((c) => doneSlugs.includes(c.slug)).length;

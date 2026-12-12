@@ -1,3 +1,5 @@
+"use client";
+import { useState } from "react";
 import { BookLink } from "./BookLink";
 
 export function SunlightOverlay() {
@@ -57,18 +59,143 @@ export function UnderShelfBrackets() {
   );
 }
 
+export function ShelfLamp() {
+  const [lit, setLit] = useState(true);
+
+  return (
+    <button
+      type="button"
+      onClick={() => setLit((v) => !v)}
+      aria-pressed={lit}
+      aria-label={lit ? "Turn shelf lamp off" : "Turn shelf lamp on"}
+      title={lit ? "Click to switch lamp off" : "Click to switch lamp on"}
+      className="group relative -mr-1 hidden h-44 w-20 shrink-0 cursor-pointer select-none items-end justify-center focus:outline-none lg:flex"
+    >
+      {/* Conical downward warm light beam (clipped to shade angle, zero neon slop) */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute left-[18%] top-[54px] h-32 w-28 transition-opacity duration-300 ${
+          lit ? "opacity-100" : "opacity-0"
+        }`}
+        style={{
+          clipPath: "polygon(34% 0%, 62% 0%, 100% 100%, 0% 100%)",
+          background:
+            "linear-gradient(180deg, rgba(255,212,140,0.22) 0%, rgba(255,194,108,0.09) 52%, rgba(255,180,90,0.025) 86%, transparent 100%)",
+          filter: "blur(6px)",
+        }}
+      />
+
+      {/* Warm light pool resting on top of the walnut plank */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -bottom-0.5 left-[24%] h-2 w-24 rounded-full bg-[#ffd28e]/25 blur-[4px] transition-opacity duration-300 ${
+          lit ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
+      {/* Mid-century matte black & brushed brass desk lamp */}
+      <svg
+        viewBox="0 0 84 176"
+        className="relative z-10 h-44 w-20 overflow-visible drop-shadow-[-6px_4px_12px_rgba(0,0,0,0.62)]"
+        fill="none"
+      >
+        {/* Warm filament halo right beneath the shade lip */}
+        <circle
+          cx="54"
+          cy="56"
+          r="15"
+          fill="url(#lampBulbGlow)"
+          className={`transition-opacity duration-300 ${lit ? "opacity-100" : "opacity-0"}`}
+        />
+
+        {/* Slender arched steel & brass stem */}
+        <path
+          d="M27 166V74C27 42 48 31 54 44"
+          stroke="#26262b"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M27 166V74C27 42 48 31 54 44"
+          stroke="#ffffff"
+          strokeOpacity="0.1"
+          strokeWidth="1"
+          strokeLinecap="round"
+        />
+        {/* Brass articulation knuckle */}
+        <circle cx="30" cy="52" r="2.6" fill="#b7894c" />
+
+        {/* Inner brushed brass shade reflector */}
+        <ellipse
+          cx="54"
+          cy="53"
+          rx="14"
+          ry="4.2"
+          transform="rotate(-12 54 53)"
+          fill={lit ? "#d49b52" : "#5a462d"}
+          className="transition-colors duration-300"
+        />
+        {/* Filament bulb */}
+        <circle
+          cx="54"
+          cy="54.5"
+          r="3.2"
+          fill={lit ? "#fff1cc" : "#52525b"}
+          className="transition-colors duration-300"
+        />
+
+        {/* Matte charcoal bell shade */}
+        <path
+          d="M39 54C39 41.5 46.2 36 53.5 36C61.5 36 67 42.5 68.5 51.5L39 54Z"
+          fill="#1b1b1f"
+          stroke="#323238"
+          strokeWidth="1"
+        />
+        {/* Subtle brass finial cap at top of shade */}
+        <rect x="51" y="33.5" width="5" height="3" rx="1.2" fill="#b7894c" />
+        {/* Fine specular rim facing right afternoon light */}
+        <path
+          d="M59 38.5C63.5 40.5 66 44.5 67 49.5"
+          stroke="#ffffff"
+          strokeOpacity="0.16"
+          strokeWidth="1"
+          strokeLinecap="round"
+        />
+
+        {/* Weighted matte iron base + brass collar */}
+        <rect x="22" y="164" width="10" height="4" rx="1.5" fill="#a87c43" />
+        <path
+          d="M12 175C12 170.5 16 168 27 168C38 168 42 170.5 42 175H12Z"
+          fill="#19191d"
+          stroke="#2f2f36"
+          strokeWidth="1"
+        />
+        <line x1="16" y1="170.5" x2="38" y2="170.5" stroke="#ffffff" strokeOpacity="0.09" strokeWidth="1" />
+
+        <defs>
+          <radialGradient id="lampBulbGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(54 55) rotate(90) scale(16)">
+            <stop stopColor="#ffe7b3" stopOpacity="0.55" />
+            <stop offset="0.55" stopColor="#ffb85c" stopOpacity="0.18" />
+            <stop offset="1" stopColor="#ffb85c" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+      </svg>
+    </button>
+  );
+}
+
 export function ShelfPothos({ align = "left" }: { align?: "left" | "right" }) {
   const isRight = align === "right";
   return (
     <div
       aria-hidden="true"
       className={`pointer-events-none relative hidden shrink-0 select-none items-end lg:flex ${
-        isRight ? "ml-3" : "mr-3"
+        isRight ? "ml-3" : "mr-2"
       }`}
     >
       <svg
         viewBox="0 0 92 108"
-        className={`h-24 w-20 overflow-visible drop-shadow-[-5px_4px_10px_rgba(0,0,0,0.55)] ${
+        className={`h-[88px] w-[72px] overflow-visible drop-shadow-[-5px_4px_10px_rgba(0,0,0,0.55)] ${
           isRight ? "-scale-x-100" : ""
         }`}
         fill="none"
