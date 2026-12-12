@@ -289,14 +289,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                     <div className="overflow-x-auto pb-1 pt-3">
                       <div className="mx-auto w-max min-w-full">
                         <div className="flex items-end justify-center gap-[7px] px-2">
-                          {rowIndex === 0 ? (
-                            <div className="hidden shrink-0 items-end lg:flex">
-                              <ShelfLamp />
-                              <ShelfPothos align="left" />
-                            </div>
-                          ) : (
-                            <ShelfBookend side="left" />
-                          )}
+                          {rowIndex === 0 ? <ShelfLamp /> : <ShelfBookend side="left" />}
                           {row.books.map((book, index) => {
                             const doneSlugs = progress[book.slug] || [];
                             const doneCount = book.chapters.filter((c) => doneSlugs.includes(c.slug)).length;
@@ -314,7 +307,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                               />
                             );
                           })}
-                          {rowIndex === 1 ? <ShelfDeskProps lastBook={lastBook} /> : <ShelfBookend side="right" />}
+                          {rowIndex === 1 ? <ShelfDeskProps lastBook={lastBook} /> : <ShelfPothos align="right" />}
                         </div>
                         <div className="wood-plank relative h-3.5 rounded-full">
                           <span className="pointer-events-none absolute inset-x-4 top-0 h-px bg-amber-200/20" />

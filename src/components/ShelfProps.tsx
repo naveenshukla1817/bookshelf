@@ -69,16 +69,16 @@ export function ShelfLamp() {
       aria-pressed={lit}
       aria-label={lit ? "Turn shelf lamp off" : "Turn shelf lamp on"}
       title={lit ? "Click to switch lamp off" : "Click to switch lamp on"}
-      className="group relative -mr-1 hidden h-44 w-20 shrink-0 cursor-pointer select-none items-end justify-center focus:outline-none lg:flex"
+      className="group relative -mr-2 hidden h-44 w-20 shrink-0 cursor-pointer select-none items-end justify-center focus:outline-none lg:flex"
     >
       {/* Conical downward warm light beam (clipped to shade angle, zero neon slop) */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute left-[18%] top-[54px] h-32 w-28 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute left-[16%] top-[53px] h-32 w-24 transition-opacity duration-300 ${
           lit ? "opacity-100" : "opacity-0"
         }`}
         style={{
-          clipPath: "polygon(34% 0%, 62% 0%, 100% 100%, 0% 100%)",
+          clipPath: "polygon(36% 0%, 64% 0%, 100% 100%, 0% 100%)",
           background:
             "linear-gradient(180deg, rgba(255,212,140,0.22) 0%, rgba(255,194,108,0.09) 52%, rgba(255,180,90,0.025) 86%, transparent 100%)",
           filter: "blur(6px)",
@@ -88,7 +88,7 @@ export function ShelfLamp() {
       {/* Warm light pool resting on top of the walnut plank */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute -bottom-0.5 left-[24%] h-2 w-24 rounded-full bg-[#ffd28e]/25 blur-[4px] transition-opacity duration-300 ${
+        className={`pointer-events-none absolute -bottom-0.5 left-[20%] h-2 w-24 rounded-full bg-[#ffd28e]/25 blur-[4px] transition-opacity duration-300 ${
           lit ? "opacity-100" : "opacity-0"
         }`}
       />
