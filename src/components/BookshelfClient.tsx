@@ -12,12 +12,10 @@ import { LanguageLogo } from "./LanguageLogo";
 const SHELF_TIERS = [
   {
     id: "foundations",
-    label: "Web & Core Languages",
     slugs: new Set(["git", "python", "html", "css", "javascript", "typescript", "react"]),
   },
   {
     id: "systems",
-    label: "Backend, Systems & DSA",
     slugs: new Set(["sql", "rest-apis", "linux", "c", "java", "cpp", "dsa"]),
   },
 ];
@@ -29,13 +27,13 @@ function ShelfBookend({ side }: { side: "left" | "right" }) {
       aria-hidden="true"
       className={`hidden shrink-0 items-end sm:flex ${isLeft ? "mr-1 flex-row" : "ml-1 flex-row-reverse"}`}
     >
-      <div className="relative h-40 w-3 rounded-t-[3px] border border-zinc-700/70 bg-gradient-to-b from-zinc-700 via-zinc-900 to-zinc-950 shadow-[0_8px_18px_rgba(0,0,0,0.6)]">
-        <span className="absolute inset-y-2 left-0.5 w-px bg-white/15" />
+      <div className="relative h-40 w-3 rounded-t-[3px] border border-zinc-700/70 bg-[#1c1c20] shadow-[0_8px_18px_rgba(0,0,0,0.6)]">
+        <span className="absolute inset-y-2 left-0.5 w-px bg-white/10" />
         <span className="absolute left-1/2 top-2.5 h-1 w-1 -translate-x-1/2 rounded-full bg-zinc-500/80" />
         <span className="absolute bottom-2.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-zinc-500/80" />
       </div>
       <div
-        className={`h-1.5 w-4 border-y border-zinc-700/70 bg-gradient-to-r from-zinc-800 to-zinc-950 ${
+        className={`h-1.5 w-4 border-y border-zinc-700/70 bg-[#18181b] ${
           isLeft ? "-ml-px rounded-r-sm border-r" : "-mr-px rounded-l-sm border-l"
         }`}
       />
@@ -112,11 +110,10 @@ export function BookshelfClient({ books }: { books: Book[] }) {
 
   const shelfRows = useMemo(() => {
     if (category !== "All") {
-      return [{ id: category.toLowerCase(), label: category, books: visible }];
+      return [{ id: category.toLowerCase(), books: visible }];
     }
     const tiers = SHELF_TIERS.map((tier) => ({
       id: tier.id,
-      label: tier.label,
       books: visible.filter((b) => tier.slugs.has(b.slug)),
     }));
     const assigned = new Set(tiers.flatMap((t) => t.books.map((b) => b.slug)));
@@ -237,28 +234,13 @@ export function BookshelfClient({ books }: { books: Book[] }) {
           </div>
 
           {viewMode === "shelves" ? (
-            <div className="space-y-8 rounded-3xl border border-zinc-800/80 bg-gradient-to-b from-[#161412]/85 via-[#121110]/85 to-[#0c0c0e]/90 px-3 pb-6 pt-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_24px_60px_rgba(0,0,0,0.6)] sm:px-6">
+            <div className="space-y-8 rounded-3xl border border-zinc-800/80 bg-[#141416] px-3 pb-7 pt-6 shadow-[0_24px_60px_rgba(0,0,0,0.65)] sm:px-6">
               {shelfRows.map((row) => {
                 const rowSelected =
                   selectedBook && row.books.some((b) => b.slug === selectedBook.slug) ? selectedBook : null;
                 return (
                   <div key={row.id} className="relative">
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -top-4 left-1/2 h-56 w-[92%] -translate-x-1/2 bg-[radial-gradient(ellipse_70%_75%_at_50%_0%,rgba(255,198,130,0.12),rgba(232,70,35,0.035)_45%,transparent_78%)]"
-                    />
-
-                    <div className="relative z-10 mb-2 flex items-center justify-center">
-                      <div className="inline-flex items-center gap-2 rounded-full border border-zinc-700/70 bg-zinc-950/90 px-3.5 py-1 shadow-[0_2px_10px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-amber-400/85" />
-                        <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-300">
-                          {row.label}
-                        </span>
-                        <span className="text-[10px] font-medium text-zinc-500">· {row.books.length}</span>
-                      </div>
-                    </div>
-
-                    <div className="relative z-10 overflow-x-auto pb-2 pt-3">
+                    <div className="overflow-x-auto pb-2 pt-3">
                       <div className="mx-auto w-max min-w-full">
                         <div className="flex items-end justify-center gap-[7px] px-2">
                           <ShelfBookend side="left" />
