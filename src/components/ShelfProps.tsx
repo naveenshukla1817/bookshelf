@@ -250,15 +250,15 @@ export function ShelfDeskProps({
       {/* Contact shadow under mug shrinks when cup lifts */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/2 h-2 w-10 -translate-x-1/2 rounded-full bg-black/55 blur-[2px] transition-all duration-300 group-hover:scale-75 group-hover:opacity-35 group-focus-visible:scale-75 group-focus-visible:opacity-35"
+        className="pointer-events-none absolute bottom-0 left-1/2 h-3 w-20 -translate-x-1/2 rounded-full bg-black/55 blur-[3px] transition-all duration-300 group-hover:scale-75 group-hover:opacity-35 group-focus-visible:scale-75 group-focus-visible:opacity-35"
       />
 
       {/* Lifting ceramic mug + subtle brew steam */}
-      <div className="relative flex flex-col items-center transition-transform duration-300 ease-out group-hover:-translate-y-4 group-hover:-rotate-[4deg] group-focus-visible:-translate-y-4 group-focus-visible:-rotate-[4deg]">
+      <div className="relative flex flex-col items-center transition-transform duration-300 ease-out group-hover:-translate-y-5 group-hover:-rotate-[4deg] group-focus-visible:-translate-y-5 group-focus-visible:-rotate-[4deg]">
         <svg
           viewBox="0 0 28 18"
           aria-hidden="true"
-          className="pointer-events-none -mb-1 h-8 w-12 overflow-visible"
+          className="pointer-events-none -mb-2 h-14 w-24 overflow-visible"
           fill="none"
         >
           <path
@@ -285,11 +285,11 @@ export function ShelfDeskProps({
         </svg>
 
         <div className="relative flex items-center">
-          <div className="relative h-12 w-12 overflow-hidden rounded-b-xl rounded-t border border-zinc-600/40 bg-[#d8d3c8] shadow-[inset_-6px_0_12px_rgba(0,0,0,0.2)]">
+          <div className="relative h-24 w-24 overflow-hidden rounded-b-2xl rounded-t-md border-2 border-zinc-600/40 bg-[#d8d3c8] shadow-[inset_-10px_0_18px_rgba(0,0,0,0.22)]">
             {/* Subtle dark roast brew edge at the rim */}
-            <span className="absolute inset-x-1 top-1 h-[4px] rounded-full bg-[#3b2618]/75" />
+            <span className="absolute inset-x-2 top-2 h-1.5 rounded-full bg-[#3b2618]/75" />
           </div>
-          <div className="-ml-1 h-7 w-4 rounded-r-full border-4 border-l-0 border-[#c9c3b6]" />
+          <div className="-ml-1.5 h-14 w-7 rounded-r-full border-[6px] border-l-0 border-[#c9c3b6]" />
         </div>
       </div>
     </>
@@ -317,9 +317,9 @@ export function ShelfDeskProps({
           </div>
         )}
         {/* Stacked book 1 */}
-        <div className="h-3.5 w-20 rounded-sm border border-white/10 bg-[#3a4a3f] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]" />
+        <div className="h-4 w-32 rounded-sm border border-white/10 bg-[#3a4a3f] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]" />
         {/* Stacked book 2 */}
-        <div className="h-4 w-24 rounded-sm border border-white/10 bg-[#7a4b3a] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]" />
+        <div className="h-5 w-36 rounded-sm border border-white/10 bg-[#7a4b3a] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]" />
       </div>
     </div>
   );
