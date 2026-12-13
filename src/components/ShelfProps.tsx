@@ -250,15 +250,15 @@ export function ShelfDeskProps({
       {/* Contact shadow under mug shrinks when cup lifts */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/2 h-1 w-5 -translate-x-1/2 rounded-full bg-black/55 blur-[1px] transition-all duration-300 group-hover:scale-75 group-hover:opacity-35 group-focus-visible:scale-75 group-focus-visible:opacity-35"
+        className="pointer-events-none absolute bottom-0 left-1/2 h-2 w-10 -translate-x-1/2 rounded-full bg-black/55 blur-[2px] transition-all duration-300 group-hover:scale-75 group-hover:opacity-35 group-focus-visible:scale-75 group-focus-visible:opacity-35"
       />
 
       {/* Lifting ceramic mug + subtle brew steam */}
-      <div className="relative flex flex-col items-center transition-transform duration-300 ease-out group-hover:-translate-y-2.5 group-hover:-rotate-[4deg] group-focus-visible:-translate-y-2.5 group-focus-visible:-rotate-[4deg]">
+      <div className="relative flex flex-col items-center transition-transform duration-300 ease-out group-hover:-translate-y-4 group-hover:-rotate-[4deg] group-focus-visible:-translate-y-4 group-focus-visible:-rotate-[4deg]">
         <svg
           viewBox="0 0 28 18"
           aria-hidden="true"
-          className="pointer-events-none -mb-0.5 h-4 w-6 overflow-visible"
+          className="pointer-events-none -mb-1 h-8 w-12 overflow-visible"
           fill="none"
         >
           <path
@@ -285,11 +285,11 @@ export function ShelfDeskProps({
         </svg>
 
         <div className="relative flex items-center">
-          <div className="relative h-6 w-6 overflow-hidden rounded-b-md rounded-t-sm border border-zinc-600/40 bg-[#d8d3c8] shadow-[inset_-3px_0_6px_rgba(0,0,0,0.2)]">
+          <div className="relative h-12 w-12 overflow-hidden rounded-b-xl rounded-t border border-zinc-600/40 bg-[#d8d3c8] shadow-[inset_-6px_0_12px_rgba(0,0,0,0.2)]">
             {/* Subtle dark roast brew edge at the rim */}
-            <span className="absolute inset-x-0.5 top-0.5 h-[2px] rounded-full bg-[#3b2618]/75" />
+            <span className="absolute inset-x-1 top-1 h-[4px] rounded-full bg-[#3b2618]/75" />
           </div>
-          <div className="-ml-0.5 h-3.5 w-2 rounded-r-full border-2 border-l-0 border-[#c9c3b6]" />
+          <div className="-ml-1 h-7 w-4 rounded-r-full border-4 border-l-0 border-[#c9c3b6]" />
         </div>
       </div>
     </>
