@@ -512,7 +512,7 @@ export function MarkdownDiagram({ raw, accentHex }: { raw: string; accentHex: st
       className="not-prose my-7 overflow-hidden rounded-2xl border border-zinc-800 bg-[#0e0e11]"
     >
       <div className="flex items-center justify-between border-b border-zinc-800/80 px-5 py-2.5">
-        <span className="text-xs font-bold uppercase tracking-[0.14em] text-amber-400">Visual Diagram</span>
+        <span className="text-xs font-bold uppercase tracking-[0.14em] text-blue-400">Visual Diagram</span>
         <span className="text-xs font-medium text-zinc-400">{spec.title}</span>
       </div>
       <div className="p-4 sm:p-5">

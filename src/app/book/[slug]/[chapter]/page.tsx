@@ -30,7 +30,6 @@ import xml from "highlight.js/lib/languages/xml";
 import yaml from "highlight.js/lib/languages/yaml";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import { getAllBooks, getBook, getChapter } from "@/lib/books";
-import { getBookAccent } from "@/lib/accents";
 import { ProgressButton } from "@/components/ProgressButton";
 import { ReaderSidebar, ReaderTopBar, type SidebarChapterItem } from "@/components/ReaderChrome";
 import { CodeBlock } from "@/components/CodeBlock";
@@ -149,7 +148,6 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
   const { body, summary } = splitContent(chapter.content, chapter.summary);
   const concepts = conceptsFrom(body, chapter.concepts);
   const baseName = chapter.slug.replace(/^\d+-/, "");
-  const accent = getBookAccent(book.slug);
 
   const sidebarChapters: SidebarChapterItem[] = book.chapters.map((c) => ({
     slug: c.slug,
@@ -188,10 +186,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
 
           <h1 className="text-4xl font-extrabold tracking-tight">{chapter.number}. {chapter.cleanTitle}</h1>
           {summary && (
-            <p
-              className="mt-4 rounded-r-xl border-l-2 px-4 py-3 text-xl leading-8 text-zinc-200"
-              style={{ borderLeftColor: accent.hex, backgroundColor: accent.softBg }}
-            >
+            <p className="mt-4 rounded-r-xl border-l-2 border-blue-500 bg-blue-950/20 px-4 py-3 text-xl leading-8 text-zinc-200">
               {summary}
             </p>
           )}
@@ -203,7 +198,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
                 <ul className="space-y-3">
                   {concepts.map((c) => (
                     <li key={c} className="flex items-start gap-3 text-lg text-zinc-200">
-                      <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: accent.hex }} />
+                      <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-400" />
                       {c}
                     </li>
                   ))}
@@ -224,14 +219,14 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
                     const lang = /language-([\w+#-]+)/.exec(el?.props?.className || "")?.[1]?.toLowerCase() || "";
                     const raw = String(el?.props?.children ?? "").replace(/\n$/, "");
                     if (lang === "diagram") {
-                      return <MarkdownDiagram raw={raw} accentHex={accent.hex} />;
+                      return <MarkdownDiagram raw={raw} accentHex="#60a5fa" />;
                     }
                     return <CodeBlock html={highlight(raw, lang)} raw={raw} filename={`${baseName}.${EXT[lang] || lang || "txt"}`} />;
                   },
                   a: ({ href, children, ...props }) => {
                     if (href && href.startsWith("/")) {
                       return (
-                        <Link href={href} style={{ color: accent.textHex }} className="font-medium underline underline-offset-4 hover:opacity-85">
+                        <Link href={href} className="font-medium text-blue-400 underline underline-offset-4 hover:text-blue-300">
                           {children}
                         </Link>
                       );
@@ -267,14 +262,13 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
               <Link
                 href={nextHref}
                 prefetch={true}
-                style={{ backgroundColor: accent.hex, color: accent.btnText }}
-                className="flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold shadow-sm transition hover:brightness-110"
+                className="flex items-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-400"
               >
                 Next chapter <ArrowRight size={16} />{" "}
-                <kbd className="hidden rounded border border-black/20 bg-black/15 px-1.5 py-0.5 font-mono text-xs sm:inline">→</kbd>
+                <kbd className="hidden rounded border border-blue-300/40 bg-blue-600/50 px-1.5 py-0.5 font-mono text-xs text-white sm:inline">→</kbd>
               </Link>
             ) : (
-              <Link href="/" style={{ color: accent.textHex }} className="text-sm font-semibold hover:underline">
+              <Link href="/" className="text-sm text-blue-400 hover:text-blue-300">
                 Finish book →
               </Link>
             )}

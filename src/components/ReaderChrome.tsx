@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Check, ChevronDown } from "lucide-react";
 import type { ChapterLevel } from "@/lib/books";
-import { getBookAccent } from "@/lib/accents";
 import { useProgress } from "./useProgress";
 import { LanguageLogo } from "./LanguageLogo";
 
@@ -42,7 +41,7 @@ export function ReaderTopBar({
       <div className="flex min-w-0 items-center gap-4">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-100 transition hover:border-amber-500/60 hover:bg-zinc-800"
+          className="flex shrink-0 items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-100 transition hover:bg-zinc-800"
         >
           <ArrowLeft size={16} /> Back to Shelf
         </Link>
@@ -74,7 +73,6 @@ export function ReaderSidebar({
 }) {
   const done = useProgress(bookSlug);
   const p = pct(done, chapters);
-  const accent = getBookAccent(bookSlug);
   const [mobileOpen, setMobileOpen] = useState(false);
   const activeItem = chapters.find((c) => c.slug === current) ?? chapters[0];
   const activeTitle = activeItem?.title || "Chapters";
@@ -126,7 +124,7 @@ export function ReaderSidebar({
         className="flex w-full items-center justify-between gap-3 border-t border-zinc-800/80 bg-zinc-950/70 px-5 py-3.5 text-left text-sm font-semibold text-zinc-200 transition hover:bg-zinc-900 lg:hidden"
       >
         <span className="flex min-w-0 items-center gap-2.5">
-          <BookOpen size={16} className="shrink-0" style={{ color: accent.textHex }} />
+          <BookOpen size={16} className="shrink-0 text-blue-400" />
           <span className="truncate">
             Ch. {activeNum}/{chapters.length}: {activeTitle}
           </span>
@@ -161,14 +159,9 @@ export function ReaderSidebar({
                     href={`/book/${bookSlug}/${c.slug}`}
                     prefetch={true}
                     onClick={() => setMobileOpen(false)}
-                    style={
-                      active
-                        ? { borderColor: accent.softBorder, backgroundColor: accent.softBg }
-                        : undefined
-                    }
                     className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition duration-150 ${
                       active
-                        ? "font-semibold text-white"
+                        ? "border-zinc-700 bg-zinc-800/80 font-semibold text-white"
                         : "border-transparent text-zinc-400 hover:bg-zinc-900 hover:text-white"
                     }`}
                   >

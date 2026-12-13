@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, BookOpen, Code2, Download, LayoutGrid, Library, Search, Upload, X } from "lucide-react";
 import type { Book } from "@/lib/books";
-import { getBookAccent } from "@/lib/accents";
 import { BookLink } from "./BookLink";
 import { BookSpine, preloadCover } from "./BookSpine";
 import { CodeShelfLogo } from "./CodeShelfLogo";
@@ -286,7 +285,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
           <Link href="/" className="flex items-center gap-2 text-lg font-black tracking-tight">
             <Code2 className="text-[#FF9500]" />
             <span>
-              Code<span className="text-amber-400">Shelf</span>
+              Code<span className="text-blue-400">Shelf</span>
             </span>
           </Link>
           <button
@@ -295,7 +294,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
             aria-haspopup="dialog"
             aria-expanded={searchOpen}
             onClick={() => setSearchOpen(true)}
-            className="flex items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-2 text-sm text-zinc-300 transition hover:border-amber-500/50 hover:text-white"
+            className="flex items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-2 text-sm text-zinc-300 transition hover:border-zinc-600 hover:text-white"
           >
             <Search size={16} /> <span className="hidden sm:inline">Search library</span>{" "}
             <kbd className="hidden rounded border border-zinc-700 px-1.5 py-0.5 text-xs sm:inline">Ctrl K</kbd>
@@ -422,51 +421,44 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                       </div>
                     </div>
 
-                    {rowSelected && selectedResume && (() => {
-                      const accent = getBookAccent(rowSelected.slug);
-                      return (
-                        <div
-                          className="relative z-10 mt-4 flex flex-col justify-between gap-4 rounded-2xl border bg-zinc-950/90 p-5 shadow-xl backdrop-blur sm:flex-row sm:items-center"
-                          style={{ borderColor: accent.softBorder }}
-                        >
-                          <div className="min-w-0">
-                            <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
-                              <LanguageLogo slug={rowSelected.slug} className="h-5 w-5 shrink-0" />
-                              <span className="inline-flex items-center gap-1 font-semibold" style={{ color: accent.textHex }}>
-                                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accent.hex }} />
-                                Beginner → Advanced
-                              </span>
-                              <span className="text-zinc-700">•</span>
-                              <span>{rowSelected.chapters.length} chapters</span>
-                              <span className="text-zinc-700">•</span>
-                              <span>
-                                {selectedDone.length}/{rowSelected.chapters.length} done
-                              </span>
-                            </div>
-                            <h3 className="text-xl font-extrabold tracking-tight text-white">{rowSelected.title}</h3>
-                            <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">{rowSelected.description}</p>
+                    {rowSelected && selectedResume && (
+                      <div className="relative z-10 mt-4 flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800 bg-zinc-950/85 p-5 shadow-xl backdrop-blur sm:flex-row sm:items-center">
+                        <div className="min-w-0">
+                          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                            <LanguageLogo slug={rowSelected.slug} className="h-5 w-5 shrink-0" />
+                            <span className="inline-flex items-center gap-1 font-semibold text-blue-400">
+                              <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
+                              Beginner → Advanced
+                            </span>
+                            <span className="text-zinc-700">•</span>
+                            <span>{rowSelected.chapters.length} chapters</span>
+                            <span className="text-zinc-700">•</span>
+                            <span>
+                              {selectedDone.length}/{rowSelected.chapters.length} done
+                            </span>
                           </div>
-                          <div className="flex shrink-0 items-center gap-2">
-                            <BookLink
-                              href={`/book/${rowSelected.slug}/${selectedResume.slug}`}
-                              style={{ backgroundColor: accent.hex, color: accent.btnText }}
-                              className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold shadow-sm transition hover:brightness-110"
-                            >
-                              {selectedResume.isResume ? `Continue Ch. ${selectedResume.index + 1}` : "Start reading"}{" "}
-                              <ArrowUpRight size={16} />
-                            </BookLink>
-                            <button
-                              type="button"
-                              onClick={() => setSelectedSlug(null)}
-                              aria-label="Close book preview"
-                              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 transition hover:border-zinc-600 hover:text-white"
-                            >
-                              <X size={16} />
-                            </button>
-                          </div>
+                          <h3 className="text-xl font-extrabold tracking-tight text-white">{rowSelected.title}</h3>
+                          <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">{rowSelected.description}</p>
                         </div>
-                      );
-                    })()}
+                        <div className="flex shrink-0 items-center gap-2">
+                          <BookLink
+                            href={`/book/${rowSelected.slug}/${selectedResume.slug}`}
+                            className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-blue-500 hover:bg-blue-500"
+                          >
+                            {selectedResume.isResume ? `Continue Ch. ${selectedResume.index + 1}` : "Start reading"}{" "}
+                            <ArrowUpRight size={16} />
+                          </BookLink>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedSlug(null)}
+                            aria-label="Close book preview"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 transition hover:border-zinc-600 hover:text-white"
+                          >
+                            <X size={16} />
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -476,7 +468,6 @@ export function BookshelfClient({ books }: { books: Book[] }) {
               {visible.map((book) => {
                 const doneSlugs = progress[book.slug] || [];
                 const resume = getResumeChapter(book, doneSlugs);
-                const accent = getBookAccent(book.slug);
                 return (
                   <div
                     key={book.slug}
@@ -502,7 +493,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                     <div className="flex min-w-0 flex-1 flex-col justify-between">
                       <div>
                         <div className="flex items-center justify-between text-xs">
-                          <span className="inline-flex items-center gap-1.5 font-bold" style={{ color: accent.textHex }}>
+                          <span className="inline-flex items-center gap-1.5 font-bold text-blue-400">
                             <LanguageLogo slug={book.slug} className="h-4 w-4 shrink-0" />
                             {book.tag}
                           </span>
@@ -532,21 +523,21 @@ export function BookshelfClient({ books }: { books: Book[] }) {
             <h2 className="text-xl font-bold">Quick index</h2>
             <div className="flex flex-wrap items-center gap-2">
               {transferNotice && (
-                <span className={`text-xs ${transferNotice.isError ? "text-rose-400" : "text-amber-300"}`}>
+                <span className={`text-xs ${transferNotice.isError ? "text-rose-400" : "text-blue-400"}`}>
                   {transferNotice.text}
                 </span>
               )}
               <button
                 type="button"
                 onClick={handleExportProgress}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition hover:border-amber-500/50 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition hover:border-zinc-600 hover:text-white"
               >
                 <Download size={13} /> Export JSON
               </button>
               <button
                 type="button"
                 onClick={() => importInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition hover:border-amber-500/50 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition hover:border-zinc-600 hover:text-white"
               >
                 <Upload size={13} /> Import JSON
               </button>
@@ -565,7 +556,6 @@ export function BookshelfClient({ books }: { books: Book[] }) {
               const doneSlugs = progress[book.slug] || [];
               const resume = getResumeChapter(book, doneSlugs);
               const isSelected = selectedSlug === book.slug;
-              const accent = getBookAccent(book.slug);
               return (
                 <div
                   key={book.slug}
@@ -578,10 +568,9 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                       previewBookOnShelf(book.slug);
                     }
                   }}
-                  style={isSelected ? { borderColor: accent.softBorder } : undefined}
                   className={`cursor-pointer rounded-xl border p-5 transition duration-150 ${
                     isSelected
-                      ? "bg-zinc-900"
+                      ? "border-blue-500/70 bg-zinc-900"
                       : "border-zinc-800 bg-zinc-900/50 hover:border-zinc-600 hover:bg-zinc-900"
                   }`}
                 >
@@ -590,7 +579,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                       <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-950/90 p-1.5">
                         <LanguageLogo slug={book.slug} className="h-6 w-6" />
                       </span>
-                      <span className="text-xs font-bold tracking-wide" style={{ color: accent.textHex }}>
+                      <span className="text-xs font-bold tracking-wide text-blue-400">
                         {book.tag}
                       </span>
                     </div>
@@ -668,7 +657,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
               Search books and chapters
             </h2>
             <div className="flex items-center gap-3 border-b border-zinc-800 pb-3">
-              <Search className="shrink-0 text-amber-400" size={18} aria-hidden="true" />
+              <Search className="shrink-0 text-zinc-400" size={18} aria-hidden="true" />
               <input
                 ref={searchInputRef}
                 value={query}
@@ -684,7 +673,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                 type="button"
                 aria-label="Close search dialog"
                 onClick={closeSearch}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 text-zinc-300 transition hover:border-zinc-600 hover:bg-zinc-900 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 text-zinc-300 transition hover:border-zinc-600 hover:bg-zinc-900 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
                 <X size={16} />
               </button>
@@ -703,20 +692,20 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                         onMouseEnter={() => setActiveIndex(idx)}
                         onClick={() => setSearchOpen(false)}
                         href={`/book/${book.slug}/${chapter.slug}`}
-                        className={`flex items-center justify-between rounded-lg border px-3 py-3 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                        className={`flex items-center justify-between rounded-lg border px-3 py-3 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                           isActive
-                            ? "border-amber-500/40 bg-amber-500/15 text-zinc-100"
+                            ? "border-blue-500/40 bg-blue-500/10 text-zinc-100"
                             : "border-transparent text-zinc-200 hover:bg-zinc-900"
                         }`}
                       >
                         <span className="min-w-0 truncate">
-                          <span className="mr-2 font-mono text-xs text-amber-300">
+                          <span className="mr-2 font-mono text-xs text-blue-400">
                             {String(chapter.number).padStart(2, "0")}.
                           </span>
                           <span className="font-medium">{chapter.cleanTitle}</span>
                           <small className="ml-2 text-zinc-400">{book.title}</small>
                         </span>
-                        <BookOpen size={15} className={isActive ? "shrink-0 text-amber-300" : "shrink-0 text-zinc-400"} />
+                        <BookOpen size={15} className={isActive ? "shrink-0 text-blue-400" : "shrink-0 text-zinc-400"} />
                       </BookLink>
                     );
                   })
