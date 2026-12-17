@@ -30,8 +30,10 @@ import xml from "highlight.js/lib/languages/xml";
 import yaml from "highlight.js/lib/languages/yaml";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import { getAllBooks, getBook, getChapter } from "@/lib/books";
+import { extractTocHeadings, headingSlug } from "@/lib/toc";
 import { ProgressButton } from "@/components/ProgressButton";
 import { ReaderSidebar, ReaderTopBar, type SidebarChapterItem } from "@/components/ReaderChrome";
+import { ReaderToc } from "@/components/ReaderToc";
 import { CodeBlock } from "@/components/CodeBlock";
 import { MarkdownDiagram } from "@/components/MarkdownDiagram";
 import { ChapterKeyboardNav } from "@/components/ChapterKeyboardNav";
@@ -100,6 +102,15 @@ function conceptsFrom(body: string, explicit?: string[]) {
     .slice(0, 5);
 }
 
+function nodeText(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(nodeText).join("");
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+    return nodeText(node.props.children);
+  }
+  return "";
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -147,7 +158,9 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
   const nextHref = next ? `/book/${book.slug}/${next.slug}` : undefined;
   const { body, summary } = splitContent(chapter.content, chapter.summary);
   const concepts = conceptsFrom(body, chapter.concepts);
+  const tocHeadings = extractTocHeadings(body);
   const baseName = chapter.slug.replace(/^\d+-/, "");
+  const seenH2 = new Map<string, number>();
 
   const sidebarChapters: SidebarChapterItem[] = book.chapters.map((c) => ({
     slug: c.slug,
@@ -160,7 +173,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
     <main className="min-h-screen bg-[#0d0d0f]">
       <ChapterKeyboardNav prevHref={prevHref} nextHref={nextHref} />
       <ReaderTopBar bookSlug={book.slug} tag={book.tag} title={book.title} chapters={sidebarChapters} />
-      <div className="grid lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_220px]">
         <ReaderSidebar
           bookSlug={book.slug}
           tag={book.tag}
@@ -170,7 +183,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
           chapters={sidebarChapters}
           current={chapter.slug}
         />
-        <article className="mx-auto w-full max-w-[880px] px-6 py-12 lg:px-10">
+        <article className="mx-auto w-full max-w-[840px] px-6 py-12 lg:px-10">
           <div className="mb-5 flex flex-wrap items-center gap-3 font-mono text-sm text-zinc-400">
             <span>Chapter {chapter.number} of {book.chapters.length}</span>
             <span className="text-zinc-700">•</span>
@@ -192,6 +205,9 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
           )}
 
           <div className="mt-8 border-t border-zinc-800 pt-8">
+            <div className="xl:hidden">
+              <ReaderToc items={tocHeadings} />
+            </div>
             {concepts.length > 0 && (
               <section className="mb-10">
                 <h2 className="mb-5 text-sm font-bold uppercase tracking-wider text-zinc-300">Key concepts covered</h2>
@@ -211,6 +227,17 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
                 remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: true }]]}
                 rehypePlugins={[rehypeRaw, rehypeKatex]}
                 components={{
+                  h2: ({ children, ...props }) => {
+                    const base = headingSlug(nodeText(children));
+                    const n = seenH2.get(base) ?? 0;
+                    seenH2.set(base, n + 1);
+                    const id = n === 0 ? base : `${base}-${n}`;
+                    return (
+                      <h2 id={id} className="scroll-mt-24" {...props}>
+                        {children}
+                      </h2>
+                    );
+                  },
                   pre: ({ children }) => {
                     const el = React.Children.toArray(children)[0] as React.ReactElement<{
                       className?: string;
@@ -274,6 +301,9 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
             )}
           </div>
         </article>
+        <div className="hidden xl:block">
+          <ReaderToc items={tocHeadings} />
+        </div>
       </div>
     </main>
   );

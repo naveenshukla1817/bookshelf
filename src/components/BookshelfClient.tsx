@@ -3,13 +3,39 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, BookOpen, Code2, Download, LayoutGrid, Library, Search, Upload, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, Code2, Compass, Download, LayoutGrid, Library, RotateCcw, Search, Smartphone, Upload, X } from "lucide-react";
 import type { Book } from "@/lib/books";
 import { BookLink } from "./BookLink";
 import { BookSpine, preloadCover } from "./BookSpine";
 import { CodeShelfLogo } from "./CodeShelfLogo";
 import { LanguageLogo } from "./LanguageLogo";
 import { ShelfDeskProps, ShelfLamp, ShelfPothos, SunlightOverlay, UnderShelfBrackets } from "./ShelfProps";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+const LEARNING_TRACKS = [
+  {
+    id: "frontend",
+    label: "Frontend Track",
+    steps: ["html", "css", "javascript", "typescript", "react"],
+    summary: "HTML → CSS → JS → TS → React",
+  },
+  {
+    id: "backend",
+    label: "Backend Track",
+    steps: ["python", "sql", "rest-apis", "linux", "git"],
+    summary: "Python → SQL → REST APIs → Linux → Git",
+  },
+  {
+    id: "cs",
+    label: "CS & Interview Track",
+    steps: ["c", "cpp", "java", "dsa"],
+    summary: "C → C++ → Java → DSA",
+  },
+];
 
 const SHELF_TIERS = [
   {
@@ -62,6 +88,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const [category, setCategory] = useState("All");
+  const [activeTrackId, setActiveTrackId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"shelves" | "list">("shelves");
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -70,6 +97,8 @@ export function BookshelfClient({ books }: { books: Book[] }) {
   const [progress, setProgress] = useState<Record<string, string[]>>({});
   const [lastRead, setLastRead] = useState<{ bookSlug: string; chapterSlug?: string } | null>(null);
   const [transferNotice, setTransferNotice] = useState<{ text: string; isError?: boolean } | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   const closeSearch = () => {
     setSearchOpen(false);
@@ -112,11 +141,17 @@ export function BookshelfClient({ books }: { books: Book[] }) {
     window.addEventListener("codeshelf-last-read", syncStorage);
     window.addEventListener("codeshelf-progress", syncStorage);
     window.addEventListener("storage", syncStorage);
+    const onInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener("beforeinstallprompt", onInstallPrompt);
     return () => {
       window.removeEventListener("keydown", keyHandler);
       window.removeEventListener("codeshelf-last-read", syncStorage);
       window.removeEventListener("codeshelf-progress", syncStorage);
       window.removeEventListener("storage", syncStorage);
+      window.removeEventListener("beforeinstallprompt", onInstallPrompt);
     };
   }, []);
 
@@ -272,6 +307,61 @@ export function BookshelfClient({ books }: { books: Book[] }) {
     }
   };
 
+  const activeTrack = useMemo(
+    () => LEARNING_TRACKS.find((t) => t.id === activeTrackId) ?? null,
+    [activeTrackId]
+  );
+
+  const trackStepMap = useMemo(() => {
+    const map = new Map<string, number>();
+    activeTrack?.steps.forEach((slug, i) => map.set(slug, i + 1));
+    return map;
+  }, [activeTrack]);
+
+  const totalLibraryChapters = useMemo(
+    () => books.reduce((sum, b) => sum + b.chapters.length, 0),
+    [books]
+  );
+
+  const completedLibraryChapters = useMemo(
+    () =>
+      books.reduce(
+        (sum, b) => sum + b.chapters.filter((c) => (progress[b.slug] || []).includes(c.slug)).length,
+        0
+      ),
+    [books, progress]
+  );
+
+  const completedBooksCount = useMemo(
+    () =>
+      books.filter(
+        (b) => b.chapters.length > 0 && b.chapters.every((c) => (progress[b.slug] || []).includes(c.slug))
+      ).length,
+    [books, progress]
+  );
+
+  const handleResetProgress = () => {
+    try {
+      localStorage.removeItem("codeshelf_progress");
+      localStorage.removeItem("codeshelf_last_read");
+      setProgress({});
+      setLastRead(null);
+      setConfirmReset(false);
+      setTransferNotice({ text: "Reading progress cleared." });
+      window.dispatchEvent(new Event("codeshelf-progress"));
+      window.dispatchEvent(new Event("codeshelf-last-read"));
+    } catch {
+      setTransferNotice({ text: "Could not reset progress.", isError: true });
+    }
+  };
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === "accepted") setInstallPrompt(null);
+  };
+
   const previewBookOnShelf = (slug: string) => {
     setViewMode("shelves");
     setSelectedSlug((prev) => (prev === slug ? null : slug));
@@ -326,11 +416,14 @@ export function BookshelfClient({ books }: { books: Book[] }) {
           </p>
         </div>
 
-        <div className="mb-7 flex flex-wrap items-center justify-center gap-2">
+        <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
           {categories.map((item) => (
             <button
               key={item}
-              onClick={() => setCategory(item)}
+              onClick={() => {
+                setCategory(item);
+                if (item !== "All") setActiveTrackId(null);
+              }}
               className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
                 category === item
                   ? "bg-white text-black"
@@ -342,14 +435,43 @@ export function BookshelfClient({ books }: { books: Book[] }) {
           ))}
         </div>
 
+        <div className="mb-8 flex flex-wrap items-center justify-center gap-2">
+          <span className="inline-flex items-center gap-1.5 px-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+            <Compass size={13} className="text-blue-400" /> Tracks:
+          </span>
+          {LEARNING_TRACKS.map((track) => {
+            const active = activeTrackId === track.id;
+            return (
+              <button
+                key={track.id}
+                type="button"
+                onClick={() => {
+                  setCategory("All");
+                  setActiveTrackId((prev) => (prev === track.id ? null : track.id));
+                }}
+                title={track.summary}
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? "border-blue-500/60 bg-blue-500/15 text-blue-300"
+                    : "border-zinc-800 bg-zinc-950/70 text-zinc-400 hover:border-zinc-600 hover:text-zinc-200"
+                }`}
+              >
+                {track.label}
+              </button>
+            );
+          })}
+        </div>
+
         <section ref={shelfRef}>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold">Programming languages</h2>
+              <h2 className="text-xl font-bold">Developer library</h2>
               <p className="mt-1 text-sm text-zinc-500">
-                {selectedBook
-                  ? "Click the cover or Start reading below to open chapters."
-                  : "Click any spine on the shelf to preview its cover."}
+                {activeTrack
+                  ? `${activeTrack.label}: ${activeTrack.summary}`
+                  : selectedBook
+                    ? "Click the cover or Start reading below to open chapters."
+                    : "Click any spine on the shelf to preview its cover."}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -399,6 +521,8 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                             const doneSlugs = progress[book.slug] || [];
                             const doneCount = book.chapters.filter((c) => doneSlugs.includes(c.slug)).length;
                             const resume = getResumeChapter(book, doneSlugs);
+                            const trackStep = trackStepMap.get(book.slug) ?? null;
+                            const dimmed = Boolean(activeTrack) && trackStep === null;
                             return (
                               <BookSpine
                                 key={book.slug}
@@ -409,6 +533,8 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                                 onSelect={() => setSelectedSlug((prev) => (prev === book.slug ? null : book.slug))}
                                 resumeSlug={resume.slug}
                                 doneCount={doneCount}
+                                trackStep={trackStep}
+                                dimmed={dimmed}
                               />
                             );
                           })}
@@ -468,10 +594,14 @@ export function BookshelfClient({ books }: { books: Book[] }) {
               {visible.map((book) => {
                 const doneSlugs = progress[book.slug] || [];
                 const resume = getResumeChapter(book, doneSlugs);
+                const trackStep = trackStepMap.get(book.slug) ?? null;
+                const dimmed = Boolean(activeTrack) && trackStep === null;
                 return (
                   <div
                     key={book.slug}
-                    className="flex gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 transition hover:border-zinc-600"
+                    className={`flex gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 transition hover:border-zinc-600 ${
+                      dimmed ? "opacity-40 hover:opacity-90" : ""
+                    }`}
                   >
                     {book.cover && (
                       <button
@@ -496,6 +626,11 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                           <span className="inline-flex items-center gap-1.5 font-bold text-blue-400">
                             <LanguageLogo slug={book.slug} className="h-4 w-4 shrink-0" />
                             {book.tag}
+                            {trackStep !== null && (
+                              <span className="rounded-full bg-blue-500/15 px-1.5 py-0.5 font-mono text-[10px] text-blue-300">
+                                Step {trackStep}
+                              </span>
+                            )}
                           </span>
                           <span className="text-zinc-500">
                             {doneSlugs.length}/{book.chapters.length} done
@@ -556,6 +691,8 @@ export function BookshelfClient({ books }: { books: Book[] }) {
               const doneSlugs = progress[book.slug] || [];
               const resume = getResumeChapter(book, doneSlugs);
               const isSelected = selectedSlug === book.slug;
+              const trackStep = trackStepMap.get(book.slug) ?? null;
+              const dimmed = Boolean(activeTrack) && trackStep === null;
               return (
                 <div
                   key={book.slug}
@@ -572,7 +709,7 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                     isSelected
                       ? "border-blue-500/70 bg-zinc-900"
                       : "border-zinc-800 bg-zinc-900/50 hover:border-zinc-600 hover:bg-zinc-900"
-                  }`}
+                  } ${dimmed ? "opacity-40 hover:opacity-90" : ""}`}
                 >
                   <div className="mb-3 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
@@ -582,6 +719,11 @@ export function BookshelfClient({ books }: { books: Book[] }) {
                       <span className="text-xs font-bold tracking-wide text-blue-400">
                         {book.tag}
                       </span>
+                      {trackStep !== null && (
+                        <span className="rounded-full bg-blue-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-blue-300">
+                          Step {trackStep}
+                        </span>
+                      )}
                     </div>
                     <span className="text-xs text-zinc-500">
                       {doneSlugs.length}/{book.chapters.length} done
@@ -606,6 +748,72 @@ export function BookshelfClient({ books }: { books: Book[] }) {
             })}
           </div>
         </section>
+
+        <footer className="mt-16 border-t border-zinc-800/80 pt-6 pb-8">
+          <div className="flex flex-col justify-between gap-4 text-xs text-zinc-400 sm:flex-row sm:items-center">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2.5 text-sm text-zinc-300">
+                <span className="font-semibold">
+                  {completedLibraryChapters} / {totalLibraryChapters} chapters completed
+                </span>
+                <span className="text-zinc-700">•</span>
+                <span className="text-zinc-400">
+                  {completedBooksCount} / {books.length} books finished
+                </span>
+              </div>
+              <div className="h-1.5 w-56 overflow-hidden rounded-full bg-zinc-800">
+                <div
+                  className="h-full rounded-full bg-blue-500 transition-all duration-300"
+                  style={{
+                    width: `${totalLibraryChapters > 0 ? Math.round((completedLibraryChapters / totalLibraryChapters) * 100) : 0}%`,
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="hidden text-zinc-500 md:inline">
+                <kbd className="rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-zinc-300">Ctrl K</kbd> Search ·{" "}
+                <kbd className="rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-zinc-300">← / →</kbd> Chapters
+              </span>
+              {installPrompt && (
+                <button
+                  type="button"
+                  onClick={handleInstallApp}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-500/10 px-3 py-1.5 font-semibold text-blue-300 transition hover:bg-blue-500/20"
+                >
+                  <Smartphone size={13} /> Install app
+                </button>
+              )}
+              {!confirmReset ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-semibold text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200"
+                >
+                  <RotateCcw size={13} /> Reset progress
+                </button>
+              ) : (
+                <span className="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleResetProgress}
+                    className="rounded-lg border border-rose-500/50 bg-rose-500/15 px-3 py-1.5 font-semibold text-rose-300 transition hover:bg-rose-500/25"
+                  >
+                    Confirm reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(false)}
+                    className="rounded-lg border border-zinc-800 px-2.5 py-1.5 text-zinc-400 hover:text-white"
+                  >
+                    Cancel
+                  </button>
+                </span>
+              )}
+            </div>
+          </div>
+        </footer>
       </div>
 
       {searchOpen && (

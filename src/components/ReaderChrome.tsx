@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Check, ChevronDown } from "lucide-react";
 import type { ChapterLevel } from "@/lib/books";
@@ -36,6 +36,23 @@ export function ReaderTopBar({
   chapters: SidebarChapterItem[];
 }) {
   const done = useProgress(bookSlug);
+  const [scrollPct, setScrollPct] = useState(0);
+
+  useEffect(() => {
+    const update = () => {
+      const doc = document.documentElement;
+      const total = doc.scrollHeight - window.innerHeight;
+      setScrollPct(total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-zinc-800 bg-[#111113]/95 px-5 backdrop-blur">
       <div className="flex min-w-0 items-center gap-4">
@@ -51,6 +68,9 @@ export function ReaderTopBar({
         </div>
       </div>
       <span className="hidden shrink-0 font-mono text-sm text-zinc-400 sm:block">{pct(done, chapters)}% Complete</span>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-zinc-800/70">
+        <div className="h-full bg-blue-500 transition-[width] duration-75" style={{ width: `${scrollPct}%` }} />
+      </div>
     </header>
   );
 }
@@ -74,9 +94,17 @@ export function ReaderSidebar({
   const done = useProgress(bookSlug);
   const p = pct(done, chapters);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const activeLinkRef = useRef<HTMLAnchorElement | null>(null);
   const activeItem = chapters.find((c) => c.slug === current) ?? chapters[0];
   const activeTitle = activeItem?.title || "Chapters";
   const activeNum = activeItem?.number ?? 1;
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      activeLinkRef.current?.scrollIntoView({ block: "nearest", behavior: "auto" });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [current, mobileOpen]);
 
   useEffect(() => {
     try {
@@ -156,6 +184,7 @@ export function ReaderSidebar({
                 return (
                   <Link
                     key={c.slug}
+                    ref={active ? activeLinkRef : undefined}
                     href={`/book/${bookSlug}/${c.slug}`}
                     prefetch={true}
                     onClick={() => setMobileOpen(false)}

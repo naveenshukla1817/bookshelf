@@ -1,9 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/manrope";
-import "katex/dist/katex.min.css";
 import "./globals.css";
+import { PwaRegister } from "@/components/PwaRegister";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://codeshelf-library.vercel.app";
+
+export const viewport: Viewport = {
+  themeColor: "#0e0e10",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -41,7 +45,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <PwaRegister />
+        {children}
+      </body>
     </html>
   );
 }

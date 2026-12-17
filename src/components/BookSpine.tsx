@@ -176,6 +176,8 @@ export function BookSpine({
   onSelect,
   resumeSlug,
   doneCount = 0,
+  trackStep = null,
+  dimmed = false,
 }: {
   book: Book;
   index: number;
@@ -184,6 +186,8 @@ export function BookSpine({
   onSelect: () => void;
   resumeSlug: string;
   doneCount?: number;
+  trackStep?: number | null;
+  dimmed?: boolean;
 }) {
   const router = useRouter();
   const itemRef = useRef<HTMLDivElement | null>(null);
@@ -213,10 +217,12 @@ export function BookSpine({
   return (
     <div
       ref={itemRef}
-      className={`relative shrink-0 transition-[width,height,margin,transform] duration-200 ease-out ${
+      className={`relative shrink-0 transition-[width,height,margin,transform,opacity] duration-200 ease-out ${
         expanded
           ? "w-[216px] h-[324px] mx-2"
-          : `w-16 ${HEIGHTS[index % HEIGHTS.length]} ${lean ? "ml-14 mr-2 origin-bottom-left -rotate-[9deg]" : ""}`
+          : `w-16 ${HEIGHTS[index % HEIGHTS.length]} ${lean ? "ml-14 mr-2 origin-bottom-left -rotate-[9deg]" : ""} ${
+              dimmed ? "opacity-35 hover:opacity-85" : ""
+            }`
       }`}
     >
       {expanded && book.cover ? (
@@ -239,7 +245,7 @@ export function BookSpine({
               className="h-full w-full object-cover transition duration-200 group-hover:scale-[1.02]"
             />
             <span className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-[linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.18)_45%,transparent)]" />
-            <span className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center opacity-0 transition duration-200 group-hover:opacity-100">
+            <span className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center opacity-100 transition duration-200 lg:opacity-0 lg:group-hover:opacity-100">
               <span className="inline-flex items-center gap-1 rounded-full bg-zinc-950/90 px-3 py-1 text-xs font-semibold text-white shadow-lg ring-1 ring-white/15 backdrop-blur">
                 Open book <ArrowUpRight size={13} />
               </span>
@@ -277,6 +283,14 @@ export function BookSpine({
           {/* Subtle top/bottom hardcover groove lines */}
           <span className="pointer-events-none absolute inset-x-0 top-2 h-px bg-black/20" />
           <span className="pointer-events-none absolute inset-x-0 bottom-8 h-px bg-black/20" />
+          {trackStep !== null && (
+            <span
+              aria-label={`Track step ${trackStep}`}
+              className="pointer-events-none relative z-10 -mt-1 mb-0.5 rounded-full bg-zinc-950/85 px-1.5 py-0.5 font-mono text-[9.5px] font-bold leading-none text-blue-300 ring-1 ring-blue-400/50"
+            >
+              #{trackStep}
+            </span>
+          )}
 
           {/* Designer geometric cover motif on spine */}
           <SpineArtwork motif={style.motif} darkInk={style.darkInk} />
