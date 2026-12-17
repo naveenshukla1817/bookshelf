@@ -28,9 +28,9 @@ import sql from "highlight.js/lib/languages/sql";
 import typescript from "highlight.js/lib/languages/typescript";
 import xml from "highlight.js/lib/languages/xml";
 import yaml from "highlight.js/lib/languages/yaml";
-import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getAllBooks, getBook, getChapter } from "@/lib/books";
-import { extractTocHeadings, headingSlug } from "@/lib/toc";
+import { cleanHeadingLabel, extractTocHeadings, headingSlug } from "@/lib/toc";
 import { ProgressButton } from "@/components/ProgressButton";
 import { ReaderSidebar, ReaderTopBar, type SidebarChapterItem } from "@/components/ReaderChrome";
 import { ReaderToc } from "@/components/ReaderToc";
@@ -74,12 +74,6 @@ function highlight(code: string, lang: string) {
   return code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-const LEVEL_STYLE: Record<string, string> = {
-  Beginner: "bg-emerald-950/60 text-emerald-400 border-emerald-900",
-  Intermediate: "bg-amber-950/60 text-amber-400 border-amber-900",
-  Advanced: "bg-rose-950/60 text-rose-400 border-rose-900",
-};
-
 /** Drop the leading "# Title" (the page header already shows it) and use the first paragraph as the subtitle. */
 function splitContent(content: string, explicitSummary?: string) {
   let body = content.replace(/^\s*#\s+.*\n+/, "");
@@ -95,9 +89,9 @@ function splitContent(content: string, explicitSummary?: string) {
 }
 
 function conceptsFrom(body: string, explicit?: string[]) {
-  if (explicit?.length) return explicit;
+  if (explicit?.length) return explicit.map(cleanHeadingLabel);
   return Array.from(body.matchAll(/^##\s+(.+)$/gm))
-    .map((m) => m[1].trim())
+    .map((m) => cleanHeadingLabel(m[1]))
     .filter((h) => !/^(practice|exercises?|summary|quiz|key takeaways|related chapters)/i.test(h))
     .slice(0, 5);
 }
@@ -184,17 +178,8 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
           current={chapter.slug}
         />
         <article className="mx-auto w-full max-w-[840px] px-6 py-12 lg:px-10">
-          <div className="mb-5 flex flex-wrap items-center gap-3 font-mono text-sm text-zinc-400">
+          <div className="mb-4 font-mono text-sm text-zinc-400">
             <span>Chapter {chapter.number} of {book.chapters.length}</span>
-            <span className="text-zinc-700">•</span>
-            <span className={`rounded-full border px-3 py-0.5 font-sans text-sm font-semibold ${LEVEL_STYLE[chapter.level] || LEVEL_STYLE.Beginner}`}>
-              {chapter.level}
-            </span>
-            <span className="text-zinc-700">•</span>
-            <span className="flex items-center gap-1.5 font-sans">
-              <Clock size={15} />
-              {chapter.readTime.replace(/\s*read$/, "")} read
-            </span>
           </div>
 
           <h1 className="text-4xl font-extrabold tracking-tight">{chapter.number}. {chapter.cleanTitle}</h1>
@@ -205,9 +190,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
           )}
 
           <div className="mt-8 border-t border-zinc-800 pt-8">
-            <div className="xl:hidden">
-              <ReaderToc items={tocHeadings} />
-            </div>
+            <ReaderToc items={tocHeadings} variant="mobile" />
             {concepts.length > 0 && (
               <section className="mb-10">
                 <h2 className="mb-5 text-sm font-bold uppercase tracking-wider text-zinc-300">Key concepts covered</h2>
@@ -289,21 +272,19 @@ export default async function ChapterPage({ params }: { params: Promise<{ slug: 
               <Link
                 href={nextHref}
                 prefetch={true}
-                className="flex items-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-400"
+                className="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-zinc-100 transition hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
               >
-                Next chapter <ArrowRight size={16} />{" "}
-                <kbd className="hidden rounded border border-blue-300/40 bg-blue-600/50 px-1.5 py-0.5 font-mono text-xs text-white sm:inline">→</kbd>
+                Next <ArrowRight size={16} />{" "}
+                <kbd className="hidden rounded border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 font-mono text-xs text-zinc-400 sm:inline">→</kbd>
               </Link>
             ) : (
-              <Link href="/" className="text-sm text-blue-400 hover:text-blue-300">
+              <Link href="/" className="text-sm text-zinc-300 hover:text-white">
                 Finish book →
               </Link>
             )}
           </div>
         </article>
-        <div className="hidden xl:block">
-          <ReaderToc items={tocHeadings} />
-        </div>
+        <ReaderToc items={tocHeadings} variant="desktop" />
       </div>
     </main>
   );

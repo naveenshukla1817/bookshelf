@@ -3,7 +3,13 @@ import { useEffect, useState } from "react";
 import { ChevronDown, List } from "lucide-react";
 import type { TocItem } from "@/lib/toc";
 
-export function ReaderToc({ items }: { items: TocItem[] }) {
+export function ReaderToc({
+  items,
+  variant = "desktop",
+}: {
+  items: TocItem[];
+  variant?: "mobile" | "desktop";
+}) {
   const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -33,9 +39,8 @@ export function ReaderToc({ items }: { items: TocItem[] }) {
 
   if (items.length === 0) return null;
 
-  return (
-    <>
-      {/* Compact collapsible jumper on screens narrower than xl */}
+  if (variant === "mobile") {
+    return (
       <div className="mb-8 rounded-xl border border-zinc-800 bg-zinc-900/50 xl:hidden">
         <button
           type="button"
@@ -60,7 +65,10 @@ export function ReaderToc({ items }: { items: TocItem[] }) {
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => {
+                      setActiveId(item.id);
+                      setMobileOpen(false);
+                    }}
                     className={`block rounded-lg px-2.5 py-1.5 text-sm transition ${
                       active ? "bg-blue-500/10 font-semibold text-blue-400" : "text-zinc-400 hover:text-white"
                     }`}
@@ -73,34 +81,34 @@ export function ReaderToc({ items }: { items: TocItem[] }) {
           </ul>
         )}
       </div>
+    );
+  }
 
-      {/* Sticky desktop right-hand rail on xl+ */}
-      <aside aria-label="On this page" className="hidden pr-6 pt-12 xl:block">
-        <div className="sticky top-24 border-l border-zinc-800 pl-4">
-          <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-400">
-            On this page
-          </p>
-          <ul className="space-y-2 text-xs">
-            {items.map((item) => {
-              const active = item.id === activeId;
-              return (
-                <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
-                    className={`block leading-5 transition ${
-                      active
-                        ? "font-semibold text-blue-400"
-                        : "text-zinc-400 hover:text-zinc-100"
-                    }`}
-                  >
-                    {item.text}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </aside>
-    </>
+  return (
+    <aside aria-label="On this page" className="hidden pr-6 xl:block">
+      <div className="sticky top-24 border-l border-zinc-800 pl-4 pt-2">
+        <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-400">
+          On this page
+        </p>
+        <ul className="space-y-2 text-xs">
+          {items.map((item) => {
+            const active = item.id === activeId;
+            return (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  onClick={() => setActiveId(item.id)}
+                  className={`block leading-5 transition ${
+                    active ? "font-semibold text-blue-400" : "text-zinc-400 hover:text-zinc-100"
+                  }`}
+                >
+                  {item.text}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </aside>
   );
 }

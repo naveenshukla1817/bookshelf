@@ -94,17 +94,46 @@ export function ReaderSidebar({
   const done = useProgress(bookSlug);
   const p = pct(done, chapters);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const asideRef = useRef<HTMLElement | null>(null);
   const activeLinkRef = useRef<HTMLAnchorElement | null>(null);
   const activeItem = chapters.find((c) => c.slug === current) ?? chapters[0];
   const activeTitle = activeItem?.title || "Chapters";
   const activeNum = activeItem?.number ?? 1;
+  const scrollStorageKey = `codeshelf_sb_${bookSlug}`;
+
+  const saveSidebarScroll = () => {
+    try {
+      if (asideRef.current) {
+        sessionStorage.setItem(scrollStorageKey, String(asideRef.current.scrollTop));
+      }
+    } catch {}
+  };
 
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
-      activeLinkRef.current?.scrollIntoView({ block: "nearest", behavior: "auto" });
+      const aside = asideRef.current;
+      const link = activeLinkRef.current;
+      if (!aside) return;
+
+      try {
+        const saved = sessionStorage.getItem(scrollStorageKey);
+        if (saved !== null) {
+          aside.scrollTop = Number(saved) || 0;
+        }
+      } catch {}
+
+      if (link) {
+        const asideRect = aside.getBoundingClientRect();
+        const linkRect = link.getBoundingClientRect();
+        if (linkRect.top < asideRect.top) {
+          aside.scrollTop -= asideRect.top - linkRect.top + 12;
+        } else if (linkRect.bottom > asideRect.bottom) {
+          aside.scrollTop += linkRect.bottom - asideRect.bottom + 12;
+        }
+      }
     });
     return () => window.cancelAnimationFrame(id);
-  }, [current, mobileOpen]);
+  }, [current, mobileOpen, scrollStorageKey]);
 
   useEffect(() => {
     try {
@@ -128,7 +157,11 @@ export function ReaderSidebar({
   })).filter((g) => g.items.length > 0);
 
   return (
-    <aside className="border-b border-zinc-800 bg-[#101012] lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+    <aside
+      ref={asideRef}
+      onScroll={saveSidebarScroll}
+      className="border-b border-zinc-800 bg-[#101012] lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r"
+    >
       <div className={`bg-gradient-to-br ${color} p-5 text-white lg:p-6`}>
         <div className="mb-2 flex items-center justify-end lg:mb-3">
           <span className="text-xs font-medium text-white/85">{category}</span>
@@ -187,7 +220,10 @@ export function ReaderSidebar({
                     ref={active ? activeLinkRef : undefined}
                     href={`/book/${bookSlug}/${c.slug}`}
                     prefetch={true}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => {
+                      saveSidebarScroll();
+                      setMobileOpen(false);
+                    }}
                     className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition duration-150 ${
                       active
                         ? "border-zinc-700 bg-zinc-800/80 font-semibold text-white"
